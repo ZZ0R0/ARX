@@ -119,6 +119,17 @@ pub fn graph_markdown(g: &arx_contracts::GraphSnapshot) -> String {
             safe(&i.notes),
             safe(&i.result)
         );
+        if let Some(r) = &i.reference {
+            let _ = writeln!(
+                out,
+                "Reference: {} / {} — revision {} — {} — SHA-256 `{}`\n",
+                safe(&r.pack_id),
+                safe(&r.entry_id),
+                safe(&r.revision),
+                safe(&r.reference),
+                safe(&r.pack_sha256)
+            );
+        }
     }
     out
 }

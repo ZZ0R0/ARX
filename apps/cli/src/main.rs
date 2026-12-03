@@ -18,7 +18,7 @@ fn main() -> ExitCode {
     match args.as_slice() {
         [] | ["--version"] | ["-V"] => println!("ARX {}", arx_core::VERSION),
         ["--help"] | ["-h"] => println!(
-            "Usage: arx [--version | doctor [--json] | runtime info [--json] | workspace list | workspace create NAME | workspace show ID | host add ID IP [LABEL] | import nmap ID FILE | graph show ID | knowledge import ID FORMAT FILE | knowledge search ID QUERY | evidence list ID | evidence export ID EVIDENCE_ID FILE | context show ID | report ID]"
+            "Usage: arx [--version | doctor [--json] | runtime info [--json] | workspace list | workspace create NAME | workspace show ID | host add ID IP [LABEL] | import nmap ID FILE | graph show ID | knowledge builtin ID | knowledge import ID FORMAT FILE | knowledge search ID QUERY | evidence list ID | evidence export ID EVIDENCE_ID FILE | context show ID | report ID]"
         ),
         ["doctor"] => {
             let info = arx_core::diagnostics();
@@ -50,7 +50,7 @@ fn main() -> ExitCode {
         | ["context", ..] => return workbench(&args),
         _ => {
             eprintln!(
-                "Usage: arx [--version | doctor [--json] | runtime info [--json] | workspace list | workspace create NAME | workspace show ID | host add ID IP [LABEL] | import nmap ID FILE | graph show ID | knowledge import ID FORMAT FILE | knowledge search ID QUERY | evidence list ID | evidence export ID EVIDENCE_ID FILE | context show ID | report ID]"
+                "Usage: arx [--version | doctor [--json] | runtime info [--json] | workspace list | workspace create NAME | workspace show ID | host add ID IP [LABEL] | import nmap ID FILE | graph show ID | knowledge builtin ID | knowledge import ID FORMAT FILE | knowledge search ID QUERY | evidence list ID | evidence export ID EVIDENCE_ID FILE | context show ID | report ID]"
             );
             return ExitCode::from(2);
         }
@@ -123,6 +123,10 @@ fn workbench(args: &[&str]) -> ExitCode {
             ["graph", "show", id] => println!(
                 "{}",
                 serde_json::to_string_pretty(&store.graph_snapshot(id.parse()?)?)?
+            ),
+            ["knowledge", "builtin", id] => println!(
+                "{}",
+                serde_json::to_string_pretty(&store.install_reference_catalog(id.parse()?)?)?
             ),
             ["knowledge", "import", id, format, file] => {
                 let mut raw = String::new();

@@ -1,0 +1,651 @@
+{
+  "schema_version": 1,
+  "id": "arx-reference-catalog",
+  "revision": "1.0.0",
+  "title": "ARX protocol and assessment reference catalog",
+  "entries": [
+    {
+      "id": "tcp",
+      "title": "TCP",
+      "category": "network",
+      "tags": [
+        "tcp"
+      ],
+      "body": "Connection-oriented transport; distinguish connection state from application availability.\n\nReview checklist\nRecord endpoints, transport, state and collection source. A reachable port does not establish application identity.",
+      "reference": "RFC 9293"
+    },
+    {
+      "id": "udp",
+      "title": "UDP",
+      "category": "network",
+      "tags": [
+        "udp"
+      ],
+      "body": "Datagram transport does not establish a connection.\n\nReview checklist\nRecord response evidence and uncertainty; absence of a reply is not proof of a closed port.",
+      "reference": "RFC 768"
+    },
+    {
+      "id": "icmp",
+      "title": "ICMP / ICMPv6",
+      "category": "network",
+      "tags": [
+        "icmp",
+        "icmpv6"
+      ],
+      "body": "Network control and diagnostic messages.\n\nReview checklist\nRecord message type, address family and observation point. Filtering can affect visibility.",
+      "reference": "RFC 792; RFC 4443"
+    },
+    {
+      "id": "arp",
+      "title": "ARP / Neighbor Discovery",
+      "category": "network",
+      "tags": [
+        "arp",
+        "ipv6",
+        "ndp"
+      ],
+      "body": "Local-link address resolution and IPv6 neighbor discovery.\n\nReview checklist\nRecord network segment, address binding and observation time; distinguish temporary from stable mappings.",
+      "reference": "RFC 826; RFC 4861"
+    },
+    {
+      "id": "dns",
+      "title": "DNS",
+      "category": "network",
+      "tags": [
+        "dns",
+        "domain",
+        "domain-s"
+      ],
+      "body": "Hierarchical name resolution; authoritative and recursive roles differ.\n\nReview checklist\nRecord server role, observed record types, zones and source; distinguish verified names from hypotheses.",
+      "reference": "RFC 1034; RFC 1035"
+    },
+    {
+      "id": "dhcp",
+      "title": "DHCP",
+      "category": "network",
+      "tags": [
+        "bootpc",
+        "bootps",
+        "dhcp",
+        "dhcpv6"
+      ],
+      "body": "Dynamic network configuration and lease assignment.\n\nReview checklist\nRecord lease scope, server identity and configuration provenance.",
+      "reference": "RFC 2131; RFC 8415"
+    },
+    {
+      "id": "ntp",
+      "title": "NTP",
+      "category": "network",
+      "tags": [
+        "ntp"
+      ],
+      "body": "Network time synchronization.\n\nReview checklist\nRecord time sources, version and clock discrepancies; note timestamp reliability in evidence.",
+      "reference": "RFC 5905"
+    },
+    {
+      "id": "snmp",
+      "title": "SNMP",
+      "category": "network",
+      "tags": [
+        "snmp",
+        "snmptrap"
+      ],
+      "body": "Management protocol with version-dependent authentication and privacy.\n\nReview checklist\nRecord version, management boundary and policy evidence. Do not retain authenticators in ordinary notes.",
+      "reference": "RFC 3411"
+    },
+    {
+      "id": "ipmi",
+      "title": "IPMI / RMCP",
+      "category": "network",
+      "tags": [
+        "asf-rmcp",
+        "ipmi",
+        "rmcp"
+      ],
+      "body": "Out-of-band management interface with distinct administrative boundary.\n\nReview checklist\nRecord controller identity, firmware, network isolation and access policy from verified sources.",
+      "reference": "DMTF / IPMI specifications"
+    },
+    {
+      "id": "ftp",
+      "title": "FTP / FTPS",
+      "category": "file-transfer",
+      "tags": [
+        "ftp",
+        "ftp-data",
+        "ftps"
+      ],
+      "body": "File transfer uses separate control and data channels; FTPS adds TLS.\n\nReview checklist\nRecord negotiated transport, server version, configured access policy and source of directory observations.",
+      "reference": "RFC 959; RFC 4217"
+    },
+    {
+      "id": "sftp",
+      "title": "SFTP",
+      "category": "file-transfer",
+      "tags": [
+        "sftp",
+        "ssh"
+      ],
+      "body": "File transfer subsystem carried by SSH, not FTP over TLS.\n\nReview checklist\nRecord server identity, transport protection and documented filesystem access boundaries.",
+      "reference": "RFC 4251; SSH File Transfer Protocol drafts"
+    },
+    {
+      "id": "tftp",
+      "title": "TFTP",
+      "category": "file-transfer",
+      "tags": [
+        "tftp"
+      ],
+      "body": "Minimal datagram file transfer protocol without built-in user authentication.\n\nReview checklist\nDocument service purpose, network boundary and configured directory restrictions.",
+      "reference": "RFC 1350"
+    },
+    {
+      "id": "rsync",
+      "title": "Rsync",
+      "category": "file-transfer",
+      "tags": [
+        "rsync"
+      ],
+      "body": "File synchronization using remote shell or daemon mode.\n\nReview checklist\nRecord transport mode, module metadata and authorization policy with provenance.",
+      "reference": "https://download.samba.org/pub/rsync/rsync.1"
+    },
+    {
+      "id": "ssh",
+      "title": "SSH",
+      "category": "remote-access",
+      "tags": [
+        "ssh"
+      ],
+      "body": "Encrypted remote transport with separate authentication and connection protocols.\n\nReview checklist\nRecord implementation, host identity, authentication policy and administrative access boundary.",
+      "reference": "RFC 4251; RFC 4252"
+    },
+    {
+      "id": "telnet",
+      "title": "Telnet",
+      "category": "remote-access",
+      "tags": [
+        "telnet"
+      ],
+      "body": "Legacy remote terminal protocol without native confidentiality.\n\nReview checklist\nRecord whether legacy access is required, network isolation and migration options.",
+      "reference": "RFC 854"
+    },
+    {
+      "id": "rdp",
+      "title": "RDP",
+      "category": "remote-access",
+      "tags": [
+        "ms-wbt-server",
+        "rdp"
+      ],
+      "body": "Remote graphical desktop with negotiated security layers.\n\nReview checklist\nRecord server role, transport protection and verified session context.",
+      "reference": "Microsoft MS-RDPBCGR"
+    },
+    {
+      "id": "winrm",
+      "title": "WinRM / WS-Management",
+      "category": "remote-access",
+      "tags": [
+        "winrm",
+        "winrm-ssl",
+        "wsman"
+      ],
+      "body": "Windows remote management using WS-Management.\n\nReview checklist\nRecord transport, authentication policy and administrative scope.",
+      "reference": "Microsoft WinRM documentation"
+    },
+    {
+      "id": "vnc",
+      "title": "VNC / RFB",
+      "category": "remote-access",
+      "tags": [
+        "rfb",
+        "vnc"
+      ],
+      "body": "Remote framebuffer protocol.\n\nReview checklist\nRecord product, version, security type and access boundary.",
+      "reference": "RFC 6143"
+    },
+    {
+      "id": "smtp",
+      "title": "SMTP",
+      "category": "messaging",
+      "tags": [
+        "smtp",
+        "smtps",
+        "submission"
+      ],
+      "body": "Mail transfer, submission and relay have distinct trust boundaries.\n\nReview checklist\nRecord role, transport protection, access policy and source of identity observations.",
+      "reference": "RFC 5321; RFC 6409"
+    },
+    {
+      "id": "imap",
+      "title": "IMAP",
+      "category": "messaging",
+      "tags": [
+        "imap",
+        "imaps"
+      ],
+      "body": "Remote mailbox access and synchronization.\n\nReview checklist\nRecord version, transport security and authentication policy without storing secrets.",
+      "reference": "RFC 9051"
+    },
+    {
+      "id": "pop3",
+      "title": "POP3",
+      "category": "messaging",
+      "tags": [
+        "pop3",
+        "pop3s"
+      ],
+      "body": "Mailbox retrieval protocol.\n\nReview checklist\nRecord encryption configuration and account access policy.",
+      "reference": "RFC 1939"
+    },
+    {
+      "id": "smb",
+      "title": "SMB",
+      "category": "identity",
+      "tags": [
+        "microsoft-ds",
+        "netbios-ssn",
+        "smb"
+      ],
+      "body": "Network resource sharing with dialect-dependent security properties.\n\nReview checklist\nRecord dialect, signing/encryption policy, share identities and observed permission provenance.",
+      "reference": "Microsoft MS-SMB2"
+    },
+    {
+      "id": "ldap",
+      "title": "LDAP / LDAPS",
+      "category": "identity",
+      "tags": [
+        "globalcatldap",
+        "globalcatldapssl",
+        "ldap",
+        "ldaps"
+      ],
+      "body": "Directory operations on entries and attributes.\n\nReview checklist\nRecord naming contexts, transport security, binding policy and verified identity namespaces.",
+      "reference": "RFC 4510; RFC 4511"
+    },
+    {
+      "id": "kerberos",
+      "title": "Kerberos",
+      "category": "identity",
+      "tags": [
+        "kerberos",
+        "kerberos-sec"
+      ],
+      "body": "Ticket-based authentication with realm and time dependencies.\n\nReview checklist\nRecord realm, service role and verified identity relationships; distinguish names from permissions.",
+      "reference": "RFC 4120"
+    },
+    {
+      "id": "ntlm",
+      "title": "NTLM",
+      "category": "identity",
+      "tags": [
+        "ntlm",
+        "smb",
+        "windows"
+      ],
+      "body": "Windows challenge-response authentication family.\n\nReview checklist\nDocument where the protocol is required, policy evidence and replacement options.",
+      "reference": "Microsoft MS-NLMP"
+    },
+    {
+      "id": "ad",
+      "title": "Active Directory",
+      "category": "identity",
+      "tags": [
+        "active-directory",
+        "kerberos",
+        "ldap",
+        "windows"
+      ],
+      "body": "Directory service linking domains, accounts, groups and computers.\n\nReview checklist\nRecord namespace, relationship provenance and observed policy; distinguish membership from effective access.",
+      "reference": "Microsoft AD DS documentation"
+    },
+    {
+      "id": "rpc",
+      "title": "RPC / DCE-RPC",
+      "category": "identity",
+      "tags": [
+        "dcerpc",
+        "epmap",
+        "msrpc",
+        "rpcbind"
+      ],
+      "body": "Remote procedure invocation with endpoint mapping.\n\nReview checklist\nRecord implementation, exposed interface identity and access policy evidence.",
+      "reference": "RFC 5531; Microsoft MS-RPCE"
+    },
+    {
+      "id": "nfs",
+      "title": "NFS",
+      "category": "file-transfer",
+      "tags": [
+        "nfs",
+        "nfs_acl",
+        "rpcbind"
+      ],
+      "body": "Distributed filesystem with version-dependent authentication and identity mapping.\n\nReview checklist\nRecord export context, version, identity mapping and observed permissions.",
+      "reference": "RFC 1813; RFC 8881"
+    },
+    {
+      "id": "mssql",
+      "title": "Microsoft SQL Server",
+      "category": "database",
+      "tags": [
+        "ms-sql-s",
+        "mssql",
+        "sqlserver"
+      ],
+      "body": "Relational database with server and database-level authorization.\n\nReview checklist\nRecord instance, version, transport, authentication mode and verified role observations.",
+      "reference": "Microsoft SQL Server security documentation"
+    },
+    {
+      "id": "mysql",
+      "title": "MySQL / MariaDB",
+      "category": "database",
+      "tags": [
+        "mariadb",
+        "mysql"
+      ],
+      "body": "Relational database services with account and privilege models.\n\nReview checklist\nRecord engine, version, endpoint, transport policy and role evidence.",
+      "reference": "MySQL / MariaDB security documentation"
+    },
+    {
+      "id": "postgresql",
+      "title": "PostgreSQL",
+      "category": "database",
+      "tags": [
+        "postgres",
+        "postgresql"
+      ],
+      "body": "Relational database with database roles and host-based access configuration.\n\nReview checklist\nRecord instance, version, transport and documented access policy.",
+      "reference": "https://www.postgresql.org/docs/"
+    },
+    {
+      "id": "oracle",
+      "title": "Oracle Database",
+      "category": "database",
+      "tags": [
+        "oracle",
+        "oracle-tns",
+        "tns"
+      ],
+      "body": "Database with listener and database service boundaries.\n\nReview checklist\nRecord listener and instance metadata separately, and source of authentication policy evidence.",
+      "reference": "Oracle Database Security Guide"
+    },
+    {
+      "id": "mongodb",
+      "title": "MongoDB",
+      "category": "database",
+      "tags": [
+        "mongod",
+        "mongodb"
+      ],
+      "body": "Document database with deployment and role-based security controls.\n\nReview checklist\nRecord deployment role, version, authentication, TLS and network boundary evidence.",
+      "reference": "https://www.mongodb.com/docs/manual/security/"
+    },
+    {
+      "id": "redis",
+      "title": "Redis",
+      "category": "database",
+      "tags": [
+        "redis"
+      ],
+      "body": "In-memory data service with access controls varying by version.\n\nReview checklist\nRecord product version, configured network boundary, transport and access policy.",
+      "reference": "https://redis.io/docs/latest/operate/oss_and_stack/management/security/"
+    },
+    {
+      "id": "elastic",
+      "title": "Elasticsearch",
+      "category": "database",
+      "tags": [
+        "elastic",
+        "elasticsearch",
+        "http"
+      ],
+      "body": "Distributed search and indexing service.\n\nReview checklist\nRecord cluster role, API transport and authorization policy; do not infer access from banner data.",
+      "reference": "Elastic security documentation"
+    },
+    {
+      "id": "http",
+      "title": "HTTP / HTTPS",
+      "category": "web",
+      "tags": [
+        "http",
+        "http-alt",
+        "http-proxy",
+        "https",
+        "https-alt"
+      ],
+      "body": "Request-response application protocol; HTTPS protects transport through TLS.\n\nReview checklist\nDocument virtual hosts, application boundaries, session and authorization policy evidence.",
+      "reference": "RFC 9110; OWASP WSTG"
+    },
+    {
+      "id": "tls",
+      "title": "TLS",
+      "category": "web",
+      "tags": [
+        "https",
+        "imaps",
+        "ldaps",
+        "smtps",
+        "ssl",
+        "tls"
+      ],
+      "body": "Transport security with negotiated versions, identity and cipher parameters.\n\nReview checklist\nRecord certificate identity, negotiated version and verification context.",
+      "reference": "RFC 8446"
+    },
+    {
+      "id": "websocket",
+      "title": "WebSocket",
+      "category": "web",
+      "tags": [
+        "http",
+        "https",
+        "websocket",
+        "ws",
+        "wss"
+      ],
+      "body": "Bidirectional application channel established through a handshake.\n\nReview checklist\nRecord endpoint, origin policy and documented session boundary.",
+      "reference": "RFC 6455"
+    },
+    {
+      "id": "api",
+      "title": "REST / SOAP / GraphQL",
+      "category": "web",
+      "tags": [
+        "api",
+        "graphql",
+        "http",
+        "https",
+        "rest",
+        "soap"
+      ],
+      "body": "Application interface styles with distinct schema and transport conventions.\n\nReview checklist\nRecord interface version, authorization model, data classification and observed operations.",
+      "reference": "OWASP API Security Top 10"
+    },
+    {
+      "id": "iis",
+      "title": "Microsoft IIS",
+      "category": "web",
+      "tags": [
+        "http",
+        "https",
+        "iis",
+        "windows"
+      ],
+      "body": "Windows web server with sites, bindings and application pools.\n\nReview checklist\nRecord site identity, product version and application isolation policy.",
+      "reference": "Microsoft IIS documentation"
+    },
+    {
+      "id": "apache",
+      "title": "Apache HTTP Server",
+      "category": "web",
+      "tags": [
+        "apache",
+        "http",
+        "https"
+      ],
+      "body": "Modular HTTP server with virtual host and module configuration.\n\nReview checklist\nRecord virtual host, loaded feature evidence and configuration boundary.",
+      "reference": "https://httpd.apache.org/docs/"
+    },
+    {
+      "id": "nginx",
+      "title": "Nginx",
+      "category": "web",
+      "tags": [
+        "http",
+        "https",
+        "nginx"
+      ],
+      "body": "Web server and reverse proxy with upstream routing.\n\nReview checklist\nRecord frontend/upstream distinction, transport and configuration evidence.",
+      "reference": "https://nginx.org/en/docs/"
+    },
+    {
+      "id": "tomcat",
+      "title": "Apache Tomcat",
+      "category": "web",
+      "tags": [
+        "ajp",
+        "http",
+        "https",
+        "tomcat"
+      ],
+      "body": "Java servlet container with application and connector boundaries.\n\nReview checklist\nRecord container version, deployed context identity and administrative policy.",
+      "reference": "https://tomcat.apache.org/"
+    },
+    {
+      "id": "wordpress",
+      "title": "WordPress",
+      "category": "application",
+      "tags": [
+        "cms",
+        "wordpress"
+      ],
+      "body": "Content management system with core, themes and plugins.\n\nReview checklist\nRecord component inventory and version evidence; confirm support status separately.",
+      "reference": "https://developer.wordpress.org/advanced-administration/security/"
+    },
+    {
+      "id": "jenkins",
+      "title": "Jenkins",
+      "category": "application",
+      "tags": [
+        "ci",
+        "jenkins"
+      ],
+      "body": "Automation server with jobs, agents, plugins and permissions.\n\nReview checklist\nRecord controller and agent boundaries, plugin inventory and documented authorization.",
+      "reference": "https://www.jenkins.io/doc/book/security/"
+    },
+    {
+      "id": "gitlab",
+      "title": "GitLab",
+      "category": "application",
+      "tags": [
+        "git",
+        "gitlab"
+      ],
+      "body": "Source control and delivery platform.\n\nReview checklist\nRecord deployment version, project visibility, runner boundaries and policy evidence.",
+      "reference": "GitLab security documentation"
+    },
+    {
+      "id": "linux",
+      "title": "Linux",
+      "category": "platform",
+      "tags": [
+        "linux",
+        "unix"
+      ],
+      "body": "Unix-like operating system with users, groups, processes and filesystem permissions.\n\nReview checklist\nRecord distribution, kernel, session identity, observed privilege and service metadata with provenance.",
+      "reference": "Linux man-pages; distribution security documentation"
+    },
+    {
+      "id": "windows",
+      "title": "Windows",
+      "category": "platform",
+      "tags": [
+        "win32",
+        "win64",
+        "windows"
+      ],
+      "body": "Operating system with access tokens, security identifiers and services.\n\nReview checklist\nRecord build, account namespace, verified privileges and service context; retain evidence separately.",
+      "reference": "Microsoft Windows security documentation"
+    },
+    {
+      "id": "docker",
+      "title": "Docker",
+      "category": "platform",
+      "tags": [
+        "container",
+        "docker"
+      ],
+      "body": "Container runtime with images, processes and host integration.\n\nReview checklist\nRecord runtime version, image identity, namespace and configured isolation boundaries.",
+      "reference": "https://docs.docker.com/engine/security/"
+    },
+    {
+      "id": "kubernetes",
+      "title": "Kubernetes",
+      "category": "platform",
+      "tags": [
+        "k8s",
+        "kube-api",
+        "kubernetes"
+      ],
+      "body": "Container orchestration with API, workloads, nodes and role-based access control.\n\nReview checklist\nRecord cluster context, namespace, workload identity and verified policy evidence.",
+      "reference": "https://kubernetes.io/docs/concepts/security/"
+    },
+    {
+      "id": "virtualization",
+      "title": "Virtualization",
+      "category": "platform",
+      "tags": [
+        "hyper-v",
+        "kvm",
+        "virtualization",
+        "vmware"
+      ],
+      "body": "Hypervisor-based resource isolation and management.\n\nReview checklist\nRecord management-plane identity, version and boundaries between guest and host.",
+      "reference": "Vendor hypervisor security documentation"
+    },
+    {
+      "id": "scope",
+      "title": "Scope and authorization",
+      "category": "methodology",
+      "tags": [
+        "authorization",
+        "scope"
+      ],
+      "body": "An assessment is bounded by documented permissions and constraints.\n\nReview checklist\nRecord included and excluded assets, assessment window and allowed activities.",
+      "reference": "NIST SP 800-115"
+    },
+    {
+      "id": "provenance",
+      "title": "Evidence provenance",
+      "category": "methodology",
+      "tags": [
+        "evidence",
+        "nmap",
+        "provenance"
+      ],
+      "body": "Evidence supports claims only when collection context is understood.\n\nReview checklist\nRecord original bytes or reference, timestamp, collection method, scope and uncertainty.",
+      "reference": "NIST SP 800-115"
+    },
+    {
+      "id": "findings",
+      "title": "Findings and remediation",
+      "category": "methodology",
+      "tags": [
+        "cvss",
+        "finding",
+        "remediation"
+      ],
+      "body": "A finding is a validated observation with impact and remediation.\n\nReview checklist\nRecord affected asset, evidence, limitations, severity rationale and remediation.",
+      "reference": "https://www.first.org/cvss/"
+    },
+    {
+      "id": "reporting",
+      "title": "Report construction",
+      "category": "methodology",
+      "tags": [
+        "report",
+        "reporting"
+      ],
+      "body": "Reports communicate scope, method, findings and limitations.\n\nReview checklist\nKeep unverified hypotheses separate; validate citations and remove secrets before distribution.",
+      "reference": "NIST SP 800-115"
+    }
+  ]
+}

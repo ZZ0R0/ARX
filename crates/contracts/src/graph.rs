@@ -48,6 +48,7 @@ pub struct Investigation {
     pub status: String,
     pub result: String,
     pub created_at: String,
+    pub reference: Option<crate::ReferenceOrigin>,
 }
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct GraphSnapshot {

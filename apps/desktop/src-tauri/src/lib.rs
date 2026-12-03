@@ -254,6 +254,30 @@ async fn record_permission(
     store(&state)?.record_permission(workspace_id, input)
 }
 
+#[tauri::command]
+async fn knowledge_builtin(
+    state: tauri::State<'_, StoreState>,
+    workspace_id: WorkspaceId,
+) -> Result<PackInfo, AppError> {
+    store(&state)?.install_reference_catalog(workspace_id)
+}
+#[tauri::command]
+async fn knowledge_filter(
+    state: tauri::State<'_, StoreState>,
+    workspace_id: WorkspaceId,
+    filter: arx_contracts::KnowledgeFilter,
+) -> Result<LibraryPage, AppError> {
+    store(&state)?.filter_knowledge(workspace_id, filter)
+}
+#[tauri::command]
+async fn knowledge_plan(
+    state: tauri::State<'_, StoreState>,
+    workspace_id: WorkspaceId,
+    input: arx_contracts::ReferencePlanInput,
+) -> Result<i64, AppError> {
+    store(&state)?.plan_reference(workspace_id, input)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -297,7 +321,10 @@ pub fn run() {
             context_snapshot,
             record_session,
             close_session,
-            record_permission
+            record_permission,
+            knowledge_builtin,
+            knowledge_filter,
+            knowledge_plan
         ])
         .run(tauri::generate_context!())
         .expect("error while running ARX desktop");

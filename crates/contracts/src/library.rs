@@ -59,3 +59,33 @@ pub struct LibraryPage {
     pub items: Vec<LibraryHit>,
     pub has_more: bool,
 }
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct KnowledgeFilter {
+    pub query: String,
+    pub pack_id: String,
+    pub category: String,
+    pub tag: String,
+    pub offset: u32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ReferencePlanInput {
+    pub host_id: Option<HostId>,
+    pub pack_id: String,
+    pub entry_id: String,
+    pub expected_sha256: String,
+    pub notes: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ReferenceOrigin {
+    pub pack_id: String,
+    pub entry_id: String,
+    pub revision: String,
+    pub pack_sha256: String,
+    pub entry_title: String,
+    pub reference: String,
+}

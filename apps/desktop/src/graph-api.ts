@@ -6,7 +6,8 @@ export interface EntityInput { host_id:string|null; kind:string; label:string; n
 export interface GraphEntity { id:string; data:EntityInput; created_at:string }
 export interface RelationInput { source_id:string; target_id:string; kind:string; provenance:string }
 export interface GraphRelation { id:number; data:RelationInput; created_at:string }
-export interface Investigation { id:number; host_id:string|null; title:string; notes:string; status:string; result:string; created_at:string }
+export interface ReferenceOrigin { pack_id:string; entry_id:string; revision:string; pack_sha256:string; entry_title:string; reference:string }
+export interface Investigation { id:number; host_id:string|null; title:string; notes:string; status:string; result:string; created_at:string; reference?:ReferenceOrigin|null }
 export interface GraphSnapshot { schema_version:1; entities:GraphEntity[]; relations:GraphRelation[]; investigations:Investigation[] }
 export const graphApi={
  snapshot:async(workspaceId:string)=>{const s=await invoke<GraphSnapshot>("graph_snapshot",{workspaceId});if(s.schema_version!==1||!Array.isArray(s.entities)||!Array.isArray(s.relations)||!Array.isArray(s.investigations))throw new Error("Unsupported graph contract");return s;},

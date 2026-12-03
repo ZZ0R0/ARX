@@ -28,7 +28,8 @@ pub use graph::{
 
 mod library;
 pub use library::{
-    EvidenceInput, EvidenceRecord, KnowledgeEntry, KnowledgePack, LibraryHit, LibraryPage, PackInfo,
+    EvidenceInput, EvidenceRecord, KnowledgeEntry, KnowledgeFilter, KnowledgePack, LibraryHit,
+    LibraryPage, PackInfo, ReferenceOrigin, ReferencePlanInput,
 };
 
 mod context;

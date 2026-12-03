@@ -54,11 +54,23 @@ impl Store {
         )?;
         let investigations = rows(
             &tx,
-            "SELECT id,host_id,title,notes,status,result,created_at FROM investigations WHERE workspace_id=?1 ORDER BY id DESC",
+            "SELECT i.id,i.host_id,i.title,i.notes,i.status,i.result,i.created_at,r.pack_id,r.entry_id,r.revision,r.pack_sha256,r.entry_title,r.reference FROM investigations i LEFT JOIN investigation_references r ON r.workspace_id=i.workspace_id AND r.investigation_id=i.id WHERE i.workspace_id=?1 ORDER BY i.id DESC",
             w,
             |r| {
                 let host_id = if r.get::<_, Option<String>>(1)?.is_some() {
                     Some(parse_id::<HostId>(r, 1)?)
+                } else {
+                    None
+                };
+                let reference = if let Some(pack_id) = r.get::<_, Option<String>>(7)? {
+                    Some(arx_contracts::ReferenceOrigin {
+                        pack_id,
+                        entry_id: r.get(8)?,
+                        revision: r.get(9)?,
+                        pack_sha256: r.get(10)?,
+                        entry_title: r.get(11)?,
+                        reference: r.get(12)?,
+                    })
                 } else {
                     None
                 };
@@ -70,6 +82,7 @@ impl Store {
                     status: r.get(4)?,
                     result: r.get(5)?,
                     created_at: r.get(6)?,
+                    reference,
                 })
             },
         )?;
