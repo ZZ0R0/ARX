@@ -6,10 +6,11 @@ import { runtimeError } from "./runtime";
 import "./App.css";
 import { LibraryWorkspace } from "./LibraryWorkspace";
 import { ContextWorkspace } from "./ContextWorkspace";
+import { BackupWorkspace } from "./BackupWorkspace";
 import { GraphWorkspace } from "./GraphWorkspace";
 
-type View = "Inventory" | "Topology" | "Knowledge" | "Investigations" | "Library" | "Evidence" | "Sessions" | "Context" | "Review" | "Findings" | "Timeline" | "Report";
-const views:View[]=["Inventory","Topology","Knowledge","Investigations","Library","Evidence","Sessions","Context","Review","Findings","Timeline","Report"];
+type View = "Inventory" | "Topology" | "Knowledge" | "Investigations" | "Library" | "Evidence" | "Sessions" | "Context" | "Review" | "Findings" | "Timeline" | "Report" | "Backups";
+const views:View[]=["Inventory","Topology","Knowledge","Investigations","Library","Evidence","Sessions","Context","Review","Findings","Timeline","Report","Backups"];
 const field=(f:FormData,k:string)=>String(f.get(k)??"");
 export default function App(){
   const [workspaces,setWorkspaces]=useState<Workspace[]>([]);
@@ -37,12 +38,12 @@ export default function App(){
     <header className="top"><div className="brand">ARX <small>WORKBENCH</small></div><div className="crumb">Local assessment / {snapshot?.workspace.name??"Select a workspace"}</div><span className="offline">LOCAL / OFFLINE</span></header>
     <aside className="sidebar"><h2>WORKSPACES</h2><form onSubmit={e=>form(e,async f=>{const ws=await api.create(field(f,"name"));setWorkspaces(await api.list());await open(ws.id);})}><input aria-label="Workspace name" name="name" placeholder="New workspace" maxLength={200} required/><button disabled={busy}>Create workspace</button></form>
       <div className="workspace-list">{workspaces.map(ws=><button key={ws.id} className={w===ws.id?"active":""} disabled={busy} onClick={()=>void run(()=>open(ws.id))}>{ws.name}</button>)}</div>
-      <h2>ASSESSMENT</h2>{views.map(v=><button key={v} disabled={!w||busy} className={view===v?"nav active":"nav"} onClick={()=>setView(v)}>{v}</button>)}
+      <h2>ASSESSMENT</h2>{views.map(v=><button key={v} disabled={(!w&&v!=="Backups")||busy} className={view===v?"nav active":"nav"} onClick={()=>setView(v)}>{v}</button>)}
       <p className="subtle">No network execution. Record authorized assessments only.</p>
     </aside>
     <section className="content" aria-busy={busy}>
       {error&&<div role="alert" className="error">{error}</div>}{notice&&<div role="status" className="notice">{notice}</div>}
-      {!snapshot?<div className="empty"><h1>Start an assessment</h1><p>Create or select a workspace from the sidebar. Your data stays on this device.</p></div>:<>
+      {view==="Backups"?<BackupWorkspace workspaceId={w} workspaceName={snapshot?.workspace.name}/>:!snapshot?<div className="empty"><h1>Start an assessment</h1><p>Create or select a workspace from the sidebar. Your data stays on this device.</p></div>:<>
       <div className="pagehead"><div><div className="eyebrow">ASSESSMENT / {view.toUpperCase()}</div><h1>{snapshot.workspace.name}</h1></div><button disabled={busy} onClick={()=>void run(refresh)}>Refresh</button></div>
       <div className="stats">{[["Hosts",snapshot.hosts.length],["Services",snapshot.services.length],["Observations",snapshot.observations.length],["Findings",snapshot.findings.length]].map(([label,n])=><div key={label}><small>{label}</small><strong>{n}</strong></div>)}</div>
       {view==="Inventory"&&<>
@@ -62,6 +63,6 @@ export default function App(){
       </>}
     </section>
     <aside className="inspector"><h2>HOST INSPECTOR</h2>{snapshot&&<select aria-label="Select host" value={selected} disabled={busy} onChange={e=>setSelected(e.target.value)}><option value="">Select a host</option>{snapshot.hosts.map(h=><option key={h.id} value={h.id}>{h.label||h.address}</option>)}</select>}{host?<div key={host.id}><h2 className="address">{host.address}</h2><form onSubmit={e=>form(e,async f=>{await api.updateHost(w!,host.id,field(f,"label"),field(f,"os"));await refresh();},false)}><label>Label<input name="label" defaultValue={host.label}/></label><label>Operating system<input name="os" defaultValue={host.os}/></label><button disabled={busy}>Save metadata</button></form><hr/><h2>Contextual review</h2><button disabled={busy} onClick={()=>setView("Library")}>Browse host references</button>{snapshot?.review_items.filter(r=>r.host_id===host.id).map(r=><article className="record" key={r.id}><strong>{r.title}</strong><p>{r.reason}</p><small>{r.reference}</small></article>)}{!snapshot?.review_items.some(r=>r.host_id===host.id)&&<p className="subtle">No current review items.</p>}<hr/><h2>Observations</h2><form onSubmit={e=>form(e,async f=>{await api.observe(w!,host.id,field(f,"text"));await refresh();})}><textarea name="text" placeholder="Record a fact or result; distinguish uncertainty" aria-label="Observation" required/><button disabled={busy}>Add observation</button></form>{snapshot?.observations.filter(o=>o.host_id===host.id).map(o=><article className="record" key={o.id}><small>{o.created_at}</small><p>{o.text}</p></article>)}<hr/><h2>Manually validated finding</h2><form onSubmit={e=>form(e,async f=>{await api.finding(w!,host.id,field(f,"title"),field(f,"severity"),field(f,"evidence"),field(f,"remediation"));await refresh();})}><input name="title" placeholder="Finding title" aria-label="Finding title" required/><select name="severity" aria-label="Severity">{["info","low","medium","high","critical"].map(s=><option key={s}>{s}</option>)}</select><textarea name="evidence" placeholder="Evidence and impact" aria-label="Evidence" required/><textarea name="remediation" placeholder="Remediation" aria-label="Remediation" required/><button disabled={busy}>Record finding</button></form></div>:<p className="subtle">Select a host to inspect and annotate it.</p>}</aside>
-    <footer>{busy?"Working…":"Local SQLite workspace"} <span>ARX 0.1.0 / WORKBENCH-05</span></footer>
+    <footer>{busy?"Working…":"Local SQLite workspace"} <span>ARX 0.1.0 / WORKBENCH-06</span></footer>
   </main>;
 }

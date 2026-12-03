@@ -18,7 +18,7 @@ fn main() -> ExitCode {
     match args.as_slice() {
         [] | ["--version"] | ["-V"] => println!("ARX {}", arx_core::VERSION),
         ["--help"] | ["-h"] => println!(
-            "Usage: arx [--version | doctor [--json] | runtime info [--json] | workspace list | workspace create NAME | workspace show ID | host add ID IP [LABEL] | import nmap ID FILE | graph show ID | knowledge builtin ID | knowledge import ID FORMAT FILE | knowledge search ID QUERY | evidence list ID | evidence export ID EVIDENCE_ID FILE | context show ID | report ID]"
+            "Usage: arx [--version | doctor [--json] | runtime info [--json] | workspace list | workspace create NAME | workspace show ID | host add ID IP [LABEL] | import nmap ID FILE | graph show ID | knowledge builtin ID | knowledge import ID FORMAT FILE | knowledge search ID QUERY | evidence list ID | evidence export ID EVIDENCE_ID FILE | context show ID | backup create FILE | backup export ID FILE | backup audit | backup verify FILE | backup recover FILE DEST | report ID]"
         ),
         ["doctor"] => {
             let info = arx_core::diagnostics();
@@ -47,10 +47,11 @@ fn main() -> ExitCode {
         | ["graph", ..]
         | ["knowledge", ..]
         | ["evidence", ..]
-        | ["context", ..] => return workbench(&args),
+        | ["context", ..]
+        | ["backup", ..] => return workbench(&args),
         _ => {
             eprintln!(
-                "Usage: arx [--version | doctor [--json] | runtime info [--json] | workspace list | workspace create NAME | workspace show ID | host add ID IP [LABEL] | import nmap ID FILE | graph show ID | knowledge builtin ID | knowledge import ID FORMAT FILE | knowledge search ID QUERY | evidence list ID | evidence export ID EVIDENCE_ID FILE | context show ID | report ID]"
+                "Usage: arx [--version | doctor [--json] | runtime info [--json] | workspace list | workspace create NAME | workspace show ID | host add ID IP [LABEL] | import nmap ID FILE | graph show ID | knowledge builtin ID | knowledge import ID FORMAT FILE | knowledge search ID QUERY | evidence list ID | evidence export ID EVIDENCE_ID FILE | context show ID | backup create FILE | backup export ID FILE | backup audit | backup verify FILE | backup recover FILE DEST | report ID]"
             );
             return ExitCode::from(2);
         }
@@ -90,10 +91,46 @@ fn runtime_info(json: bool) -> ExitCode {
 fn workbench(args: &[&str]) -> ExitCode {
     use std::{io::Read, path::Path};
     let run = || -> Result<(), Box<dyn std::error::Error>> {
+        // Offline verification and recovery never open or modify the live database.
+        match args {
+            ["backup", "verify", file] => {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&arx_storage::Store::verify_backup(Path::new(
+                        file
+                    ))?)?
+                );
+                return Ok(());
+            }
+            ["backup", "recover", file, destination] => {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&arx_storage::Store::recover_backup(
+                        Path::new(file),
+                        Path::new(destination)
+                    )?)?
+                );
+                return Ok(());
+            }
+            _ => {}
+        }
         let runtime = arx_runtime::AppRuntime::open()?;
         runtime.init_logging()?;
         let store = arx_storage::Store::open(Path::new(&runtime.diagnostics().paths.data_dir))?;
         match args {
+            ["backup", "create", file] => println!(
+                "{}",
+                serde_json::to_string_pretty(&store.export_backup(Path::new(file), None)?)?
+            ),
+            ["backup", "export", id, file] => println!(
+                "{}",
+                serde_json::to_string_pretty(
+                    &store.export_backup(Path::new(file), Some(id.parse()?))?
+                )?
+            ),
+            ["backup", "audit"] => {
+                println!("{}", serde_json::to_string_pretty(&store.audit_backup()?)?)
+            }
             ["workspace", "list"] => println!("{}", serde_json::to_string_pretty(&store.list()?)?),
             ["workspace", "create", name] => {
                 println!("{}", serde_json::to_string_pretty(&store.create(name)?)?)

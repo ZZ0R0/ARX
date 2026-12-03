@@ -1,5 +1,6 @@
 //! Local transactional assessment store. No network or tool execution.
 #![forbid(unsafe_code)]
+mod backup;
 mod catalog;
 mod context;
 mod graph;

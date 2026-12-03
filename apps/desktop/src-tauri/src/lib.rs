@@ -278,6 +278,26 @@ async fn knowledge_plan(
     store(&state)?.plan_reference(workspace_id, input)
 }
 
+#[tauri::command]
+async fn backup_create(
+    state: tauri::State<'_, StoreState>,
+    workspace_id: Option<WorkspaceId>,
+) -> Result<arx_contracts::BackupReceipt, AppError> {
+    let storage = store(&state)?.clone();
+    tauri::async_runtime::spawn_blocking(move || storage.create_managed_backup(workspace_id))
+        .await
+        .map_err(|_| AppError::new(arx_contracts::ErrorCode::Internal, "Backup worker failed"))?
+}
+#[tauri::command]
+async fn backup_audit(
+    state: tauri::State<'_, StoreState>,
+) -> Result<arx_contracts::BackupAudit, AppError> {
+    let storage = store(&state)?.clone();
+    tauri::async_runtime::spawn_blocking(move || storage.audit_backup())
+        .await
+        .map_err(|_| AppError::new(arx_contracts::ErrorCode::Internal, "Audit worker failed"))?
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -324,7 +344,9 @@ pub fn run() {
             record_permission,
             knowledge_builtin,
             knowledge_filter,
-            knowledge_plan
+            knowledge_plan,
+            backup_create,
+            backup_audit
         ])
         .run(tauri::generate_context!())
         .expect("error while running ARX desktop");

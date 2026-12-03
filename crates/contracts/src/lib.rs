@@ -36,3 +36,6 @@ mod context;
 pub use context::{
     ContextCheck, ContextSnapshot, PermissionInput, PermissionRecord, SessionInput, SessionRecord,
 };
+
+mod backup;
+pub use backup::{BackupAudit, BackupReceipt};
