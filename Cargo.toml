@@ -13,6 +13,9 @@ edition = "2024"
 publish = false
 
 [workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+uuid = { version = "1", features = ["v4", "serde"] }
 arx-contracts = { path = "crates/contracts" }
 arx-core = { path = "crates/core" }
 

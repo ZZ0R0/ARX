@@ -12,9 +12,11 @@
   "app": {
     "windows": [
       {
-        "title": "arx-desktop",
-        "width": 800,
-        "height": 600
+        "title": "ARX",
+        "width": 1080,
+        "height": 720,
+        "minWidth": 640,
+        "minHeight": 480
       }
     ],
     "security": {

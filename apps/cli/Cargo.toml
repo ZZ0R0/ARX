@@ -9,4 +9,5 @@ name = "arx"
 path = "src/main.rs"
 
 [dependencies]
+serde_json.workspace = true
 arx-core.workspace = true
