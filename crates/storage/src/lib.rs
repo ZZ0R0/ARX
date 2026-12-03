@@ -9,6 +9,7 @@ mod library;
 mod nmap;
 mod report;
 mod review;
+mod studio;
 use arx_contracts::{
     AppError, ErrorCode, Event, Finding, Host, HostId, ImportSummary, Observation, Service,
     WORKBENCH_SCHEMA_VERSION, Workspace, WorkspaceId, WorkspaceSnapshot,

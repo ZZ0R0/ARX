@@ -39,3 +39,11 @@ pub use context::{
 
 mod backup;
 pub use backup::{BackupAudit, BackupReceipt};
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct ReportExport {
+    pub path: String,
+    pub sha256: String,
+    pub bytes: u64,
+    pub format: String,
+}

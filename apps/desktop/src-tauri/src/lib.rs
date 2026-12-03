@@ -331,6 +331,35 @@ async fn graph_entity_history(
     store(&state)?.entity_history(workspace_id, &id)
 }
 
+#[tauri::command]
+async fn investigation_document(
+    state: tauri::State<'_, StoreState>,
+    workspace_id: WorkspaceId,
+    id: i64,
+) -> Result<Option<String>, AppError> {
+    store(&state)?.investigation_document(workspace_id, id)
+}
+#[tauri::command]
+async fn report_export(
+    state: tauri::State<'_, StoreState>,
+    workspace_id: WorkspaceId,
+    title: String,
+    body: String,
+    format: String,
+) -> Result<arx_contracts::ReportExport, AppError> {
+    let storage = store(&state)?.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        storage.export_reviewed_report(workspace_id, &title, &body, &format)
+    })
+    .await
+    .map_err(|_| {
+        AppError::new(
+            arx_contracts::ErrorCode::Internal,
+            "Report export worker failed",
+        )
+    })?
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -383,7 +412,9 @@ pub fn run() {
             graph_position,
             graph_reset_layout,
             graph_edit_entity,
-            graph_entity_history
+            graph_entity_history,
+            investigation_document,
+            report_export
         ])
         .run(tauri::generate_context!())
         .expect("error while running ARX desktop");
