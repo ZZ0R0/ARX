@@ -1,5 +1,6 @@
 //! Local transactional assessment store. No network or tool execution.
 #![forbid(unsafe_code)]
+mod context;
 mod graph;
 mod library;
 mod nmap;
@@ -103,7 +104,7 @@ impl Store {
         let version: i64 = tx
             .pragma_query_value(None, "user_version", |r| r.get(0))
             .map_err(db)?;
-        if !(0..=3).contains(&version) {
+        if !(0..=4).contains(&version) {
             return Err(AppError::new(
                 ErrorCode::UnsupportedSchema,
                 "Unsupported database schema",
@@ -121,6 +122,11 @@ impl Store {
             tx.execute_batch(include_str!("schema_v3.sql"))
                 .map_err(db)?;
             tx.pragma_update(None, "user_version", 3).map_err(db)?;
+        }
+        if version < 4 {
+            tx.execute_batch(include_str!("schema_v4.sql"))
+                .map_err(db)?;
+            tx.pragma_update(None, "user_version", 4).map_err(db)?;
         }
         tx.commit().map_err(db)?;
         Ok(store)

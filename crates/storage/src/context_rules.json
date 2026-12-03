@@ -1,0 +1,5 @@
+[
+ {"id":"host-documentation","target":"host","title":"Host documentation completeness","fields":["label","operating_system"],"reference":"NIST SP 800-115"},
+ {"id":"service-documentation","target":"service","title":"Service documentation completeness","fields":["protocol","product","version","source"],"reference":"https://nmap.org/book/output-formats-xml-output.html"},
+ {"id":"session-documentation","target":"session","title":"Access context documentation","fields":["platform","principal","provenance","permission_observation"],"reference":"NIST SP 800-53 Rev. 5, AC family"}
+]

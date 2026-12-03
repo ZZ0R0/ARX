@@ -125,7 +125,8 @@ async fn report_markdown(
         let s = store(&state)?;
         Ok(arx_storage::markdown(&s.snapshot(workspace_id)?)
             + &arx_storage::graph_markdown(&s.graph_snapshot(workspace_id)?)
-            + &s.evidence_markdown(workspace_id)?)
+            + &s.evidence_markdown(workspace_id)?
+            + &s.context_markdown(workspace_id)?)
     }
 }
 
@@ -220,6 +221,39 @@ async fn knowledge_search(
     store(&state)?.search_knowledge(workspace_id, &query, offset)
 }
 
+use arx_contracts::{ContextSnapshot, PermissionInput, SessionInput};
+#[tauri::command]
+async fn context_snapshot(
+    state: tauri::State<'_, StoreState>,
+    workspace_id: WorkspaceId,
+) -> Result<ContextSnapshot, AppError> {
+    store(&state)?.context_snapshot(workspace_id)
+}
+#[tauri::command]
+async fn record_session(
+    state: tauri::State<'_, StoreState>,
+    workspace_id: WorkspaceId,
+    input: SessionInput,
+) -> Result<String, AppError> {
+    store(&state)?.record_session(workspace_id, input)
+}
+#[tauri::command]
+async fn close_session(
+    state: tauri::State<'_, StoreState>,
+    workspace_id: WorkspaceId,
+    id: String,
+) -> Result<(), AppError> {
+    store(&state)?.close_session(workspace_id, &id)
+}
+#[tauri::command]
+async fn record_permission(
+    state: tauri::State<'_, StoreState>,
+    workspace_id: WorkspaceId,
+    input: PermissionInput,
+) -> Result<(), AppError> {
+    store(&state)?.record_permission(workspace_id, input)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -259,7 +293,11 @@ pub fn run() {
             evidence_content,
             knowledge_import,
             knowledge_packs,
-            knowledge_search
+            knowledge_search,
+            context_snapshot,
+            record_session,
+            close_session,
+            record_permission
         ])
         .run(tauri::generate_context!())
         .expect("error while running ARX desktop");

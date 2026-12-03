@@ -5,10 +5,11 @@ import type { Host, Snapshot, Workspace } from "./workbench";
 import { runtimeError } from "./runtime";
 import "./App.css";
 import { LibraryWorkspace } from "./LibraryWorkspace";
+import { ContextWorkspace } from "./ContextWorkspace";
 import { GraphWorkspace } from "./GraphWorkspace";
 
-type View = "Inventory" | "Topology" | "Knowledge" | "Investigations" | "Library" | "Evidence" | "Review" | "Findings" | "Timeline" | "Report";
-const views:View[]=["Inventory","Topology","Knowledge","Investigations","Library","Evidence","Review","Findings","Timeline","Report"];
+type View = "Inventory" | "Topology" | "Knowledge" | "Investigations" | "Library" | "Evidence" | "Sessions" | "Context" | "Review" | "Findings" | "Timeline" | "Report";
+const views:View[]=["Inventory","Topology","Knowledge","Investigations","Library","Evidence","Sessions","Context","Review","Findings","Timeline","Report"];
 const field=(f:FormData,k:string)=>String(f.get(k)??"");
 export default function App(){
   const [workspaces,setWorkspaces]=useState<Workspace[]>([]);
@@ -53,6 +54,7 @@ export default function App(){
       </>}
       {(view==="Topology"||view==="Knowledge"||view==="Investigations")&&<GraphWorkspace key={snapshot.workspace.id} snapshot={snapshot} mode={view} selectedHost={selected} onHost={setSelected} onChanged={refresh}/>}
       {(view==="Library"||view==="Evidence")&&<LibraryWorkspace key={`${snapshot.workspace.id}:${view}`} snapshot={snapshot} mode={view} selectedHost={selected} onChanged={refresh}/>}
+      {(view==="Sessions"||view==="Context")&&<ContextWorkspace key={`${snapshot.workspace.id}:${view}`} snapshot={snapshot} mode={view} selectedHost={selected} onChanged={refresh}/>}
       {view==="Review"&&<section className="panel"><h2>Contextual review queue</h2><p className="subtle">Deterministic metadata and documentation checks. These are review suggestions, not confirmed vulnerabilities or executable actions.</p>{snapshot.review_items.map(item=><article className="record" key={item.id}><strong>{item.title}</strong><p className="subtle">{snapshot.hosts.find(h=>h.id===item.host_id)?.address}</p><p>{item.reason}</p><p className="subtle">Reference: {item.reference}</p><button disabled={busy} onClick={()=>{const h=snapshot.hosts.find(h=>h.id===item.host_id);if(h)choose(h);}}>Open host</button></article>)}{!snapshot.review_items.length&&<p>No current metadata review items.</p>}</section>}
       {view==="Findings"&&<section className="panel"><h2>Recorded findings</h2>{snapshot.findings.map(f=><article className="record" key={f.id}><strong>{f.title} <span className="severity">{f.severity}</span></strong><p className="subtle">{snapshot.hosts.find(h=>h.id===f.host_id)?.address} · {f.created_at}</p><p>{f.evidence}</p><h3>Remediation</h3><p>{f.remediation}</p></article>)}{!snapshot.findings.length&&<p>No findings recorded. Select a host to add a manually validated finding.</p>}</section>}
       {view==="Timeline"&&<section className="panel"><h2>Recent activity</h2><p className="subtle">Latest 500 events. Full history remains stored.</p>{snapshot.events.map(e=><article className="event" key={e.id}><time>{e.created_at}</time><strong>{e.kind.replace(/_/g," ")}</strong><span>{e.detail}</span></article>)}</section>}

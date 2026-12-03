@@ -1,7 +1,7 @@
 use arx_contracts::WorkspaceSnapshot;
 use std::fmt::Write;
 // Escape Markdown and HTML syntax in user-controlled text. Do not infer findings.
-fn safe(s: &str) -> String {
+pub(super) fn safe(s: &str) -> String {
     s.chars()
         .flat_map(|c| match c {
             '<' => "&lt;".chars().collect::<Vec<_>>(),

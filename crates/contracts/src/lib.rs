@@ -30,3 +30,8 @@ mod library;
 pub use library::{
     EvidenceInput, EvidenceRecord, KnowledgeEntry, KnowledgePack, LibraryHit, LibraryPage, PackInfo,
 };
+
+mod context;
+pub use context::{
+    ContextCheck, ContextSnapshot, PermissionInput, PermissionRecord, SessionInput, SessionRecord,
+};
