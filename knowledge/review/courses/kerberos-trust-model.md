@@ -20,6 +20,18 @@ Kerberos relies on a trusted key distribution center and time-sensitive tickets.
 
 No tickets, keys, password attempts or authentication operations are generated.
 
+## Deep dive: Principals, realms and trust
+
+Kerberos uses principals and tickets issued by a key distribution center. The realm identifies an administrative namespace. Service principals identify services; trust between realms concerns ticket acceptance and has direction and policy. Clock synchronization and name resolution affect authentication.
+
+## Worked example (synthetic)
+
+A synthetic administrator inventory records two realms and one documented trust direction. Keep the realms separate and retain the evidence for that direction. Do not infer reciprocal trust or access to resources merely because two names share a DNS suffix.
+
+## Interpretation and evidence quality
+
+A realm string or a service principal name alone does not demonstrate a valid ticket, credential, trust path or authorization. Distinguish configuration evidence from observed authentication outcomes.
+
 ## References
 
 - https://www.rfc-editor.org/rfc/rfc4120

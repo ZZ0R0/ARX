@@ -13,6 +13,29 @@ impl Store {
         self.import_knowledge(w, BUILTIN, "arx")
     }
 
+    /// Counts are computed from the actual imported corpus, not an assumed ATT&CK version.
+    pub fn knowledge_facets(&self, w: WorkspaceId, pack_id: &str) -> Result<serde_json::Value> {
+        let pack = field(pack_id, 160, false)?;
+        let c = self.connection()?;
+        workspace(&c, w)?;
+        let mut categories=c.prepare("SELECT category,count(*) FROM knowledge_entries WHERE workspace_id=?1 AND (?2='' OR pack_id=?2) GROUP BY category ORDER BY category").map_err(db)?;
+        let mut tags=c.prepare("SELECT tag,count(*) FROM (SELECT DISTINCT e.pack_id,e.entry_id,j.value AS tag FROM knowledge_entries e,json_each(e.tags) j WHERE e.workspace_id=?1 AND (?2='' OR e.pack_id=?2)) GROUP BY tag ORDER BY count(*) DESC,tag LIMIT 256").map_err(db)?;
+        let read = |r: &rusqlite::Row<'_>| -> rusqlite::Result<serde_json::Value> {
+            Ok(serde_json::json!({"value":r.get::<_,String>(0)?,"count":r.get::<_,i64>(1)?}))
+        };
+        let categories = categories
+            .query_map(params![w.to_string(), pack], read)
+            .map_err(db)?
+            .collect::<rusqlite::Result<Vec<_>>>()
+            .map_err(db)?;
+        let tags = tags
+            .query_map(params![w.to_string(), pack], read)
+            .map_err(db)?
+            .collect::<rusqlite::Result<Vec<_>>>()
+            .map_err(db)?;
+        Ok(serde_json::json!({"schema_version":1,"categories":categories,"tags":tags}))
+    }
+
     pub fn filter_knowledge(&self, w: WorkspaceId, f: KnowledgeFilter) -> Result<LibraryPage> {
         let query = field(&f.query, 200, false)?;
         let pack = field(&f.pack_id, 160, false)?;
@@ -20,7 +43,7 @@ impl Store {
         let tag = field(&f.tag, 120, false)?;
         let c = self.connection()?;
         workspace(&c, w)?;
-        let mut stmt = c.prepare("SELECT pack_id,entry_id,title,body,reference,category,tags FROM knowledge_entries e WHERE workspace_id=?1 AND (?2='' OR pack_id=?2) AND (?3='' OR lower(category)=lower(?3)) AND (?4='' OR EXISTS(SELECT 1 FROM json_each(e.tags) j WHERE lower(j.value)=lower(?4))) AND (?5='' OR instr(lower(title),lower(?5))>0 OR instr(lower(entry_id),lower(?5))>0 OR instr(lower(tags),lower(?5))>0 OR instr(lower(category),lower(?5))>0 OR instr(lower(body),lower(?5))>0) ORDER BY pack_id,entry_id LIMIT 51 OFFSET ?6").map_err(db)?;
+        let mut stmt = c.prepare("SELECT pack_id,entry_id,title,body,reference,category,tags FROM knowledge_entries e WHERE workspace_id=?1 AND (?2='' OR pack_id=?2) AND (?3='' OR lower(category)=lower(?3)) AND (?4='' OR EXISTS(SELECT 1 FROM json_each(e.tags) j WHERE lower(j.value)=lower(?4))) AND (?5='' OR instr(lower(title),lower(?5))>0 OR instr(lower(entry_id),lower(?5))>0 OR instr(lower(tags),lower(?5))>0 OR instr(lower(category),lower(?5))>0 OR instr(lower(body),lower(?5))>0) ORDER BY CASE WHEN ?5='' THEN 0 WHEN lower(entry_id)=lower(?5) THEN 0 WHEN lower(title)=lower(?5) THEN 1 WHEN instr(lower(title),lower(?5))>0 THEN 2 WHEN instr(lower(entry_id),lower(?5))>0 THEN 3 WHEN instr(lower(tags),lower(?5))>0 THEN 4 ELSE 5 END,pack_id,entry_id LIMIT 51 OFFSET ?6").map_err(db)?;
         let mut items = stmt
             .query_map(
                 params![w.to_string(), pack, category, tag, query, f.offset],

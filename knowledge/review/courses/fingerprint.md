@@ -20,6 +20,18 @@ A port describes a transport endpoint, not a software identity. Protocol respons
 
 Do not infer operating system, patch state or access from a port number alone.
 
+## Deep dive: Service identification and uncertainty
+
+A port number identifies a transport endpoint, not the software listening on it. Scanner labels may be inferred from a port table or obtained from a response; a product banner is self-reported and may be altered by proxies. Treat vendor, product, version, edition and operating system as separate fields.
+
+## Worked example (synthetic)
+
+A synthetic scan identifies `https` on TCP 443 but leaves product and version empty. A later owner-provided inventory identifies Example Gateway 2.4. The record should retain both sources, note which source asserts each field, and avoid attaching the gateway version to applications behind it.
+
+## Interpretation and evidence quality
+
+A version string alone does not establish exposure to a vulnerability. Check edition, build, vendor backports, affected configuration and the date of the advisory. A missing version is unknown, not evidence that the endpoint is vulnerable.
+
 ## References
 
 - https://nmap.org/book/output-formats-xml-output.html

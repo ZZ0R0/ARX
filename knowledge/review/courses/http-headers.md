@@ -21,6 +21,18 @@ HTTP carries request and response metadata. A reverse proxy may return headers t
 
 A HEAD request can be unsupported or handled differently from GET; a missing header alone is not a confirmed finding.
 
+## Deep dive: HTTP layers and evidence
+
+HTTP semantics describe requests and responses independently of application implementation. Reverse proxies, load balancers and gateways can add or remove headers. TLS identifies the presented transport endpoint, while the origin application may be elsewhere.
+
+## Worked example (synthetic)
+
+A synthetic response presents a server header and a redirect to another hostname. Record the header as self-reported response metadata, the redirect as a separate observation and the relationship as observed. Do not automatically merge the redirected hostname into the same server.
+
+## Interpretation and evidence quality
+
+Security headers are contextual controls. A missing header is not always a vulnerability; its significance depends on the application, response type, browser context and deployment policy.
+
 ## References
 
 - https://www.rfc-editor.org/rfc/rfc9110

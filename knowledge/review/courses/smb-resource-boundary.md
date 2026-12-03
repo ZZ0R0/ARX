@@ -20,6 +20,18 @@ SMB separates session identity, share-level permissions and filesystem permissio
 
 No share access or authentication attempts are generated.
 
+## Deep dive: Resource and permission model
+
+SMB exposes named resources through a server. An advertised share, the underlying filesystem object, share-level permissions and filesystem ACLs are different facts. Effective rights depend on the authenticated principal, groups and the applicable policy.
+
+## Worked example (synthetic)
+
+A synthetic server lists a resource named Projects in an owner-provided inventory. Record the share as observed, link it to the server and keep effective permissions unknown until reliable evidence exists. A separately recorded read permission must retain its principal and source.
+
+## Interpretation and evidence quality
+
+Share presence is not proof of read or write access. Permissions observed under one account or session must not be copied to another account, host or time without evidence.
+
 ## References
 
 - https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-smb2/

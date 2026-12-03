@@ -19,6 +19,18 @@ NFS provides access to remote filesystem resources. Export configuration determi
 
 No mounting or filesystem operations are generated.
 
+## Deep dive: Exports and identity mapping
+
+NFS exports describe server-side resources and access policy; actual authorization depends on protocol version, client identity, authentication, server configuration and filesystem permissions. Numeric identities can be mapped differently between systems.
+
+## Worked example (synthetic)
+
+A synthetic export inventory lists `/projects` with a documented client group. Record the resource, its server and the declared policy separately. A local username with the same spelling on two machines is not proof of a shared numeric identity.
+
+## Interpretation and evidence quality
+
+A documented export is not proof of effective access from another client. Keep client context, policy source and time of observation attached to any permission claim.
+
 ## References
 
 - https://www.rfc-editor.org/rfc/rfc8881

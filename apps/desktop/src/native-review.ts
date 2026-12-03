@@ -3,6 +3,13 @@ import type {Snapshot} from "./workbench";
 import type {GraphSnapshot} from "./graph-api";
 import type {VersionedRule} from "./advice-catalog";
 export type RegisteredRule={rule:VersionedRule;course_markdown:string;cheatsheet_markdown:string|null;origin:string;digest:string};
+export type ReviewCatalog={schema_version:1;directory:string;warnings:string[];rules:RegisteredRule[]};
+export async function loadReviewCatalog():Promise<ReviewCatalog>{
+ const result=await invoke<ReviewCatalog>("review_catalog");
+ if(result.schema_version!==1||!Array.isArray(result.rules)||!Array.isArray(result.warnings)||typeof result.directory!=="string")throw new Error("Unsupported course catalog");
+ const ids=new Set<string>();for(const entry of result.rules){if(!entry.rule?.id||ids.has(entry.rule.id)||typeof entry.course_markdown!=="string"||!entry.digest)throw new Error("Invalid course catalog entry");ids.add(entry.rule.id);}
+ return result;
+}
 export type ReviewMatch={host_id:string;endpoint:string;rule_id:string};
 export type RelationReview={id:number;source_host:string;target_host:string;facts:string[];basis:unknown};
 export type NativeReview={schema_version:1;directory:string;warnings:string[];rules:RegisteredRule[];matches:ReviewMatch[];relations:RelationReview[]};

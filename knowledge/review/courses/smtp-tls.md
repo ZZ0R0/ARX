@@ -21,6 +21,18 @@ SMTP transfers messages between mail systems. Submission is a distinct client-to
 
 Do not infer authentication bypass, account validity or relay authorization from a greeting, certificate or username.
 
+## Deep dive: Separating relay, submission and identity
+
+An SMTP server can have several roles. A relay accepts messages from other mail systems, whereas submission usually involves an authenticated client. The SMTP envelope is distinct from message headers and the authenticated account. A DNS MX record names a mail exchanger, not an account namespace.
+
+## Worked example (synthetic)
+
+A synthetic inventory records a mail submission endpoint and a certificate naming mail.example.test. The certificate is evidence of a presented identity, not proof that the server owns all domains in the workspace. A username seen in a document is a separate identity assertion.
+
+## Interpretation and evidence quality
+
+Document TLS mode, certificate verification context, transport policy and source. Do not equate transport encryption with authorization or infer that a particular identity can authenticate.
+
 ## References
 
 - https://www.rfc-editor.org/rfc/rfc3207

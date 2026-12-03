@@ -20,6 +20,18 @@ DNS is a distributed namespace. An authoritative server serves records for a zon
 
 Do not follow returned hosts automatically or infer assessment scope from DNS records.
 
+## Deep dive: Authority, recursion and caching
+
+An authoritative DNS server supplies records for zones it serves. A recursive resolver queries other servers and caches answers for clients. A single server can expose different roles depending on its configured interface or access policy. SOA records describe zone metadata, including a serial used in synchronization.
+
+## Worked example (synthetic)
+
+A synthetic SOA record mentions ns1.example.test and a serial. Record the zone and response source separately from the nameserver hostname. A cached reply can contain authoritative-looking records without the responding endpoint being authoritative.
+
+## Interpretation and evidence quality
+
+The AA flag, recursion settings, view and query source affect interpretation. DNS answers can change over time. Do not infer a complete inventory or network trust relationship from one DNS response.
+
 ## References
 
 - https://www.rfc-editor.org/rfc/rfc1035

@@ -288,6 +288,22 @@ async fn knowledge_filter(
     store(&state)?.filter_knowledge(workspace_id, filter)
 }
 #[tauri::command]
+async fn knowledge_facets(
+    state: tauri::State<'_, StoreState>,
+    workspace_id: WorkspaceId,
+    pack_id: String,
+) -> Result<serde_json::Value, AppError> {
+    let storage = store(&state)?.clone();
+    tauri::async_runtime::spawn_blocking(move || storage.knowledge_facets(workspace_id, &pack_id))
+        .await
+        .map_err(|_| {
+            AppError::new(
+                arx_contracts::ErrorCode::Internal,
+                "Library facet worker failed",
+            )
+        })?
+}
+#[tauri::command]
 async fn knowledge_plan(
     state: tauri::State<'_, StoreState>,
     workspace_id: WorkspaceId,
@@ -423,6 +439,29 @@ async fn review_context(
 }
 
 #[tauri::command]
+async fn review_catalog(
+    state: tauri::State<'_, RuntimeState>,
+) -> Result<arx_storage::ReviewCatalog, AppError> {
+    let dir = std::path::PathBuf::from(
+        state
+            .0
+            .as_ref()
+            .map_err(Clone::clone)?
+            .diagnostics()
+            .paths
+            .config_dir,
+    )
+    .join("review-packs");
+    tauri::async_runtime::spawn_blocking(move || arx_storage::review_catalog(&dir))
+        .await
+        .map_err(|_| {
+            AppError::new(
+                arx_contracts::ErrorCode::Internal,
+                "Review catalog worker failed",
+            )
+        })?
+}
+#[tauri::command]
 async fn review_pack_install(
     state: tauri::State<'_, RuntimeState>,
     raw: String,
@@ -495,6 +534,7 @@ pub fn run() {
             record_permission,
             knowledge_builtin,
             knowledge_filter,
+            knowledge_facets,
             knowledge_plan,
             backup_create,
             backup_audit,
@@ -507,6 +547,7 @@ pub fn run() {
             report_draft_save,
             report_export,
             review_context,
+            review_catalog,
             review_pack_install
         ])
         .run(tauri::generate_context!())

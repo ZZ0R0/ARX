@@ -45,6 +45,14 @@ fn stix_pack(raw: &str) -> Result<KnowledgePack> {
         {
             continue;
         }
+        if let Some(domains) = item.get("x_mitre_domains").and_then(Value::as_array) {
+            if !domains
+                .iter()
+                .any(|d| d.as_str() == Some("enterprise-attack"))
+            {
+                continue;
+            }
+        }
         let refs = item.get("external_references").and_then(Value::as_array);
         let Some(reference) = refs.and_then(|rs| {
             rs.iter()

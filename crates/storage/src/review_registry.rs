@@ -94,6 +94,23 @@ pub struct ReviewProjection {
     matches: Vec<Match>,
     relations: Vec<RelationReview>,
 }
+#[derive(Serialize)]
+pub struct ReviewCatalog {
+    schema_version: u32,
+    directory: String,
+    warnings: Vec<String>,
+    rules: Vec<Registered>,
+}
+/// Load documentation without requiring a mission snapshot or running rules.
+pub fn review_catalog(dir: &Path) -> Result<ReviewCatalog, AppError> {
+    let (registry, warnings) = registry(dir)?;
+    Ok(ReviewCatalog {
+        schema_version: 1,
+        directory: dir.display().to_string(),
+        warnings,
+        rules: registry.into_values().collect(),
+    })
+}
 fn id(s: &str) -> bool {
     !s.is_empty()
         && s.len() <= 96

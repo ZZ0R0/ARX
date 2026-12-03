@@ -20,6 +20,18 @@ SSH authenticates a server using its host key and establishes an encrypted chann
 
 Do not bypass host-key validation or store private keys in the unencrypted mission database.
 
+## Deep dive: Transport, host keys and account policy
+
+SSH transport authenticates the server and negotiates encryption and integrity; user authentication and connection channels are distinct layers. A server key identifies a presented cryptographic endpoint, while a user account identifies a principal in a particular namespace.
+
+## Worked example (synthetic)
+
+Two synthetic servers present the same product banner but different host key fingerprints. Record two endpoints and their observed keys. A shared banner does not make them the same host; identical keys would still require owner confirmation before merging records.
+
+## Interpretation and evidence quality
+
+A successful transport handshake does not prove a user can authenticate. Document the source of any owner-supplied policy, and distinguish advertised methods from actual authorization.
+
 ## References
 
 - https://www.rfc-editor.org/rfc/rfc4251

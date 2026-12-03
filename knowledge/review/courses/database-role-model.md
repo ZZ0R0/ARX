@@ -19,6 +19,18 @@ Database engines distinguish instance authentication, database membership, role 
 
 No database connection, query or exploitation commands are generated.
 
+## Deep dive: Database identity and effective permissions
+
+A database service, server login, database user, role, schema and object are distinct concepts. Names can be scoped differently across products. Effective permissions may depend on role membership, ownership, explicit grants, denial rules and session context.
+
+## Worked example (synthetic)
+
+A synthetic report lists an application service account and a database role called reader. Record the account and role separately and associate them only when evidence documents the membership. Keep object-level permissions unknown if they were not recorded.
+
+## Interpretation and evidence quality
+
+Do not infer data access from a login name, product or port. Store only necessary permission evidence and omit sensitive query results from general-purpose reports.
+
 ## References
 
 - https://csrc.nist.gov/pubs/sp/800/115/final

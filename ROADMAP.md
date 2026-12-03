@@ -132,3 +132,7 @@ The user-prioritized Calm Workspace delivery precedes the remaining Acquisition 
 ## Delivery WB-17 — Persistent Report Studio
 
 RPT16-07: explicit revision-controlled SQLite report drafts, reopen/reload, exact literal redaction of the editable report, and portable backup compatibility through schema 7. Manual review remains mandatory for export. This does not constitute RC1: release acceptance, encryption, collector integration, full ATT&CK indexing, substantive course coverage, PDF/DOCX and native packaging remain open. Next prioritize RC readiness and user feedback on the actual desktop, with remaining feature gaps explicitly tracked rather than marked complete.
+
+## Delivery WB-18 — Knowledge Library
+
+Independent native course registry, searchable course and cheatsheet reading surface, 12 expanded protocol lessons, imported reference facets and exact-ID-first ranking. Enterprise STIX objects with explicit non-Enterprise domain metadata are excluded on new imports. No new schema or dependencies. The complete official Enterprise bundle must still be supplied locally and imported by the user; coverage of labs, native recommendation ranking, collectors, vault, exports and RC acceptance remain open.
