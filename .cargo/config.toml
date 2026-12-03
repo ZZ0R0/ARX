@@ -1,0 +1,5 @@
+[alias]
+arx = "run --package arx-cli --"
+check-all = "check --workspace --all-targets"
+build-all = "build --workspace --locked"
+release-all = "build --workspace --release --locked"

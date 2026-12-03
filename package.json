@@ -1,0 +1,17 @@
+{
+  "name": "arx-workspace",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/desktop"
+  ],
+  "scripts": {
+    "dev": "npm run tauri --workspace apps/desktop -- dev",
+    "build": "npm run tauri --workspace apps/desktop -- build",
+    "build:frontend": "npm run build --workspace apps/desktop",
+    "tauri:info": "npm run tauri --workspace apps/desktop -- info"
+  },
+  "engines": {
+    "node": ">=24 <25"
+  }
+}

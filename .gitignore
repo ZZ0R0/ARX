@@ -1,0 +1,52 @@
+# Rust build artifacts
+/target/
+**/target/
+
+# JavaScript dependencies
+node_modules/
+**/node_modules/
+
+# Frontend build artifacts
+dist/
+**/dist/
+.vite/
+**/.vite/
+
+# Generated coverage
+coverage/
+**/coverage/
+
+# Environment and local secrets
+.env
+.env.*
+!.env.example
+
+# Local ARX workspaces and sensitive data
+/local-data/
+/workspaces/
+/artifacts/
+/exports/
+/backups/
+
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+*.db
+*.db-wal
+*.db-shm
+
+# Logs
+*.log
+
+# Local editor configuration
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Operating systems
+.DS_Store
+Thumbs.db

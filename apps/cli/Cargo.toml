@@ -1,0 +1,12 @@
+[package]
+name = "arx-cli"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "arx"
+path = "src/main.rs"
+
+[dependencies]
+arx-core.workspace = true
