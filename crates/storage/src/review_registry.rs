@@ -374,6 +374,42 @@ fn registry(dir: &Path) -> Result<(BTreeMap<String, Registered>, Vec<String>), A
     }
     Ok((out, warnings))
 }
+/// Inspect a data-only pack without installing it. A digest binds confirmation to its exact bytes.
+pub fn preview_review_pack(dir: &Path, raw: &str) -> Result<serde_json::Value, AppError> {
+    let pack = parse_pack(raw.as_bytes())?;
+    let (registry, warnings) = registry(dir)?;
+    let prefix = format!("{} @ ", pack.id);
+    if registry.len() + pack.entries.len() > MAX_RULES
+        || registry
+            .values()
+            .any(|r| r.origin.starts_with(prefix.as_str()))
+        || pack
+            .entries
+            .iter()
+            .any(|e| registry.contains_key(&e.rule.id))
+    {
+        return Err(invalid(
+            "Pack ID or rule already registered, or registry capacity exceeded",
+        ));
+    }
+    let entries:Vec<_>=pack.entries.iter().map(|e|serde_json::json!({"id":e.rule.id,"title":e.rule.title,"protocols":e.rule.protocols,"condition":e.rule.condition,"priority":e.rule.priority,"reason":e.rule.reason,"expected":e.rule.expected,"all_present":e.rule.all_present,"any_missing":e.rule.any_missing,"mitre":e.rule.mitre,"course_title":e.rule.course.title,"course_markdown":e.course_markdown,"cheatsheet_markdown":e.cheatsheet_markdown})).collect();
+    Ok(
+        serde_json::json!({"id":pack.id,"revision":pack.revision,"digest":format!("{:x}",Sha256::digest(raw.as_bytes())),"entries":entries,"warnings":warnings}),
+    )
+}
+/// A checked installation repeats validation and conflict detection at publication time.
+pub fn install_review_pack_checked(
+    dir: &Path,
+    raw: &str,
+    digest: &str,
+) -> Result<String, AppError> {
+    if raw.len() > MAX_PACK || digest != format!("{:x}", Sha256::digest(raw.as_bytes())) {
+        return Err(invalid(
+            "Pack content changed or exceeds the size limit; preview again",
+        ));
+    }
+    install_review_pack(dir, raw)
+}
 /// Install an explicitly selected local documentation pack. No replacement or execution.
 pub fn install_review_pack(dir: &Path, raw: &str) -> Result<String, AppError> {
     let pack = parse_pack(raw.as_bytes())?;

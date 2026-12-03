@@ -1,0 +1,36 @@
+{
+  "id": "local-inventory-version-gap",
+  "revision": "1.0.0",
+  "protocols": [],
+  "condition": "open",
+  "priority": 84,
+  "allPresent": [
+    "product",
+    "source"
+  ],
+  "anyMissing": [
+    "version"
+  ],
+  "title": "Document the missing version evidence",
+  "reason": "A product and source are recorded, but version evidence is missing.",
+  "expected": [
+    "Version source or explicit unknown",
+    "Date and limitations of the observation"
+  ],
+  "course": {
+    "title": "Software inventory quality",
+    "concept": "A software product name without a corroborated version is insufficient to determine its maintenance status.",
+    "method": [
+      "Review the original observation and existing authorized inventory records.",
+      "Record the version and its source, or document why it remains unknown."
+    ],
+    "interpretation": [
+      "A missing version is an inventory gap, not a vulnerability.",
+      "Vendor backports can affect the relationship between versions and patches."
+    ],
+    "limits": "No access or vulnerability is inferred from this review.",
+    "source": "NIST SP 800-115; vendor inventory documentation",
+    "htb": "https://academy.hackthebox.com/course/preview/footprinting"
+  },
+  "mitre": []
+}

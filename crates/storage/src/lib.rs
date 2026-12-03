@@ -24,7 +24,8 @@ use arx_contracts::{
 };
 pub use report::{graph_markdown, markdown};
 pub use review_registry::{
-    ReviewCatalog, ReviewProjection, evaluate_review, install_review_pack, review_catalog,
+    ReviewCatalog, ReviewProjection, evaluate_review, install_review_pack,
+    install_review_pack_checked, preview_review_pack, review_catalog,
 };
 use rusqlite::{Connection, OptionalExtension, TransactionBehavior, params};
 use std::{
@@ -263,6 +264,61 @@ impl Store {
         tx.commit().map_err(db)?;
         Ok(h)
     }
+    /// Register an explicit list of literal IPs, without probing or automatically importing any data.
+    pub fn register_hosts(
+        &self,
+        w: WorkspaceId,
+        addresses: &[String],
+    ) -> Result<serde_json::Value> {
+        use std::collections::BTreeSet;
+        if addresses.is_empty() || addresses.len() > 256 {
+            return Err(invalid("Enter 1–256 literal IP addresses"));
+        }
+        let mut normalized = BTreeSet::new();
+        for value in addresses {
+            if value.len() > 128 {
+                return Err(invalid("IP address exceeds size limit"));
+            }
+            let addr = value
+                .trim()
+                .parse::<IpAddr>()
+                .map_err(|_| invalid("Every entry must be a literal IPv4 or IPv6 address"))?
+                .to_string();
+            if !normalized.insert(addr) {
+                return Err(invalid("Duplicate address in registration list"));
+            }
+        }
+        let mut c = self.connection()?;
+        let tx = c
+            .transaction_with_behavior(TransactionBehavior::Immediate)
+            .map_err(db)?;
+        workspace(&tx, w)?;
+        let mut added = Vec::new();
+        let mut existing = 0usize;
+        for address in normalized {
+            if tx
+                .query_row(
+                    "SELECT EXISTS(SELECT 1 FROM hosts WHERE workspace_id=?1 AND address=?2)",
+                    params![w.to_string(), address],
+                    |r| r.get::<_, bool>(0),
+                )
+                .map_err(db)?
+            {
+                existing += 1;
+                continue;
+            }
+            let id = HostId::new();
+            tx.execute(
+                "INSERT INTO hosts(id,workspace_id,address,label,os) VALUES(?1,?2,?3,'','')",
+                params![id.to_string(), w.to_string(), address],
+            )
+            .map_err(db)?;
+            event(&tx, w, "host_registered", &id.to_string())?;
+            added.push(serde_json::json!({"id":id.to_string(),"address":address}));
+        }
+        tx.commit().map_err(db)?;
+        Ok(serde_json::json!({"added":added,"existing":existing}))
+    }
     pub fn update_host(&self, w: WorkspaceId, h: HostId, label: &str, os: &str) -> Result<()> {
         let label = field(label, 200, false)?;
         let os = field(os, 200, false)?;
@@ -364,20 +420,25 @@ impl Store {
             .map(|s| ((s.host_id.to_string(), s.transport.clone(), s.port), s))
             .collect();
         let mut count = 0usize;
+        let registered: std::collections::BTreeMap<_, _> = current
+            .hosts
+            .iter()
+            .map(|h| (h.address.as_str(), h.id.to_string()))
+            .collect();
         for sh in scan {
-            let matched: Vec<_> = current
-                .hosts
+            let matched: std::collections::BTreeSet<_> = sh
+                .addresses
                 .iter()
-                .filter(|h| sh.addresses.iter().any(|a| a.to_string() == h.address))
+                .filter_map(|a| registered.get(a.to_string().as_str()).cloned())
                 .collect();
             let host_id = if matched.len() == 1 {
-                Some(matched[0].id.to_string())
+                matched.iter().next().cloned()
             } else {
                 None
             };
             let services:Vec<_>=sh.services.iter().map(|s|serde_json::json!({"transport":s.transport,"port":s.port,"state":s.state,"name":s.name,"product":s.product,"version":s.version,"previous":host_id.as_ref().and_then(|id|previous.get(&(id.clone(),s.transport.clone(),s.port)).copied())})).collect();
             count += services.len();
-            hosts.push(serde_json::json!({"addresses":sh.addresses.iter().map(ToString::to_string).collect::<Vec<_>>(),"host_id":host_id,"services":services}));
+            hosts.push(serde_json::json!({"addresses":sh.addresses.iter().map(ToString::to_string).collect::<Vec<_>>(),"host_id":host_id,"match_status":if matched.is_empty(){"unregistered"}else if matched.len()>1{"ambiguous"}else{"matched"},"services":services}));
         }
         let revision = current
             .events
@@ -404,7 +465,35 @@ impl Store {
         revision: Option<&str>,
         digest: Option<&str>,
     ) -> Result<ImportSummary> {
+        self.import_scan_selection(w, raw, format, revision, digest, None)
+    }
+    /// Import only explicitly selected, already registered hosts. All checks and writes share a transaction.
+    pub fn import_scan_selection(
+        &self,
+        w: WorkspaceId,
+        raw: &str,
+        format: &str,
+        revision: Option<&str>,
+        digest: Option<&str>,
+        selected: Option<&[String]>,
+    ) -> Result<ImportSummary> {
         use sha2::{Digest, Sha256};
+        use std::collections::BTreeSet;
+        let selected = if let Some(ids) = selected {
+            if revision.is_none() || digest.is_none() || ids.is_empty() || ids.len() > 4096 {
+                return Err(invalid(
+                    "Select 1–4096 registered hosts from a current preview",
+                ));
+            }
+            let unique: BTreeSet<_> = ids.iter().map(String::as_str).collect();
+            if unique.len() != ids.len() || ids.iter().any(|id| id.len() > 128) {
+                return Err(invalid("Duplicate or invalid selected host"));
+            }
+            Some(unique)
+        } else {
+            None
+        };
+        let mut imported_ids = BTreeSet::<String>::new();
         if let Some(expected) = digest {
             if expected
                 != format!(
@@ -470,11 +559,28 @@ impl Store {
                 skipped += 1;
                 continue;
             }
+            let id = ids[0].to_string();
+            if selected
+                .as_ref()
+                .is_some_and(|set| !set.contains(id.as_str()))
+            {
+                skipped += 1;
+                continue;
+            }
+            imported_ids.insert(id);
             matched += 1;
             for s in sh.services {
                 tx.execute("INSERT INTO service_observations(workspace_id,host_id,transport,port,name,product,version,state,source,artifact_id) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10)",params![w.to_string(),ids[0].to_string(),s.transport,s.port,s.name,s.product,s.version,s.state,source,artifact]).map_err(db)?;
                 count += 1;
             }
+        }
+        if selected
+            .as_ref()
+            .is_some_and(|set| set.iter().any(|id| !imported_ids.contains(*id)))
+        {
+            return Err(invalid(
+                "A selected host no longer matches an unambiguous report block; preview again",
+            ));
         }
         if matched == 0 {
             return Err(invalid("No unambiguous in-scope host matched the scan"));

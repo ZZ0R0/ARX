@@ -74,3 +74,7 @@ Les scénarios peuvent aussi décrire des `relations` entre entités référenc�
 ## WORKBENCH-22 additions
 
 For built-in documentation reviews, the new fields `allEntityKinds`, `anyMissingEntityKinds`, `multipleDomainLabels`, and `relation` can be used without editing Rust or React. See `native-review-registry.md`. Examples: `dns-domain-gap.json`, `web-app-configuration.json`, `directory-membership-evidence.json`. Add the matching Markdown files and rebuild. Local hot-loaded packs remain service metadata reviews. The scenario `predicate-review.json` demonstrates the difference between observed and hypothetical facts and explicit relationships; see `workbench-22.md` for the acceptance sequence.
+
+## WB24 — Build and review a local source pack
+
+Use `docs/examples/knowledge/source-pack/` as an editable starting point. Assemble a fresh output using `python3 scripts/build_review_pack.py SOURCE_DIR OUTPUT.json`. Keep the JSON rule and Markdown course/cheatsheet as separate source files. The builder checks metadata-only local rules against the existing contract; Rust performs authoritative validation during preview and installation. See `docs/development/workbench-24.md` for the preview/confirmation workflow and limits. No compilation or external network access is needed to assemble or install such a pack in an already running ARX build.

@@ -79,6 +79,22 @@ async fn add_host(
     store(&state)?.add_host(workspace_id, &address, &label, &os)
 }
 #[tauri::command]
+async fn register_hosts(
+    state: tauri::State<'_, StoreState>,
+    workspace_id: WorkspaceId,
+    addresses: Vec<String>,
+) -> Result<serde_json::Value, AppError> {
+    let storage = store(&state)?.clone();
+    tauri::async_runtime::spawn_blocking(move || storage.register_hosts(workspace_id, &addresses))
+        .await
+        .map_err(|_| {
+            AppError::new(
+                arx_contracts::ErrorCode::Internal,
+                "Host registration worker failed",
+            )
+        })?
+}
+#[tauri::command]
 async fn update_host(
     state: tauri::State<'_, StoreState>,
     workspace_id: WorkspaceId,
@@ -165,6 +181,30 @@ async fn import_scan_checked(
     let storage = store(&state)?.clone();
     tauri::async_runtime::spawn_blocking(move || {
         storage.import_scan_checked(workspace_id, &raw, &format, Some(&revision), Some(&digest))
+    })
+    .await
+    .map_err(|_| AppError::new(arx_contracts::ErrorCode::Internal, "Import worker failed"))?
+}
+#[tauri::command]
+async fn import_scan_selected(
+    state: tauri::State<'_, StoreState>,
+    workspace_id: WorkspaceId,
+    raw: String,
+    format: String,
+    revision: String,
+    digest: String,
+    selected: Vec<String>,
+) -> Result<ImportSummary, AppError> {
+    let storage = store(&state)?.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        storage.import_scan_selection(
+            workspace_id,
+            &raw,
+            &format,
+            Some(&revision),
+            Some(&digest),
+            Some(&selected),
+        )
     })
     .await
     .map_err(|_| AppError::new(arx_contracts::ErrorCode::Internal, "Import worker failed"))?
@@ -572,6 +612,58 @@ async fn review_pack_install(
 }
 
 #[tauri::command]
+async fn review_pack_preview(
+    state: tauri::State<'_, RuntimeState>,
+    raw: String,
+) -> Result<serde_json::Value, AppError> {
+    let dir = std::path::PathBuf::from(
+        state
+            .0
+            .as_ref()
+            .map_err(Clone::clone)?
+            .diagnostics()
+            .paths
+            .config_dir,
+    )
+    .join("review-packs");
+    tauri::async_runtime::spawn_blocking(move || arx_storage::preview_review_pack(&dir, &raw))
+        .await
+        .map_err(|_| {
+            AppError::new(
+                arx_contracts::ErrorCode::Internal,
+                "Review pack preview worker failed",
+            )
+        })?
+}
+#[tauri::command]
+async fn review_pack_install_checked(
+    state: tauri::State<'_, RuntimeState>,
+    raw: String,
+    digest: String,
+) -> Result<String, AppError> {
+    let dir = std::path::PathBuf::from(
+        state
+            .0
+            .as_ref()
+            .map_err(Clone::clone)?
+            .diagnostics()
+            .paths
+            .config_dir,
+    )
+    .join("review-packs");
+    tauri::async_runtime::spawn_blocking(move || {
+        arx_storage::install_review_pack_checked(&dir, &raw, &digest)
+    })
+    .await
+    .map_err(|_| {
+        AppError::new(
+            arx_contracts::ErrorCode::Internal,
+            "Review pack installation worker failed",
+        )
+    })?
+}
+
+#[tauri::command]
 async fn private_note_revision(
     state: tauri::State<'_, StoreState>,
     workspace_id: WorkspaceId,
@@ -641,6 +733,7 @@ pub fn run() {
             assessment_snapshot,
             workspace_snapshot,
             add_host,
+            register_hosts,
             update_host,
             add_service,
             add_observation,
@@ -649,6 +742,7 @@ pub fn run() {
             preview_scan,
             import_scan,
             import_scan_checked,
+            import_scan_selected,
             inventory_artifacts,
             inventory_artifact,
             inventory_export,
@@ -686,6 +780,8 @@ pub fn run() {
             review_context,
             review_catalog,
             review_pack_install,
+            review_pack_preview,
+            review_pack_install_checked,
             private_note_revision,
             private_note_open,
             private_note_save

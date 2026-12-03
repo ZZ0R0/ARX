@@ -45,3 +45,7 @@ New bundled rule fields (combined by AND with the existing condition):
 | `relation` | A direct, explicitly recorded same-host edge matching `kind`, `sourceKind` and `targetKind`; direction matters. Both endpoints must be observed or confirmed and non-archived. |
 
 These are bounded built-in review predicates, not a general expression language. Local installable packs retain their metadata-only policy. No changes to the local pack schema. At most 128 entity IDs and 128 relation IDs per match; exceeding this bound fails the projection explicitly. No graph traversal or access inference. The two input snapshots are not yet a unified database transaction.
+
+## WB24 — Reviewed pack installation
+
+Both desktop entry points use a common preview-confirm workflow. `review_pack_preview` returns bounded metadata and original Markdown for human inspection, plus the digest of the submitted JSON. `review_pack_install_checked` verifies the digest and reruns the original validation and publication checks. The old metadata-only contract and limits are unchanged; no automatic execution or additional predicates are enabled for local packs. See `workbench-24.md` for source authoring and acceptance.
