@@ -47,3 +47,24 @@ pub struct ReportExport {
     pub bytes: u64,
     pub format: String,
 }
+
+/// One explicitly saved report draft per workspace. Review approval is not persisted.
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ReportDraftInput {
+    pub expected_revision: i64,
+    pub title: String,
+    pub source: String,
+    pub body: String,
+    pub excluded: Vec<u32>,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct ReportDraft {
+    pub revision: i64,
+    pub title: String,
+    pub source: String,
+    pub body: String,
+    pub excluded: Vec<u32>,
+    pub updated_at: String,
+}

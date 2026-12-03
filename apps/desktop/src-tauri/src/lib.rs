@@ -358,6 +358,22 @@ async fn investigation_document(
     store(&state)?.investigation_document(workspace_id, id)
 }
 #[tauri::command]
+async fn report_draft_load(
+    state: tauri::State<'_, StoreState>,
+    workspace_id: WorkspaceId,
+) -> Result<Option<arx_contracts::ReportDraft>, AppError> {
+    store(&state)?.report_draft(workspace_id)
+}
+#[tauri::command]
+async fn report_draft_save(
+    state: tauri::State<'_, StoreState>,
+    workspace_id: WorkspaceId,
+    input: arx_contracts::ReportDraftInput,
+) -> Result<arx_contracts::ReportDraft, AppError> {
+    store(&state)?.save_report_draft(workspace_id, input)
+}
+
+#[tauri::command]
 async fn report_export(
     state: tauri::State<'_, StoreState>,
     workspace_id: WorkspaceId,
@@ -487,6 +503,8 @@ pub fn run() {
             graph_edit_entity,
             graph_entity_history,
             investigation_document,
+            report_draft_load,
+            report_draft_save,
             report_export,
             review_context,
             review_pack_install

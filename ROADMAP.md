@@ -128,3 +128,7 @@ Les règles d'examen peuvent changer ; la roadmap n'est ni une autorisation d'us
 ## UX correction — WORKBENCH-16
 
 The user-prioritized Calm Workspace delivery precedes the remaining Acquisition & Professional Workflow work. Home, simplified navigation, the selection-based inspector and short recommendation list are implemented in this delivery. The earlier WB-16 acquisition, security and professional workflow acceptance criteria remain pending. This change does not constitute a V1 release.
+
+## Delivery WB-17 — Persistent Report Studio
+
+RPT16-07: explicit revision-controlled SQLite report drafts, reopen/reload, exact literal redaction of the editable report, and portable backup compatibility through schema 7. Manual review remains mandatory for export. This does not constitute RC1: release acceptance, encryption, collector integration, full ATT&CK indexing, substantive course coverage, PDF/DOCX and native packaging remain open. Next prioritize RC readiness and user feedback on the actual desktop, with remaining feature gaps explicitly tracked rather than marked complete.
