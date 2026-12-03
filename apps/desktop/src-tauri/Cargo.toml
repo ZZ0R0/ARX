@@ -19,6 +19,7 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
+serde_json.workspace = true
 arx-storage.workspace = true
 arx-runtime.workspace = true
 tauri = { version = "2", features = [] }

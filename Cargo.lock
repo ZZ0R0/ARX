@@ -93,6 +93,7 @@ dependencies = [
  "arx-core",
  "arx-runtime",
  "arx-storage",
+ "serde_json",
  "tauri",
  "tauri-build",
 ]

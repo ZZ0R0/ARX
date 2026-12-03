@@ -317,7 +317,37 @@ impl Store {
         tx.commit().map_err(db)
     }
     pub fn import_nmap(&self, w: WorkspaceId, xml: &str) -> Result<ImportSummary> {
-        let scan = nmap::parse(xml)?;
+        self.import_scan(w, xml, "xml")
+    }
+    pub fn preview_scan(
+        &self,
+        w: WorkspaceId,
+        raw: &str,
+        format: &str,
+    ) -> Result<serde_json::Value> {
+        let scan = nmap::parse_format(raw, format)?;
+        let current = self.snapshot(w)?;
+        let mut hosts = Vec::new();
+        let mut count = 0usize;
+        for sh in scan {
+            let matched: Vec<_> = current
+                .hosts
+                .iter()
+                .filter(|h| sh.addresses.iter().any(|a| a.to_string() == h.address))
+                .collect();
+            let host_id = if matched.len() == 1 {
+                Some(matched[0].id.to_string())
+            } else {
+                None
+            };
+            let services:Vec<_>=sh.services.iter().map(|s|serde_json::json!({"transport":s.transport,"port":s.port,"state":s.state,"name":s.name,"product":s.product,"version":s.version})).collect();
+            count += services.len();
+            hosts.push(serde_json::json!({"addresses":sh.addresses.iter().map(ToString::to_string).collect::<Vec<_>>(),"host_id":host_id,"services":services}));
+        }
+        Ok(serde_json::json!({"hosts":hosts,"service_count":count,"format":format}))
+    }
+    pub fn import_scan(&self, w: WorkspaceId, raw: &str, format: &str) -> Result<ImportSummary> {
+        let scan = nmap::parse_format(raw, format)?;
         let mut c = self.connection()?;
         let tx = c
             .transaction_with_behavior(TransactionBehavior::Immediate)
@@ -326,9 +356,15 @@ impl Store {
         let mut matched = 0;
         let mut skipped = 0;
         let mut count = 0;
+        let kind = if format == "xml" {
+            "nmap_xml"
+        } else {
+            "nmap_text"
+        };
+        let source = if format == "xml" { "nmap" } else { "nmap_text" };
         tx.execute(
-            "INSERT INTO artifacts(workspace_id,kind,content) VALUES(?1,'nmap_xml',?2)",
-            params![w.to_string(), xml],
+            "INSERT INTO artifacts(workspace_id,kind,content) VALUES(?1,?2,?3)",
+            params![w.to_string(), kind, raw],
         )
         .map_err(db)?;
         let artifact = tx.last_insert_rowid();
@@ -352,10 +388,10 @@ impl Store {
             if ids.len() != 1 {
                 skipped += 1;
                 continue;
-            } // ambiguous and out-of-scope hosts never merged
+            }
             matched += 1;
             for s in sh.services {
-                tx.execute("INSERT INTO service_observations(workspace_id,host_id,transport,port,name,product,version,state,source,artifact_id) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,'nmap',?9)",params![w.to_string(),ids[0].to_string(),s.transport,s.port,s.name,s.product,s.version,s.state,artifact]).map_err(db)?;
+                tx.execute("INSERT INTO service_observations(workspace_id,host_id,transport,port,name,product,version,state,source,artifact_id) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10)",params![w.to_string(),ids[0].to_string(),s.transport,s.port,s.name,s.product,s.version,s.state,source,artifact]).map_err(db)?;
                 count += 1;
             }
         }
@@ -366,7 +402,9 @@ impl Store {
             &tx,
             w,
             "nmap_imported",
-            &format!("artifact={artifact}; hosts={matched}; services={count}; skipped={skipped}"),
+            &format!(
+                "format={format}; artifact={artifact}; hosts={matched}; services={count}; skipped={skipped}"
+            ),
         )?;
         tx.commit().map_err(db)?;
         Ok(ImportSummary {

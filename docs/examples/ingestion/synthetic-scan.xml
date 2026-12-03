@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE nmaprun>
+<nmaprun scanner="nmap" version="synthetic">
+  <host><status state="up"/><address addr="192.0.2.61" addrtype="ipv4"/><ports>
+    <port protocol="tcp" portid="21"><state state="open"/><service name="ftp" product="Example FTP" version="1.0"/></port>
+    <port protocol="tcp" portid="53"><state state="open"/><service name="domain" product="Example DNS" version="2.0"/></port>
+    <port protocol="tcp" portid="587"><state state="open"/><service name="submission" product="Example Mail" version="3.0"/></port>
+  </ports></host>
+  <host><status state="up"/><address addr="192.0.2.62" addrtype="ipv4"/><ports>
+    <port protocol="tcp" portid="443"><state state="open"/><service name="https" product="Example HTTP" version="4.0"/></port>
+    <port protocol="tcp" portid="22"><state state="open"/><service name="ssh" product="Example SSH" version="5.0"/></port>
+  </ports></host>
+  <host><status state="up"/><address addr="192.0.2.99" addrtype="ipv4"/><ports>
+    <port protocol="tcp" portid="80"><state state="open"/><service name="http" product="Example Outside Scope" version="1.0"/></port>
+  </ports></host>
+</nmaprun>

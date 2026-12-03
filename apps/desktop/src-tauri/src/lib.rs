@@ -117,6 +117,24 @@ async fn import_nmap(
     store(&state)?.import_nmap(workspace_id, &xml)
 }
 #[tauri::command]
+async fn preview_scan(
+    state: tauri::State<'_, StoreState>,
+    workspace_id: WorkspaceId,
+    raw: String,
+    format: String,
+) -> Result<serde_json::Value, AppError> {
+    store(&state)?.preview_scan(workspace_id, &raw, &format)
+}
+#[tauri::command]
+async fn import_scan(
+    state: tauri::State<'_, StoreState>,
+    workspace_id: WorkspaceId,
+    raw: String,
+    format: String,
+) -> Result<ImportSummary, AppError> {
+    store(&state)?.import_scan(workspace_id, &raw, &format)
+}
+#[tauri::command]
 async fn report_markdown(
     state: tauri::State<'_, StoreState>,
     workspace_id: WorkspaceId,
@@ -388,6 +406,8 @@ pub fn run() {
             add_observation,
             add_finding,
             import_nmap,
+            preview_scan,
+            import_scan,
             report_markdown,
             graph_snapshot,
             add_graph_entity,

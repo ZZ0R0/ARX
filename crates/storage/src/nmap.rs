@@ -104,3 +104,106 @@ pub(crate) fn parse(xml: &str) -> Result<Vec<ScanHost>, AppError> {
     }
     Ok(hosts)
 }
+
+// Normal console output is deliberately treated as a lower fidelity source.
+// Preserve the entire VERSION column, without guessing where a product ends.
+pub(crate) fn parse_text(raw: &str) -> Result<Vec<ScanHost>, AppError> {
+    if raw.len() > MAX_XML || raw.contains('\0') {
+        return Err(bad());
+    }
+    let mut hosts: Vec<ScanHost> = Vec::new();
+    let mut table = false;
+    let mut has_version = false;
+    let mut total = 0usize;
+    let mut seen = std::collections::HashSet::new();
+    for line in raw.lines().map(str::trim) {
+        if let Some(report) = line.strip_prefix("Nmap scan report for ") {
+            if hosts.len() >= 4096 {
+                return Err(bad());
+            }
+            let address = report.parse::<IpAddr>().ok().or_else(|| {
+                let (_, suffix) = report.rsplit_once(" (")?;
+                suffix.strip_suffix(')')?.parse().ok()
+            });
+            // Unknown address is kept as a skipped host, never assigned to the selected host.
+            hosts.push(ScanHost {
+                addresses: address.into_iter().collect(),
+                services: Vec::new(),
+            });
+            table = false;
+            seen.clear();
+            continue;
+        }
+        if line.starts_with("PORT ") || line.starts_with("PORT\t") {
+            let words: Vec<_> = line.split_whitespace().collect();
+            table = words.starts_with(&["PORT", "STATE", "SERVICE"]);
+            has_version = words.get(3) == Some(&"VERSION");
+            continue;
+        }
+        if !table {
+            continue;
+        }
+        if line.is_empty() {
+            table = false;
+            continue;
+        }
+        if line.starts_with('|') {
+            continue;
+        }
+        let mut words = line.split_whitespace();
+        let Some((number, transport)) = words.next().and_then(|v| v.split_once('/')) else {
+            table = false;
+            continue;
+        };
+        let Ok(port) = number.parse::<u16>() else {
+            continue;
+        };
+        if port == 0 || !matches!(transport, "tcp" | "udp" | "sctp") {
+            continue;
+        }
+        let Some(state) = words.next() else {
+            return Err(bad());
+        };
+        if !matches!(
+            state,
+            "open" | "closed" | "filtered" | "unfiltered" | "open|filtered" | "closed|filtered"
+        ) {
+            return Err(bad());
+        }
+        let Some(name) = words.next() else {
+            return Err(bad());
+        };
+        let Some(host) = hosts.last_mut() else {
+            return Err(bad());
+        };
+        total += 1;
+        if total > 50_000 || !seen.insert((port, transport)) {
+            return Err(bad());
+        }
+        let product = if has_version {
+            words.collect::<Vec<_>>().join(" ")
+        } else {
+            String::new()
+        };
+        host.services.push(ScanService {
+            transport: transport.to_owned(),
+            port,
+            name: name.chars().take(128).collect(),
+            product: product.chars().take(128).collect(),
+            version: String::new(),
+            state: state.to_owned(),
+        });
+    }
+    if hosts.is_empty() {
+        return Err(bad());
+    }
+    Ok(hosts)
+}
+
+pub(crate) fn parse_format(raw: &str, format: &str) -> Result<Vec<ScanHost>, AppError> {
+    match format {
+        "xml" => parse(raw),
+        "text" => parse_text(raw),
+        _ => Err(bad()),
+    }
+}

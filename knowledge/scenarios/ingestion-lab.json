@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "ingestion-lab",
+  "title": "Intake walkthrough",
+  "description": "Two registered synthetic machines with empty inventories. Import the sample scan, select a service, and record a new fact.",
+  "hosts": [
+    {"key":"intake-mail","address":"192.0.2.61","label":"demo-mail","os":"Linux (synthetic)","services":[],"entities":[],"observations":["SIMULATED: no service inventory has been imported yet."]},
+    {"key":"intake-web","address":"192.0.2.62","label":"demo-web","os":"Linux (synthetic)","services":[],"entities":[],"observations":["SIMULATED: no service inventory has been imported yet."]}
+  ]
+}

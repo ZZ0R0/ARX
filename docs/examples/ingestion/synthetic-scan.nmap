@@ -1,0 +1,20 @@
+Starting Nmap (synthetic fixture; not a real scan)
+Nmap scan report for mail.example.test (192.0.2.61)
+Host is up.
+PORT    STATE SERVICE    VERSION
+21/tcp  open  ftp        Example FTP 1.0
+53/tcp  open  domain     Example DNS 2.0
+587/tcp open  submission Example Mail 3.0
+
+Nmap scan report for 192.0.2.62
+Host is up.
+PORT    STATE SERVICE VERSION
+443/tcp open  https   Example HTTP 4.0
+22/tcp  open  ssh     Example SSH 5.0
+
+Nmap scan report for 192.0.2.99
+Host is up.
+PORT   STATE SERVICE VERSION
+80/tcp open  http    Example Outside Scope 1.0
+
+Nmap done: synthetic fixture

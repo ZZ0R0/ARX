@@ -26,7 +26,9 @@ La V1 vise un produit utilisable et extensible, pas une encyclopédie exhaustive
 - K13-05 Permettre l'ajout d'entités et du niveau de confiance depuis le pipeline.
 - K13-06 Documenter formats, architecture et plan de réalisation ; un seul script d'intégration et de compilation.
 
-### Lot 14 — Unified Investigation & Ingestion (4–9 décembre) [P0]
+### Lot 14 — Unified Investigation & Ingestion (aperçu livré, compilation et réception locales à confirmer) [P0]
+
+**Aperçu WB-14 :** carte des découvertes et progression dans la même page, file Next Tasks filtrée par sélection, saisie et révision directe des faits, aperçu et import transactionnel Nmap XML/texte, sixième scénario `Intake walkthrough` et fixtures hors ligne. Les critères complets UI14-01 à UX14-07 restent ouverts jusqu’à la réception ; formats complémentaires et gestion avancée des contradictions ne sont pas livrés.
 
 Dépend de 13. Fusionner les interactions du graphe et du pipeline dans un espace de travail. Navigateur machines à gauche, canvas de faits au centre, Next Tasks à droite ou en bas, inspecteur à onglets. Le pipeline demeure une vue de progression, pas le stockage des faits.
 
