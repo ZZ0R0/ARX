@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "hosts": [
+    {
+      "address": "192.0.2.61",
+      "services": [
+        {
+          "transport": "tcp",
+          "port": 21,
+          "state": "open",
+          "name": "ftp",
+          "product": "Example FTP",
+          "version": "1.0"
+        },
+        {
+          "transport": "tcp",
+          "port": 53,
+          "state": "open",
+          "name": "domain",
+          "product": "Example DNS",
+          "version": "2.1"
+        },
+        {
+          "transport": "tcp",
+          "port": 587,
+          "state": "open",
+          "name": "submission",
+          "product": "Example Mail",
+          "version": "3.0"
+        }
+      ]
+    },
+    {
+      "address": "192.0.2.62",
+      "services": [
+        {
+          "transport": "tcp",
+          "port": 443,
+          "state": "open",
+          "name": "https",
+          "product": "Example HTTP",
+          "version": "4.1"
+        },
+        {
+          "transport": "tcp",
+          "port": 22,
+          "state": "closed",
+          "name": "ssh",
+          "product": "Example SSH",
+          "version": "5.0"
+        },
+        {
+          "transport": "tcp",
+          "port": 8443,
+          "state": "open",
+          "name": "https",
+          "product": "Example HTTP",
+          "version": "4.1"
+        }
+      ]
+    },
+    {
+      "address": "192.0.2.99",
+      "services": [
+        {
+          "transport": "tcp",
+          "port": 80,
+          "state": "open",
+          "name": "http",
+          "product": "Example Outside Scope",
+          "version": "1.0"
+        }
+      ]
+    }
+  ]
+}

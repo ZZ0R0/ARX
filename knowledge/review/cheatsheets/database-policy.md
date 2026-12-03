@@ -15,3 +15,14 @@
 ## Boundary
 
 Do not store connection secrets or execute queries against an unverified scope.
+
+## Evidence checklist
+
+- Listener and product metadata
+- Expected audience
+- Role and object scope
+- Evidence for patch status
+
+## Example interpretation
+
+A synthetic database is registered on TCP 5432 with version 15. The organization provides a configuration record stating that a reporting role is read-only. This supports a documented role policy, not an observed successful connection or proof that every table is protected. The inventory version may refer to a proxy rather than the database itself.

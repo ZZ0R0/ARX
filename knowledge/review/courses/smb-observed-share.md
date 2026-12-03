@@ -20,6 +20,28 @@ SMB separates session identity, share-level permissions and filesystem permissio
 
 No share access or authentication attempts are generated.
 
+## Architecture and distinctions
+
+An SMB share maps a network-visible name to a server resource. Share permissions and filesystem permissions are different control layers, and both can constrain access. Domain and local identities are separate namespaces. A share name alone does not reveal the underlying path, owner or contents.
+
+## Worked example — synthetic evidence
+
+A synthetic server exposes a documented share named `Reports`. A resource inventory identifies its owner as the finance team. An authorized access record reports read allowed for one session. Store that observation for that session and resource only; write and delete rights remain unknown.
+
+## Recording the result in ARX
+
+- Record server, share name, owner and source separately.
+- Distinguish documented policy from actual permission observations.
+- Associate an observed outcome with its exact identity/session and resource, not every machine with a similar share name.
+
+## Evidence checklist
+
+- Share identifier
+- Resource owner
+- Specific session
+- Read/write/delete outcomes
+
+
 ## References
 
 - https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-smb2/

@@ -123,7 +123,10 @@ async fn preview_scan(
     raw: String,
     format: String,
 ) -> Result<serde_json::Value, AppError> {
-    store(&state)?.preview_scan(workspace_id, &raw, &format)
+    let storage = store(&state)?.clone();
+    tauri::async_runtime::spawn_blocking(move || storage.preview_scan(workspace_id, &raw, &format))
+        .await
+        .map_err(|_| AppError::new(arx_contracts::ErrorCode::Internal, "Preview worker failed"))?
 }
 #[tauri::command]
 async fn import_scan(
@@ -133,6 +136,59 @@ async fn import_scan(
     format: String,
 ) -> Result<ImportSummary, AppError> {
     store(&state)?.import_scan(workspace_id, &raw, &format)
+}
+#[tauri::command]
+async fn import_scan_checked(
+    state: tauri::State<'_, StoreState>,
+    workspace_id: WorkspaceId,
+    raw: String,
+    format: String,
+    revision: String,
+    digest: String,
+) -> Result<ImportSummary, AppError> {
+    let storage = store(&state)?.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        storage.import_scan_checked(workspace_id, &raw, &format, Some(&revision), Some(&digest))
+    })
+    .await
+    .map_err(|_| AppError::new(arx_contracts::ErrorCode::Internal, "Import worker failed"))?
+}
+#[tauri::command]
+async fn inventory_artifacts(
+    state: tauri::State<'_, StoreState>,
+    workspace_id: WorkspaceId,
+    before: Option<i64>,
+) -> Result<serde_json::Value, AppError> {
+    let storage = store(&state)?.clone();
+    tauri::async_runtime::spawn_blocking(move || storage.inventory_artifacts(workspace_id, before))
+        .await
+        .map_err(|_| AppError::new(arx_contracts::ErrorCode::Internal, "Artifact worker failed"))?
+}
+#[tauri::command]
+async fn inventory_artifact(
+    state: tauri::State<'_, StoreState>,
+    workspace_id: WorkspaceId,
+    id: i64,
+) -> Result<serde_json::Value, AppError> {
+    let storage = store(&state)?.clone();
+    tauri::async_runtime::spawn_blocking(move || storage.inventory_artifact(workspace_id, id))
+        .await
+        .map_err(|_| AppError::new(arx_contracts::ErrorCode::Internal, "Artifact worker failed"))?
+}
+#[tauri::command]
+async fn inventory_export(
+    state: tauri::State<'_, StoreState>,
+    workspace_id: WorkspaceId,
+) -> Result<serde_json::Value, AppError> {
+    let storage = store(&state)?.clone();
+    tauri::async_runtime::spawn_blocking(move || storage.inventory_export(workspace_id))
+        .await
+        .map_err(|_| {
+            AppError::new(
+                arx_contracts::ErrorCode::Internal,
+                "Inventory worker failed",
+            )
+        })?
 }
 #[tauri::command]
 async fn service_history(
@@ -527,6 +583,10 @@ pub fn run() {
             import_nmap,
             preview_scan,
             import_scan,
+            import_scan_checked,
+            inventory_artifacts,
+            inventory_artifact,
+            inventory_export,
             service_history,
             report_markdown,
             graph_snapshot,

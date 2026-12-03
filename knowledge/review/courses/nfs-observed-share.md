@@ -19,6 +19,28 @@ NFS provides access to remote filesystem resources. Export configuration determi
 
 No mounting or filesystem operations are generated.
 
+## Architecture and distinctions
+
+NFS exports are server-defined resource boundaries. A client mount point and server export path are different identifiers. NFS versions have different state and identity models; UID/GID mappings, ACLs and server export policy all affect the effective permission. The existence of an export does not prove that a particular client has access.
+
+## Worked example — synthetic evidence
+
+A synthetic storage host has a documented export `/exports/reports`. An authorized configuration record identifies the intended client group. Record the export and group separately, and link them with a policy relation. Unless a permission outcome was independently recorded, the effective access remains unknown.
+
+## Recording the result in ARX
+
+- Identify the server and exact exported resource from the evidence.
+- Separate the declared client audience from observed access.
+- Record identity mapping and permission scope only when supported by a configuration or observation.
+
+## Evidence checklist
+
+- Server export path
+- Client audience
+- Identity mapping
+- Effective permission evidence
+
+
 ## References
 
 - https://www.rfc-editor.org/rfc/rfc8881

@@ -142,3 +142,11 @@ Independent native course registry, searchable course and cheatsheet reading sur
 - DATA14-03 / DATA14-06: expose existing append-only endpoint history with source artifact metadata, pagination and field-level comparisons.
 - ING14-04: classify scan preview against recorded inventory; warn on repeated endpoints. Preview remains advisory rather than an atomic revision check.
 - Remaining: typed observations beyond endpoint fingerprints, unified context revision, broader import adapters and acceptance testing. No new schema migration.
+
+### WORKBENCH-20 — Consolidated acquisition and documentation
+
+- ING14-04: native revision-checked preview/commit and comparison against a consistent snapshot; same raw digest and format required.
+- Acquisition: JSON and TSV interchange adapters alongside both Nmap formats, current inventory exchange and raw source review with bounded pagination. New schema contract and offline drift fixtures.
+- Security: private SQLite file permissions and startup sidecar checks, not encryption. Existing backups/exports remain plaintext.
+- Knowledge: expand the 13 remaining introductory topics and cheatsheets, bump related revisions; total remains 25 rules/topics. No change to rule matching coverage.
+- RC blockers: Rust/Tauri compilation and end-to-end UX acceptance, native distribution, vault/secret handling, expanded context evaluation, larger curriculum and full external reference import. Explicitly defer collectors/advanced exports rather than label incomplete capabilities as complete.

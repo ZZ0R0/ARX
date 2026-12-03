@@ -204,6 +204,8 @@ pub(crate) fn parse_format(raw: &str, format: &str) -> Result<Vec<ScanHost>, App
     match format {
         "xml" => parse(raw),
         "text" => parse_text(raw),
+        "json" => crate::inventory_formats::json(raw),
+        "tsv" => crate::inventory_formats::tsv(raw),
         _ => Err(bad()),
     }
 }

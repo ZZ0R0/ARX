@@ -19,6 +19,28 @@ IMAP maintains server-side mailbox state and supports synchronization; POP3 is p
 
 No mailbox access or credential guessing is generated.
 
+## Architecture and distinctions
+
+SMTP transports messages, while IMAP exposes mailbox state and POP3 primarily retrieves mail. Mail access can use identities different from SMTP submission identities. IMAP folders and flags represent server-side state; POP3 does not expose the same folder model. Transport protection, mailbox authorization, and message content sensitivity are separate concerns.
+
+## Worked example — synthetic evidence
+
+A synthetic mail host has IMAPS and SMTP submission. An administrative record says a mailbox belongs to the reporting team. This identifies a resource owner but does not demonstrate that an observed username is allowed to read it, or that mail contents can be retained in the assessment.
+
+## Recording the result in ARX
+
+- Document each service role and transport mode separately.
+- Treat mailbox identifiers, aliases and login principals as distinct entities.
+- Attach only authorized, minimized evidence of mailbox ownership or permissions.
+
+## Evidence checklist
+
+- Mail protocol role
+- Transport mode
+- Mailbox owner
+- Permission provenance
+
+
 ## References
 
 - https://www.rfc-editor.org/rfc/rfc9051

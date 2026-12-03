@@ -20,6 +20,28 @@ Mailboxes, SMTP submission accounts, envelope addresses and operating-system use
 
 This review does not generate authentication attempts, candidate passwords or credential guessing lists.
 
+## Architecture and distinctions
+
+SMTP envelope addresses, message headers, submission authentication and mailbox ownership represent different identity layers. A local username may look identical to a mailbox local-part without corresponding to the same principal. Domain aliases and forwarding rules can alter delivery independently of authentication.
+
+## Worked example — synthetic evidence
+
+A synthetic FTP document names `demo-reader`, and a separate mail service is present. The text is evidence that the label occurred in the document, not that the account exists on the mail server. An authorized identity inventory may establish an explicit namespace relationship; absent that inventory the relationship remains unknown.
+
+## Recording the result in ARX
+
+- Record the original text and the service or document that supplied it.
+- Distinguish account labels, addresses and verified principals.
+- Link identities only when a reliable record supports the association; preserve conflicting observations.
+
+## Evidence checklist
+
+- Original identity label
+- Identity namespace
+- Provenance
+- Explicit association or unknown
+
+
 ## References
 
 - https://www.rfc-editor.org/rfc/rfc4954

@@ -1,0 +1,8 @@
+address	transport	port	state	name	product	version
+192.0.2.61	tcp	21	open	ftp	Example FTP	1.0
+192.0.2.61	tcp	53	open	domain	Example DNS	2.1
+192.0.2.61	tcp	587	open	submission	Example Mail	3.0
+192.0.2.62	tcp	443	open	https	Example HTTP	4.1
+192.0.2.62	tcp	22	closed	ssh	Example SSH	5.0
+192.0.2.62	tcp	8443	open	https	Example HTTP	4.1
+192.0.2.99	tcp	80	open	http	Example Outside Scope	1.0

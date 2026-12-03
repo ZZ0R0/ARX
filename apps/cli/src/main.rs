@@ -18,7 +18,7 @@ fn main() -> ExitCode {
     match args.as_slice() {
         [] | ["--version"] | ["-V"] => println!("ARX {}", arx_core::VERSION),
         ["--help"] | ["-h"] => println!(
-            "Usage: arx [--version | doctor [--json] | runtime info [--json] | workspace list | workspace create NAME | workspace show ID | host add ID IP [LABEL] | import nmap ID FILE | graph show ID | knowledge builtin ID | knowledge import ID FORMAT FILE | knowledge search ID QUERY | evidence list ID | evidence export ID EVIDENCE_ID FILE | context show ID | backup create FILE | backup export ID FILE | backup audit | backup verify FILE | backup recover FILE DEST | report ID]"
+            "Usage: arx [--version | doctor [--json] | runtime info [--json] | workspace list | workspace create NAME | workspace show ID | host add ID IP [LABEL] | import nmap ID FILE | import inventory ID FORMAT FILE | inventory export ID | inventory artifacts ID | graph show ID | knowledge builtin ID | knowledge import ID FORMAT FILE | knowledge search ID QUERY | evidence list ID | evidence export ID EVIDENCE_ID FILE | context show ID | backup create FILE | backup export ID FILE | backup audit | backup verify FILE | backup recover FILE DEST | report ID]"
         ),
         ["doctor"] => {
             let info = arx_core::diagnostics();
@@ -43,6 +43,7 @@ fn main() -> ExitCode {
         ["workspace", ..]
         | ["host", ..]
         | ["import", ..]
+        | ["inventory", ..]
         | ["report", ..]
         | ["graph", ..]
         | ["knowledge", ..]
@@ -51,7 +52,7 @@ fn main() -> ExitCode {
         | ["backup", ..] => return workbench(&args),
         _ => {
             eprintln!(
-                "Usage: arx [--version | doctor [--json] | runtime info [--json] | workspace list | workspace create NAME | workspace show ID | host add ID IP [LABEL] | import nmap ID FILE | graph show ID | knowledge builtin ID | knowledge import ID FORMAT FILE | knowledge search ID QUERY | evidence list ID | evidence export ID EVIDENCE_ID FILE | context show ID | backup create FILE | backup export ID FILE | backup audit | backup verify FILE | backup recover FILE DEST | report ID]"
+                "Usage: arx [--version | doctor [--json] | runtime info [--json] | workspace list | workspace create NAME | workspace show ID | host add ID IP [LABEL] | import nmap ID FILE | import inventory ID FORMAT FILE | inventory export ID | inventory artifacts ID | graph show ID | knowledge builtin ID | knowledge import ID FORMAT FILE | knowledge search ID QUERY | evidence list ID | evidence export ID EVIDENCE_ID FILE | context show ID | backup create FILE | backup export ID FILE | backup audit | backup verify FILE | backup recover FILE DEST | report ID]"
             );
             return ExitCode::from(2);
         }
@@ -157,6 +158,24 @@ fn workbench(args: &[&str]) -> ExitCode {
                     serde_json::to_string_pretty(&store.import_nmap(id.parse()?, &xml)?)?
                 );
             }
+            ["import", "inventory", id, format, file] => {
+                let mut raw = String::new();
+                std::fs::File::open(file)?
+                    .take(8 * 1024 * 1024 + 1)
+                    .read_to_string(&mut raw)?;
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&store.import_scan(id.parse()?, &raw, format)?)?
+                );
+            }
+            ["inventory", "export", id] => println!(
+                "{}",
+                serde_json::to_string(&store.inventory_export(id.parse()?)?)?
+            ),
+            ["inventory", "artifacts", id] => println!(
+                "{}",
+                serde_json::to_string_pretty(&store.inventory_artifacts(id.parse()?, None)?)?
+            ),
             ["graph", "show", id] => println!(
                 "{}",
                 serde_json::to_string_pretty(&store.graph_snapshot(id.parse()?)?)?

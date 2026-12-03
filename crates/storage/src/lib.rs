@@ -1,12 +1,15 @@
 //! Local transactional assessment store. No network or tool execution.
 #![forbid(unsafe_code)]
+mod artifact_review;
 mod backup;
 mod catalog;
 mod context;
 mod graph;
 mod graph_edit;
+mod inventory_formats;
 mod library;
 mod nmap;
+mod privacy;
 mod report;
 mod report_drafts;
 mod review;
@@ -104,7 +107,9 @@ pub struct Store {
 }
 impl Store {
     pub fn open(data_dir: &Path) -> Result<Self> {
+        privacy::private_directory(data_dir)?;
         let path = data_dir.join("workbench.sqlite3");
+        privacy::prepare_database(&path)?;
         let store = Self { path };
         let mut c = store.connection()?;
         c.pragma_update(None, "journal_mode", "WAL").map_err(db)?;
@@ -162,8 +167,7 @@ impl Store {
                 return Err(invalid("Database must be a regular file"));
             }
             Ok(_) => {}
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
-            Err(_) => return Err(invalid("Cannot inspect database path")),
+            Err(_) => return Err(invalid("Cannot inspect existing database path")),
         }
         let c = Connection::open(&self.path).map_err(db)?;
         c.busy_timeout(Duration::from_secs(5)).map_err(db)?;
@@ -339,6 +343,11 @@ impl Store {
         let scan = nmap::parse_format(raw, format)?;
         let current = self.snapshot(w)?;
         let mut hosts = Vec::new();
+        let previous: std::collections::BTreeMap<_, _> = current
+            .services
+            .iter()
+            .map(|s| ((s.host_id.to_string(), s.transport.clone(), s.port), s))
+            .collect();
         let mut count = 0usize;
         for sh in scan {
             let matched: Vec<_> = current
@@ -351,28 +360,74 @@ impl Store {
             } else {
                 None
             };
-            let services:Vec<_>=sh.services.iter().map(|s|serde_json::json!({"transport":s.transport,"port":s.port,"state":s.state,"name":s.name,"product":s.product,"version":s.version})).collect();
+            let services:Vec<_>=sh.services.iter().map(|s|serde_json::json!({"transport":s.transport,"port":s.port,"state":s.state,"name":s.name,"product":s.product,"version":s.version,"previous":host_id.as_ref().and_then(|id|previous.get(&(id.clone(),s.transport.clone(),s.port)).copied())})).collect();
             count += services.len();
             hosts.push(serde_json::json!({"addresses":sh.addresses.iter().map(ToString::to_string).collect::<Vec<_>>(),"host_id":host_id,"services":services}));
         }
-        Ok(serde_json::json!({"hosts":hosts,"service_count":count,"format":format}))
+        let revision = current
+            .events
+            .first()
+            .map(|e| e.id.to_string())
+            .unwrap_or_else(|| "0".into());
+        use sha2::{Digest, Sha256};
+        let digest = format!(
+            "{:x}",
+            Sha256::digest([format.as_bytes(), b"\0", raw.as_bytes()].concat())
+        );
+        Ok(
+            serde_json::json!({"hosts":hosts,"service_count":count,"format":format,"revision":revision,"digest":digest}),
+        )
     }
     pub fn import_scan(&self, w: WorkspaceId, raw: &str, format: &str) -> Result<ImportSummary> {
+        self.import_scan_checked(w, raw, format, None, None)
+    }
+    pub fn import_scan_checked(
+        &self,
+        w: WorkspaceId,
+        raw: &str,
+        format: &str,
+        revision: Option<&str>,
+        digest: Option<&str>,
+    ) -> Result<ImportSummary> {
+        use sha2::{Digest, Sha256};
+        if let Some(expected) = digest {
+            if expected
+                != format!(
+                    "{:x}",
+                    Sha256::digest([format.as_bytes(), b"\0", raw.as_bytes()].concat())
+                )
+            {
+                return Err(invalid("Import content changed; preview again"));
+            }
+        }
         let scan = nmap::parse_format(raw, format)?;
         let mut c = self.connection()?;
         let tx = c
             .transaction_with_behavior(TransactionBehavior::Immediate)
             .map_err(db)?;
         workspace(&tx, w)?;
+        if let Some(expected) = revision {
+            let current: i64 = tx
+                .query_row(
+                    "SELECT COALESCE(MAX(id),0) FROM events WHERE workspace_id=?1",
+                    [w.to_string()],
+                    |r| r.get(0),
+                )
+                .map_err(db)?;
+            if expected != current.to_string() {
+                return Err(invalid("Assessment changed since preview; preview again"));
+            }
+        }
         let mut matched = 0;
         let mut skipped = 0;
         let mut count = 0;
-        let kind = if format == "xml" {
-            "nmap_xml"
-        } else {
-            "nmap_text"
+        let (kind, source) = match format {
+            "xml" => ("nmap_xml", "nmap"),
+            "text" => ("nmap_text", "nmap_text"),
+            "json" => ("inventory_json", "inventory_json"),
+            "tsv" => ("inventory_tsv", "inventory_tsv"),
+            _ => return Err(invalid("Unknown inventory format")),
         };
-        let source = if format == "xml" { "nmap" } else { "nmap_text" };
         tx.execute(
             "INSERT INTO artifacts(workspace_id,kind,content) VALUES(?1,?2,?3)",
             params![w.to_string(), kind, raw],
@@ -412,7 +467,11 @@ impl Store {
         event(
             &tx,
             w,
-            "nmap_imported",
+            if matches!(format, "xml" | "text") {
+                "nmap_imported"
+            } else {
+                "inventory_imported"
+            },
             &format!(
                 "format={format}; artifact={artifact}; hosts={matched}; services={count}; skipped={skipped}"
             ),

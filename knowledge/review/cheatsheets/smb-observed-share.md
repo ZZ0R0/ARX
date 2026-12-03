@@ -16,3 +16,14 @@
 ## Boundary
 
 No share access or authentication attempts are generated.
+
+## Evidence checklist
+
+- Share identifier
+- Resource owner
+- Specific session
+- Read/write/delete outcomes
+
+## Example interpretation
+
+A synthetic server exposes a documented share named `Reports`. A resource inventory identifies its owner as the finance team. An authorized access record reports read allowed for one session. Store that observation for that session and resource only; write and delete rights remain unknown.

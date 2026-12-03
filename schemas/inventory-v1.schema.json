@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ARX portable current inventory v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "hosts"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "hosts": {
+      "type": "array", "minItems": 1, "maxItems": 4096,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["address", "services"],
+        "properties": {
+          "address": {"type": "string", "anyOf": [{"format": "ipv4"}, {"format": "ipv6"}]},
+          "services": {"type": "array", "maxItems": 50000, "items": {"$ref": "#/$defs/endpoint"}}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "endpoint": {
+      "type": "object", "additionalProperties": false,
+      "required": ["transport", "port", "state"],
+      "properties": {
+        "transport": {"enum": ["tcp", "udp", "sctp"]},
+        "port": {"type": "integer", "minimum": 1, "maximum": 65535},
+        "state": {"enum": ["open", "closed", "filtered", "unfiltered", "open|filtered", "closed|filtered", "unknown"]},
+        "name": {"type": "string", "maxLength": 512, "default": ""},
+        "product": {"type": "string", "maxLength": 512, "default": ""},
+        "version": {"type": "string", "maxLength": 512, "default": ""}
+      }
+    }
+  },
+  "description": "Runtime additionally enforces an 8 MiB UTF-8 limit, unique literal addresses and endpoint pairs, 50000 endpoints globally, at most 512 UTF-8 bytes per field and no control characters. Only registered, unambiguous addresses are imported."
+}
