@@ -1,6 +1,7 @@
 import type { Snapshot, Service } from "./workbench";
 import type { GraphSnapshot, Investigation } from "./graph-api";
 import {deriveAdvice} from "./context-intelligence";
+import type {NativeReview} from "./native-review";
 import type {Advice} from "./context-intelligence";
 
 export const lanes = ["Scope & inventory", "Service assessment", "Identity & access", "Evidence & findings", "Delivery"] as const;
@@ -26,7 +27,7 @@ const serviceGuide = (s: Service): {guide:string[];reference:string} => {
   return {guide:["Confirm the service protocol rather than relying on a port number alone.","Record product, version, intended exposure and access policy.","Preserve the observation source and limitations."],reference:"NIST SP 800-115; vendor documentation"};
 };
 const stableList = (values: string[]) => [...values].sort();
-export function buildPipeline(snapshot: Snapshot, graph: GraphSnapshot): Step[] {
+export function buildPipeline(snapshot: Snapshot, graph: GraphSnapshot, review?:NativeReview): Step[] {
   const specs: Spec[]=[];
   const add=(hostId:string|null,key:string,lane:number,title:string,description:string,facts:string[],requirements:string[],guide:string[],reference:string,revision:unknown,observed=false) => {
     const id=idFor(hostId,key);specs.push({id,key,hostId,lane,title,description,facts,requirements,guide,reference,revision,automatic:observed,observed});return id;
@@ -62,7 +63,7 @@ export function buildPipeline(snapshot: Snapshot, graph: GraphSnapshot): Step[] 
       branches.push(add(host,`session:${e.id}`,2,`Review access context: ${e.data.label}`,"A user-recorded session exists. Review the effective access boundary without assuming elevated privileges.",[e.data.label,e.data.provenance,h.os||"OS unknown"],[scope],["Open Access contexts and review the recorded platform and principal.","Record explicitly observed permissions, including denied or unknown outcomes.","Summarize access boundaries and link relevant evidence."],"NIST SP 800-53 AC-6",[e.id,e.revision,h.os]));
     }
     // Rules are evaluated against the current host and graph, not historical labels alone.
-    for (const a of deriveAdvice(snapshot,graph,host)) {
+    for (const a of deriveAdvice(snapshot,graph,host,review)) {
       const service=idFor(host,`service:${a.endpoint}`);
       // A fingerprint review can begin from the inventory; other recommendations are
       // independent from the generic service review, so it need not be clicked first.
@@ -71,6 +72,10 @@ export function buildPipeline(snapshot: Snapshot, graph: GraphSnapshot): Step[] 
       branches.push(add(host,a.id,a.ruleId==="smtp-identity"?2:1,`${a.title} · ${a.endpoint.replace(":","/")}`,a.reason,a.facts,prereqs,a.course.method,a.course.source,a.basis));
       specs[specs.length-1].advice=a;
       specs[specs.length-1].contextParent=service;
+    }
+    for(const relation of review?.relations??[]){
+      if(relation.source_host!==host)continue;
+      branches.push(add(host,`relation-review:${relation.id}`,2,"Review recorded inter-machine relationship","Reconcile the explicit relationship and its evidence. A link does not establish access to either machine.",relation.facts,[scope],["Confirm the relationship type and its recorded source.","Record the evidence and any uncertainty about the dependency.","Keep observed relationships separate from verified access and scope."],"NIST SP 800-115; assessment scope",relation.basis));
     }
     const findingFacts=snapshot.findings.filter(f=>f.host_id===host).map(f=>`${f.severity}: ${f.title}`);
     const requirements=[inventory,...branches];

@@ -1,4 +1,4 @@
-# Ajouter des connaissances à ARX (WORKBENCH-13)
+# Ajouter des connaissances à ARX (WORKBENCH-15)
 
 ## Ce qui fonctionne dès ce lot
 
@@ -11,7 +11,7 @@ knowledge/
     cheatsheets/*.md
 ```
 
-Les fichiers sont embarqués par Vite lors de la compilation. Après ajout/modification, reconstruire le frontend (`npm run build:frontend`) puis l'application selon le workflow habituel. Pas besoin de modifier les composants React. L'import à chaud de ces formats et le registre Rust sont prévus au lot 15. Les anciens packs JSON importés depuis Library et les fichiers de ce nouveau catalogue sont deux mécanismes distincts pour l'instant.
+Les règles et documents livrés avec le produit sont désormais embarqués par le build Rust (`crates/storage/build.rs`), sans modification du frontend. Les scénarios demeurent embarqués par Vite. Les packs de revue locaux, décrits dans `native-review-registry.md`, sont chargés à chaud et indépendants du dépôt. Les anciens packs Library restent distincts.
 
 ## 1. Ajouter un scénario
 
@@ -49,7 +49,7 @@ Copier un JSON dans `knowledge/review/rules/` et donner un nouvel ID (nom du fic
 - `expected` : faits à documenter ; `mitre` : IDs vérifiables, éventuellement vide.
 - `course` : métadonnées et résumé hérités, conserver le format présent dans un exemple. Les fichiers Markdown sont le contenu affiché. `command` : facultatif, uniquement un identifiant de diagnostic déjà pris en charge par le code ; le JSON ne contient pas de shell libre. Omettre ce champ pour une fiche documentaire.
 
-Le moteur actuel reste limité aux quatre conditions existantes et aux faits locaux à une machine. De nouveaux prédicats nécessitent encore une modification du moteur ; la roadmap prévoit un langage déclaratif plus expressif. Modifier `revision` lors de tout changement de sémantique ou de contenu : la révision entre dans la signature de l'investigation. La révision n'est pas déduite automatiquement d'un hash au lot 13.
+Le moteur natif prend en charge les quatre conditions existantes et les champs `allPresent` / `anyMissing` sur les métadonnées. Les packs locaux sont limités aux revues documentaires de service. Les relations intermachines explicitement renseignées créent des revues de provenance distinctes. Modifier `revision` lors de toute évolution ; une empreinte SHA-256 du contenu entre également dans la signature de l’investigation.
 
 ## 3. Écrire un cours ou une cheatsheet
 
@@ -60,7 +60,7 @@ Structure recommandée : objectifs, principe, contexte, méthode de revue, obser
 ## 4. Enregistrer de nouvelles informations
 
 - Créer une mission et déclarer la machine avec son IP ; utiliser l'inventaire pour les services et fingerprints.
-- Cliquer Import Nmap : choisir un fichier XML ou coller le XML. La sortie console ordinaire n'est pas reconnue. Seules les machines déjà enregistrées sont mises à jour ; les autres sont comptées comme ignorées. La prévisualisation avant enregistrement est prévue au lot 14.
+- Cliquer Import Nmap : choisir un fichier XML ou coller le XML. La sortie console Nmap au format reconnu par le lot 14 est également acceptée. Seules les machines déjà enregistrées sont mises à jour ; les autres sont comptées comme ignorées. La prévisualisation avant enregistrement est disponible depuis le lot 14.
 - Dans le pipeline, sélectionner une étape liée à la machine. Ouvrir Capture structured discovery : choisir le type (identité, groupe, domaine, application, partage, fichier, configuration, privilège, réseau ou autre), le nom, les détails, le niveau de confiance et la source. Pour une session, utiliser Access contexts. Les relations sont ajoutées dans Knowledge graph.
 - Enregistrer la découverte. Le pipeline recalcule les suggestions à partir du snapshot courant. Une note libre reste du texte : elle ne crée pas implicitement de faits structurés. Une hypothèse ne déclenche pas une règle d'observation.
 - Enregistrer le résultat de l'investigation et joindre la preuve. Une investigation terminée ne constitue pas automatiquement un finding.
@@ -68,3 +68,5 @@ Structure recommandée : objectifs, principe, contexte, méthode de revue, obser
 ## 5. Diagnostic des contributions
 
 Le registre vérifie les identifiants, les types, les priorités, les conditions, les références de cours et la cohérence des scénarios au chargement. Les archives de développement contiennent un contrôle statique de ces fichiers. Un fichier invalide doit être corrigé avant distribution. Ne pas utiliser des identifiants réels, secrets ou données de mission dans `knowledge/` ; ce répertoire est destiné à être versionné dans Git.
+
+Les scénarios peuvent aussi décrire des `relations` entre entités référencées par les clés de machines et d’entités ; exemple `knowledge/scenarios/relationship-review.json`. Les relations sont des faits de démonstration, pas des séquences exécutables.

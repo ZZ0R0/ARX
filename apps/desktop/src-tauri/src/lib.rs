@@ -378,6 +378,59 @@ async fn report_export(
     })?
 }
 
+#[tauri::command]
+async fn review_context(
+    state: tauri::State<'_, RuntimeState>,
+    snapshot: WorkspaceSnapshot,
+    graph: GraphSnapshot,
+) -> Result<arx_storage::ReviewProjection, AppError> {
+    let dir = std::path::PathBuf::from(
+        state
+            .0
+            .as_ref()
+            .map_err(Clone::clone)?
+            .diagnostics()
+            .paths
+            .config_dir,
+    )
+    .join("review-packs");
+    tauri::async_runtime::spawn_blocking(move || {
+        arx_storage::evaluate_review(&snapshot, &graph, &dir)
+    })
+    .await
+    .map_err(|_| {
+        AppError::new(
+            arx_contracts::ErrorCode::Internal,
+            "Review evaluation worker failed",
+        )
+    })?
+}
+
+#[tauri::command]
+async fn review_pack_install(
+    state: tauri::State<'_, RuntimeState>,
+    raw: String,
+) -> Result<String, AppError> {
+    let dir = std::path::PathBuf::from(
+        state
+            .0
+            .as_ref()
+            .map_err(Clone::clone)?
+            .diagnostics()
+            .paths
+            .config_dir,
+    )
+    .join("review-packs");
+    tauri::async_runtime::spawn_blocking(move || arx_storage::install_review_pack(&dir, &raw))
+        .await
+        .map_err(|_| {
+            AppError::new(
+                arx_contracts::ErrorCode::Internal,
+                "Review pack worker failed",
+            )
+        })?
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -434,7 +487,9 @@ pub fn run() {
             graph_edit_entity,
             graph_entity_history,
             investigation_document,
-            report_export
+            report_export,
+            review_context,
+            review_pack_install
         ])
         .run(tauri::generate_context!())
         .expect("error while running ARX desktop");

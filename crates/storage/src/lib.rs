@@ -9,12 +9,14 @@ mod library;
 mod nmap;
 mod report;
 mod review;
+mod review_registry;
 mod studio;
 use arx_contracts::{
     AppError, ErrorCode, Event, Finding, Host, HostId, ImportSummary, Observation, Service,
     WORKBENCH_SCHEMA_VERSION, Workspace, WorkspaceId, WorkspaceSnapshot,
 };
 pub use report::{graph_markdown, markdown};
+pub use review_registry::{ReviewProjection, evaluate_review, install_review_pack};
 use rusqlite::{Connection, OptionalExtension, TransactionBehavior, params};
 use std::{
     net::IpAddr,

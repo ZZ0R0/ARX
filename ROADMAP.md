@@ -42,6 +42,8 @@ Dépend de 13. Fusionner les interactions du graphe et du pipeline dans un espac
 
 ### Lot 15 — Native Knowledge & Context (10–16 décembre) [P0]
 
+**Aperçu WB-15 livré :** sélection des 25 règles de revue en Rust à partir du même couple de snapshots utilisé par le canvas ; registre natif avec empreinte de contenu ; packs documentaires JSON installables localement depuis l’interface et rechargeables sans recompilation ; `allPresent` / `anyMissing` sur les métadonnées des services ; revue des relations intermachines explicitement enregistrées ; septième scénario synthétique. Le renderer et la résolution des anciens templates diagnostiques restent en TypeScript. Le contrat de snapshot transactionnel unifié, l’archivage complet du contenu des règles utilisées, la grammaire générale des prédicats et l’index STIX complet restent à terminer. Compilation et réception locales non confirmées.
+
 Dépend de 14. Déplacer progressivement l'évaluation déterministe dans Rust ; conserver le frontend comme adaptateur. Ne pas introduire deux moteurs actifs durablement.
 
 - K15-01 Registre de packs et schémas versionnés, manifestes, IDs stables, dépendances, contrôle des tailles, validation et import transactionnel local ; rejet des références invalides ; rollback de révision.

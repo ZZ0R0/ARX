@@ -1,0 +1,546 @@
+//! Bounded, read-only assessment review registry. No execution or access inference.
+use arx_contracts::{AppError, ErrorCode, GraphEntity, GraphSnapshot, Service, WorkspaceSnapshot};
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    fs,
+    io::{Read, Write},
+    path::Path,
+};
+
+const MAX_PACK: usize = 1024 * 1024;
+const MAX_RULES: usize = 128;
+const MAX_MATCHES: usize = 4096;
+fn invalid(s: impl Into<String>) -> AppError {
+    AppError::new(ErrorCode::InvalidInput, s)
+}
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Course {
+    title: String,
+    concept: String,
+    method: Vec<String>,
+    interpretation: Vec<String>,
+    limits: String,
+    source: String,
+    htb: String,
+}
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct Rule {
+    id: String,
+    revision: String,
+    protocols: Vec<String>,
+    condition: String,
+    priority: u8,
+    title: String,
+    reason: String,
+    expected: Vec<String>,
+    course: Course,
+    mitre: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    command: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    entity_kinds: Option<Vec<String>>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    all_present: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    any_missing: Vec<String>,
+}
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Entry {
+    rule: Rule,
+    course_markdown: String,
+    #[serde(default)]
+    cheatsheet_markdown: Option<String>,
+}
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Pack {
+    schema_version: u32,
+    id: String,
+    revision: String,
+    entries: Vec<Entry>,
+}
+#[derive(Serialize)]
+struct Registered {
+    #[serde(flatten)]
+    entry: Entry,
+    origin: String,
+    digest: String,
+}
+#[derive(Serialize)]
+struct Match {
+    host_id: String,
+    endpoint: String,
+    rule_id: String,
+}
+#[derive(Serialize)]
+struct RelationReview {
+    id: i64,
+    source_host: String,
+    target_host: String,
+    facts: Vec<String>,
+    basis: serde_json::Value,
+}
+#[derive(Serialize)]
+pub struct ReviewProjection {
+    schema_version: u32,
+    directory: String,
+    warnings: Vec<String>,
+    rules: Vec<Registered>,
+    matches: Vec<Match>,
+    relations: Vec<RelationReview>,
+}
+fn id(s: &str) -> bool {
+    !s.is_empty()
+        && s.len() <= 96
+        && s.bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+}
+fn text(s: &str, max: usize) -> bool {
+    !s.trim().is_empty() && s.len() <= max && !s.contains('\0')
+}
+fn strings(xs: &[String], max: usize) -> bool {
+    xs.len() <= 64 && xs.iter().all(|s| text(s, max))
+}
+fn validate(e: &Entry, local: bool) -> Result<(), AppError> {
+    let r = &e.rule;
+    let c = &r.course;
+    let kinds = [
+        "identity",
+        "group",
+        "domain",
+        "application",
+        "share",
+        "file",
+        "configuration",
+        "session",
+        "privilege",
+        "network",
+        "other",
+    ];
+    let fields = ["protocol", "product", "version", "source"];
+    let field_valid =
+        |v: &Vec<String>| v.len() <= 4 && v.iter().all(|f| fields.contains(&f.as_str()));
+    if !id(&r.id)
+        || !text(&r.revision, 128)
+        || !text(&r.title, 200)
+        || !text(&r.reason, 4096)
+        || r.priority > 100
+        || !strings(&r.protocols, 128)
+        || !strings(&r.expected, 2048)
+        || r.expected.is_empty()
+        || !strings(&r.mitre, 32)
+        || !r.mitre.iter().all(|s| {
+            let b = s.as_bytes();
+            (b.len() == 5 || b.len() == 9)
+                && b[0] == b'T'
+                && b[1..5].iter().all(u8::is_ascii_digit)
+                && (b.len() == 5 || b[5] == b'.' && b[6..].iter().all(u8::is_ascii_digit))
+        })
+        || !matches!(
+            r.condition.as_str(),
+            "open" | "missing-fingerprint" | "identity-observed" | "entity-observed"
+        )
+        || r.entity_kinds.as_ref().is_some_and(|v| {
+            v.is_empty() || v.len() > 16 || !v.iter().all(|k| kinds.contains(&k.as_str()))
+        })
+        || r.condition == "entity-observed" && r.entity_kinds.is_none()
+        || !field_valid(&r.all_present)
+        || !field_valid(&r.any_missing)
+    {
+        return Err(invalid("Invalid review rule metadata"));
+    }
+    if r.command.as_ref().is_some_and(|s| {
+        !matches!(
+            s.as_str(),
+            "http-head" | "smtp-starttls" | "smtp-tls" | "dns-soa" | "ldap-tls" | "local-reference"
+        )
+    }) {
+        return Err(invalid("Unknown bundled diagnostic template"));
+    }
+    if local
+        && ((!r.id.starts_with("local-") || r.id.len() <= 6)
+            || r.command.is_some()
+            || r.entity_kinds.is_some()
+            || !matches!(r.condition.as_str(), "open" | "missing-fingerprint"))
+    {
+        return Err(invalid(
+            "Local packs support documentation and service metadata reviews only",
+        ));
+    }
+    if ![&c.title, &c.concept, &c.limits, &c.source, &c.htb]
+        .iter()
+        .all(|s| text(s, 8192))
+        || !strings(&c.method, 2048)
+        || c.method.is_empty()
+        || !strings(&c.interpretation, 2048)
+        || c.interpretation.is_empty()
+        || !text(&e.course_markdown, 65536)
+        || e.cheatsheet_markdown
+            .as_ref()
+            .is_some_and(|s| !text(s, 32768))
+    {
+        return Err(invalid("Invalid review documentation"));
+    }
+    Ok(())
+}
+fn register(e: Entry, origin: String) -> Result<Registered, AppError> {
+    let bytes = serde_json::to_vec(&e).map_err(|_| invalid("Cannot serialize review entry"))?;
+    let digest = format!("{:x}", Sha256::digest(bytes));
+    Ok(Registered {
+        entry: e,
+        origin,
+        digest,
+    })
+}
+fn builtin() -> Result<BTreeMap<String, Registered>, AppError> {
+    let mut out = BTreeMap::new();
+    let embedded: &[(&str, &str, Option<&str>)] =
+        include!(concat!(env!("OUT_DIR"), "/review_registry_index.rs"));
+    for &(raw, course, cheat) in embedded {
+        let rule: Rule = serde_json::from_str(raw).map_err(|_| invalid("Invalid bundled rule"))?;
+        let e = Entry {
+            rule,
+            course_markdown: course.to_owned(),
+            cheatsheet_markdown: cheat.map(str::to_owned),
+        };
+        validate(&e, false)?;
+        let key = e.rule.id.clone();
+        if out.insert(key, register(e, "bundled".into())?).is_some() {
+            return Err(invalid("Duplicate bundled rule"));
+        }
+    }
+    if out.is_empty() || out.len() > MAX_RULES {
+        return Err(invalid("Invalid bundled registry size"));
+    }
+    Ok(out)
+}
+fn load_pack(path: &Path) -> Result<Pack, AppError> {
+    let meta = fs::symlink_metadata(path).map_err(|_| invalid("Cannot inspect pack"))?;
+    if !meta.is_file() || meta.len() > MAX_PACK as u64 {
+        return Err(invalid("Pack is not a bounded regular file"));
+    }
+    let file = fs::File::open(path).map_err(|_| invalid("Cannot open pack"))?;
+    let mut raw = Vec::new();
+    file.take((MAX_PACK + 1) as u64)
+        .read_to_end(&mut raw)
+        .map_err(|_| invalid("Cannot read pack"))?;
+    if raw.len() > MAX_PACK {
+        return Err(invalid("Pack exceeds size limit"));
+    }
+    parse_pack(&raw)
+}
+fn parse_pack(raw: &[u8]) -> Result<Pack, AppError> {
+    if raw.len() > MAX_PACK {
+        return Err(invalid("Pack exceeds size limit"));
+    }
+    let p: Pack =
+        serde_json::from_slice(raw).map_err(|_| invalid("Invalid pack JSON or schema"))?;
+    if p.schema_version != 1
+        || !id(&p.id)
+        || !text(&p.revision, 128)
+        || p.entries.is_empty()
+        || p.entries.len() > 32
+    {
+        return Err(invalid("Invalid pack manifest"));
+    }
+    let mut ids = BTreeSet::new();
+    for e in &p.entries {
+        validate(e, true)?;
+        if !ids.insert(e.rule.id.clone()) {
+            return Err(invalid("Duplicate rule in pack"));
+        }
+    }
+    Ok(p)
+}
+fn registry(dir: &Path) -> Result<(BTreeMap<String, Registered>, Vec<String>), AppError> {
+    let mut out = builtin()?;
+    let mut warnings = Vec::new();
+    match fs::symlink_metadata(dir) {
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok((out, warnings)),
+        Ok(m) if m.is_dir() && !m.file_type().is_symlink() => {}
+        _ => {
+            return Err(invalid(
+                "Local review pack directory must be a regular directory",
+            ));
+        }
+    }
+    let mut paths = Vec::new();
+    for item in fs::read_dir(dir).map_err(|_| invalid("Cannot read review pack directory"))? {
+        let p = item
+            .map_err(|_| invalid("Cannot enumerate review packs"))?
+            .path();
+        if p.extension().and_then(|s| s.to_str()) == Some("json") {
+            paths.push(p);
+            if paths.len() > 32 {
+                return Err(invalid("At most 32 local pack files are supported"));
+            }
+        }
+    }
+    paths.sort();
+    let mut pack_ids = BTreeSet::new();
+    for path in paths {
+        let name = path.file_name().unwrap_or_default().to_string_lossy();
+        let result = (|| -> Result<(), AppError> {
+            let pack = load_pack(&path)?;
+            if pack_ids.contains(&pack.id)
+                || out.len() + pack.entries.len() > MAX_RULES
+                || pack.entries.iter().any(|e| out.contains_key(&e.rule.id))
+            {
+                return Err(invalid(
+                    "Duplicate pack/rule ID or registry capacity exceeded",
+                ));
+            }
+            let origin = format!("{} @ {}", pack.id, pack.revision);
+            let mut additions = Vec::new();
+            for e in pack.entries {
+                additions.push((e.rule.id.clone(), register(e, origin.clone())?));
+            }
+            pack_ids.insert(pack.id);
+            out.extend(additions);
+            Ok(())
+        })();
+        if let Err(e) = result {
+            warnings.push(format!("{}: {}", name, e.message));
+        }
+    }
+    Ok((out, warnings))
+}
+/// Install an explicitly selected local documentation pack. No replacement or execution.
+pub fn install_review_pack(dir: &Path, raw: &str) -> Result<String, AppError> {
+    let pack = parse_pack(raw.as_bytes())?;
+    if !dir.exists() {
+        let mut builder = fs::DirBuilder::new();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::DirBuilderExt;
+            builder.mode(0o700);
+        }
+        match builder.create(dir) {
+            Ok(()) => {}
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {}
+            Err(_) => return Err(invalid("Cannot create local review pack directory")),
+        }
+    }
+    let (registry, _) = registry(dir)?;
+    let prefix = format!("{} @ ", pack.id);
+    if registry.len() + pack.entries.len() > MAX_RULES
+        || registry
+            .values()
+            .any(|r| r.origin.starts_with(prefix.as_str()))
+        || pack
+            .entries
+            .iter()
+            .any(|e| registry.contains_key(&e.rule.id))
+    {
+        return Err(invalid(
+            "Pack ID or rule already registered, or registry capacity exceeded",
+        ));
+    }
+    let count = fs::read_dir(dir)
+        .map_err(|_| invalid("Cannot enumerate review packs"))?
+        .filter_map(|e| e.ok())
+        .filter(|e| e.path().extension().and_then(|s| s.to_str()) == Some("json"))
+        .count();
+    if count >= 32 {
+        return Err(invalid("Local pack file limit reached"));
+    }
+    let destination = dir.join(format!("{}.json", pack.id));
+    let temporary = dir.join(format!(".{}.tmp", arx_contracts::ObservationId::new()));
+    let result = (|| -> Result<(), AppError> {
+        let mut options = fs::OpenOptions::new();
+        options.write(true).create_new(true);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::OpenOptionsExt;
+            options.mode(0o600);
+        }
+        let mut file = options
+            .open(&temporary)
+            .map_err(|_| invalid("Cannot create temporary pack"))?;
+        file.write_all(raw.as_bytes())
+            .and_then(|_| file.sync_all())
+            .map_err(|_| invalid("Cannot write pack"))?;
+        drop(file);
+        fs::hard_link(&temporary, &destination)
+            .map_err(|_| invalid("Cannot publish pack; destination may already exist"))?;
+        Ok(())
+    })();
+    let _ = fs::remove_file(&temporary);
+    result?;
+    Ok(format!("{} @ {}", pack.id, pack.revision))
+}
+fn canonical(s: &str) -> String {
+    let s = s.trim().to_ascii_lowercase();
+    match s.as_str() {
+        "microsoft-ds" => "smb",
+        "ms-wbt-server" => "rdp",
+        "ms-sql-s" => "mssql",
+        "oracle-tns" => "oracle",
+        "wsman" => "winrm",
+        "domain" => "dns",
+        "http-alt" | "http-proxy" => "http",
+        "https-alt" | "ssl/http" => "https",
+        "pop3-ssl" => "pop3s",
+        "imap-ssl" => "imaps",
+        "ssl/ldap" => "ldaps",
+        "ssl/smtp" => "smtps",
+        "smtp-submission" => "submission",
+        _ => s.as_str(),
+    }
+    .to_owned()
+}
+fn observed(e: &GraphEntity) -> bool {
+    !e.archived && matches!(e.data.confidence.as_str(), "observed" | "confirmed")
+}
+fn field_value<'a>(s: &'a Service, f: &str) -> &'a str {
+    match f {
+        "protocol" => &s.name,
+        "product" => &s.product,
+        "version" => &s.version,
+        "source" => &s.source,
+        _ => "",
+    }
+}
+fn known(s: &str) -> bool {
+    !s.trim().is_empty() && !s.trim().eq_ignore_ascii_case("unknown")
+}
+fn applies(r: &Rule, s: &Service, entities: &[&GraphEntity]) -> bool {
+    s.state == "open"
+        && (r.protocols.is_empty()
+            || r.protocols
+                .iter()
+                .any(|p| canonical(p) == canonical(&s.name)))
+        && (match r.condition.as_str() {
+            "open" => true,
+            "missing-fingerprint" => [&s.name, &s.product, &s.version].iter().any(|v| !known(v)),
+            "identity-observed" => entities.iter().any(|e| e.data.kind == "identity"),
+            "entity-observed" => r
+                .entity_kinds
+                .as_ref()
+                .is_some_and(|k| entities.iter().any(|e| k.contains(&e.data.kind))),
+            _ => false,
+        })
+        && r.all_present.iter().all(|f| known(field_value(s, f)))
+        && (r.any_missing.is_empty() || r.any_missing.iter().any(|f| !known(field_value(s, f))))
+}
+/// Evaluate the same immutable snapshot pair used by the UI. No inferred edges, access, or mutation.
+pub fn evaluate_review(
+    snapshot: &WorkspaceSnapshot,
+    graph: &GraphSnapshot,
+    dir: &Path,
+) -> Result<ReviewProjection, AppError> {
+    if snapshot.schema_version != 1
+        || graph.schema_version != 1
+        || snapshot.hosts.len() > 2048
+        || snapshot.services.len() > 16384
+        || graph.entities.len() > 32768
+        || graph.relations.len() > 32768
+    {
+        return Err(invalid("Unsupported or oversized review snapshot"));
+    }
+    let (registry, warnings) = registry(dir)?;
+    let hosts: BTreeMap<String, _> = snapshot
+        .hosts
+        .iter()
+        .map(|h| (h.id.to_string(), h))
+        .collect();
+    let entities: BTreeMap<&str, _> = graph
+        .entities
+        .iter()
+        .filter(|e| observed(e))
+        .map(|e| (e.id.as_str(), e))
+        .collect();
+    let mut local: BTreeMap<String, Vec<&GraphEntity>> = BTreeMap::new();
+    for e in entities.values() {
+        if let Some(h) = e.data.host_id.as_ref() {
+            local.entry(h.to_string()).or_default().push(*e);
+        }
+    }
+    let mut matches = Vec::new();
+    for s in &snapshot.services {
+        let h = s.host_id.to_string();
+        if !hosts.contains_key(&h) {
+            return Err(invalid("Service references unknown host"));
+        }
+        let scoped = local.get(&h).map(Vec::as_slice).unwrap_or(&[]);
+        for (key, r) in &registry {
+            if applies(&r.entry.rule, s, scoped) {
+                matches.push(Match {
+                    host_id: h.clone(),
+                    endpoint: format!("{}:{}", s.transport, s.port),
+                    rule_id: key.clone(),
+                });
+                if matches.len() > MAX_MATCHES {
+                    return Err(invalid("Review match limit exceeded"));
+                }
+            }
+        }
+    }
+    matches.sort_by(|a, b| {
+        (&a.host_id, &a.endpoint, &a.rule_id).cmp(&(&b.host_id, &b.endpoint, &b.rule_id))
+    });
+    let mut relations = Vec::new();
+    for r in &graph.relations {
+        let (Some(a), Some(b)) = (
+            entities.get(r.data.source_id.as_str()),
+            entities.get(r.data.target_id.as_str()),
+        ) else {
+            continue;
+        };
+        let (Some(ah), Some(bh)) = (a.data.host_id.as_ref(), b.data.host_id.as_ref()) else {
+            continue;
+        };
+        let (ah, bh) = (ah.to_string(), bh.to_string());
+        if ah == bh {
+            continue;
+        }
+        let (Some(ha), Some(hb)) = (hosts.get(&ah), hosts.get(&bh)) else {
+            continue;
+        };
+        relations.push(RelationReview {
+            id: r.id,
+            source_host: ah,
+            target_host: bh,
+            facts: vec![
+                format!(
+                    "Source: {} · {} · {}",
+                    ha.address, a.data.label, a.data.provenance
+                ),
+                format!(
+                    "Target: {} · {} · {}",
+                    hb.address, b.data.label, b.data.provenance
+                ),
+                format!("Recorded relation: {} · {}", r.data.kind, r.data.provenance),
+            ],
+            basis: serde_json::json!([
+                r.id,
+                &r.data,
+                &a.id,
+                a.revision,
+                &a.data,
+                &b.id,
+                b.revision,
+                &b.data,
+                &ha.address,
+                &hb.address
+            ]),
+        });
+        if relations.len() > MAX_MATCHES {
+            return Err(invalid("Cross-host review limit exceeded"));
+        }
+    }
+    relations.sort_by_key(|r| r.id);
+    Ok(ReviewProjection {
+        schema_version: 1,
+        directory: dir.display().to_string(),
+        warnings,
+        rules: registry.into_values().collect(),
+        matches,
+        relations,
+    })
+}

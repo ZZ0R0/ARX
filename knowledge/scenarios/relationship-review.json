@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "id": "relationship-review",
+  "title": "Cross-machine evidence review",
+  "description": "Two synthetic assets, an explicitly recorded application dependency and a version gap. No access is inferred.",
+  "hosts": [
+    {
+      "key": "frontend",
+      "address": "192.0.2.71",
+      "label": "DEMO-FRONTEND",
+      "os": "Linux (synthetic)",
+      "services": [
+        {
+          "port": 443,
+          "transport": "tcp",
+          "name": "https",
+          "product": "Example frontend",
+          "version": "",
+          "state": "open"
+        }
+      ],
+      "entities": [
+        {
+          "key": "app",
+          "kind": "application",
+          "label": "Demo portal",
+          "notes": "Synthetic application metadata.",
+          "provenance": "SIMULATED architecture record",
+          "confidence": "observed"
+        }
+      ],
+      "observations": [
+        "SIMULATED: application dependency recorded by instructor"
+      ]
+    },
+    {
+      "key": "backend",
+      "address": "192.0.2.72",
+      "label": "DEMO-BACKEND",
+      "os": "Linux (synthetic)",
+      "services": [
+        {
+          "port": 5432,
+          "transport": "tcp",
+          "name": "postgresql",
+          "product": "Example database",
+          "version": "1.0",
+          "state": "open"
+        }
+      ],
+      "entities": [
+        {
+          "key": "data",
+          "kind": "application",
+          "label": "Demo data service",
+          "notes": "Synthetic data service metadata.",
+          "provenance": "SIMULATED architecture record",
+          "confidence": "observed"
+        }
+      ],
+      "observations": [
+        "SIMULATED: no verified access or vulnerability"
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "source_host": "frontend",
+      "source_entity": "app",
+      "target_host": "backend",
+      "target_entity": "data",
+      "kind": "depends_on",
+      "provenance": "SIMULATED architecture document, section 1"
+    }
+  ]
+}

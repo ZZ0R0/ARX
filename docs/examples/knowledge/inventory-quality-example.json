@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "id": "inventory-quality-example",
+  "revision": "1.0.0",
+  "entries": [
+    {
+      "rule": {
+        "id": "local-inventory-version-gap",
+        "revision": "1.0.0",
+        "protocols": [],
+        "condition": "open",
+        "priority": 84,
+        "allPresent": [
+          "product",
+          "source"
+        ],
+        "anyMissing": [
+          "version"
+        ],
+        "title": "Document the missing version evidence",
+        "reason": "A product and source are recorded, but version evidence is missing.",
+        "expected": [
+          "Version source or explicit unknown",
+          "Date and limitations of the observation"
+        ],
+        "course": {
+          "title": "Software inventory quality",
+          "concept": "A software product name without a corroborated version is insufficient to determine its maintenance status.",
+          "method": [
+            "Review the original observation and existing authorized inventory records.",
+            "Record the version and its source, or document why it remains unknown."
+          ],
+          "interpretation": [
+            "A missing version is an inventory gap, not a vulnerability.",
+            "Vendor backports can affect the relationship between versions and patches."
+          ],
+          "limits": "No access or vulnerability is inferred from this review.",
+          "source": "NIST SP 800-115; vendor inventory documentation",
+          "htb": "https://academy.hackthebox.com/course/preview/footprinting"
+        },
+        "mitre": []
+      },
+      "course_markdown": "# Inventory quality\n\n## Objective\n\nRecord reproducible product and version evidence without confusing missing information with a finding.\n\n## Method\n\n- Review the original inventory record.\n- Corroborate the source if possible.\n- Record explicit unknowns and limitations.\n\n## Interpretation\n\nAn incomplete inventory does not establish a vulnerability.\n",
+      "cheatsheet_markdown": "# Version evidence\n\n- Product name\n- Version or unknown\n- Observation source and date\n- Limitations\n"
+    }
+  ]
+}
