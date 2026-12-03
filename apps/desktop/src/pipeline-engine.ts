@@ -1,9 +1,11 @@
 import type { Snapshot, Service } from "./workbench";
 import type { GraphSnapshot, Investigation } from "./graph-api";
+import {deriveAdvice} from "./context-intelligence";
+import type {Advice} from "./context-intelligence";
 
 export const lanes = ["Scope & inventory", "Service assessment", "Identity & access", "Evidence & findings", "Delivery"] as const;
 export type StepState = "observed" | "ready" | "in_progress" | "blocked" | "completed" | "inconclusive" | "skipped" | "planned" | "stale";
-export type Step = { id: string; key: string; hostId: string | null; lane: number; title: string; description: string; facts: string[]; requirements: string[]; guide: string[]; reference: string; state: StepState; task?: Investigation; waiting: string[]; marker: string; automatic: boolean };
+export type Step = { id: string; key: string; hostId: string | null; lane: number; title: string; description: string; facts: string[]; requirements: string[]; guide: string[]; reference: string; state: StepState; task?: Investigation; waiting: string[]; marker: string; automatic: boolean; advice?: Advice; contextParent?:string };
 type Spec = Omit<Step, "state" | "task" | "waiting" | "marker"> & { observed?: boolean; revision: unknown };
 const idFor = (host: string | null, key: string) => `${host ?? "workspace"}:${key}`;
 const serviceKey = (s: Service) => `${s.transport}:${s.port}`;
@@ -59,6 +61,17 @@ export function buildPipeline(snapshot: Snapshot, graph: GraphSnapshot): Step[] 
     for(const e of sessions){
       branches.push(add(host,`session:${e.id}`,2,`Review access context: ${e.data.label}`,"A user-recorded session exists. Review the effective access boundary without assuming elevated privileges.",[e.data.label,e.data.provenance,h.os||"OS unknown"],[scope],["Open Access contexts and review the recorded platform and principal.","Record explicitly observed permissions, including denied or unknown outcomes.","Summarize access boundaries and link relevant evidence."],"NIST SP 800-53 AC-6",[e.id,e.revision,h.os]));
     }
+    // Rules are evaluated against the current host and graph, not historical labels alone.
+    for (const a of deriveAdvice(snapshot,graph,host)) {
+      const service=idFor(host,`service:${a.endpoint}`);
+      // A fingerprint review can begin from the inventory; other recommendations are
+      // independent from the generic service review, so it need not be clicked first.
+      const prereqs=[inventory];
+      if(!specs.some(x=>x.id===service))continue;
+      branches.push(add(host,a.id,a.ruleId==="smtp-identity"?2:1,`${a.title} · ${a.endpoint.replace(":","/")}`,a.reason,a.facts,prereqs,a.course.method,a.course.source,a.basis));
+      specs[specs.length-1].advice=a;
+      specs[specs.length-1].contextParent=service;
+    }
     const findingFacts=snapshot.findings.filter(f=>f.host_id===host).map(f=>`${f.severity}: ${f.title}`);
     const requirements=[inventory,...branches];
     reviews.push(add(host,"triage",3,"Review evidence & findings","Reconcile the investigation outcomes and confirm what is supported. A review may legitimately produce no findings.",findingFacts.length?findingFacts:["No validated finding recorded"],requirements,["Review completed and skipped steps, including the reasons for any exclusions.","Check that confirmed findings have supporting evidence and remediation.","Record residual uncertainty and explicitly state if no finding was confirmed."],"NIST SP 800-115",[requirements,findingFacts,snapshot.observations.filter(o=>o.host_id===host).map(o=>o.id)]));
@@ -78,4 +91,4 @@ export function buildPipeline(snapshot: Snapshot, graph: GraphSnapshot): Step[] 
   }
   return out;
 }
-export function planNotes(s:Step):string {return `${s.marker}\n${s.description}\n\nRecorded context:\n${s.facts.join("\n")}\n\nReview plan:\n${s.guide.join("\n")}\n\nReference: ${s.reference}`.slice(0,8192);}
+export function planNotes(s:Step):string {return `${s.marker}\n${s.description}\n\nRecorded context:\n${s.facts.join("\n")}\n\nReview plan:\n${s.guide.join("\n")}\n\nReference: ${s.reference}${s.advice?`\nRule: ${s.advice.ruleId} @ ${s.advice.revision}\nExpected evidence: ${s.advice.expected.join("; ")}\nRelated ATT&CK: ${s.advice.mitre.join(", ") || "None"}`:""}`.slice(0,8192);}
