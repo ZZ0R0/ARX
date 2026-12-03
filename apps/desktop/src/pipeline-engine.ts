@@ -1,0 +1,81 @@
+import type { Snapshot, Service } from "./workbench";
+import type { GraphSnapshot, Investigation } from "./graph-api";
+
+export const lanes = ["Scope & inventory", "Service assessment", "Identity & access", "Evidence & findings", "Delivery"] as const;
+export type StepState = "observed" | "ready" | "in_progress" | "blocked" | "completed" | "inconclusive" | "skipped" | "planned" | "stale";
+export type Step = { id: string; key: string; hostId: string | null; lane: number; title: string; description: string; facts: string[]; requirements: string[]; guide: string[]; reference: string; state: StepState; task?: Investigation; waiting: string[]; marker: string; automatic: boolean };
+type Spec = Omit<Step, "state" | "task" | "waiting" | "marker"> & { observed?: boolean; revision: unknown };
+const idFor = (host: string | null, key: string) => `${host ?? "workspace"}:${key}`;
+const serviceKey = (s: Service) => `${s.transport}:${s.port}`;
+const clean = (s: string) => s.trim().toLowerCase();
+const signature = (value: unknown) => { // Non-cryptographic change token, never an evidence digest.
+  const s = JSON.stringify(value) ?? "null"; let h = 2166136261;
+  for (let i=0;i<s.length;i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return (h>>>0).toString(16).padStart(8,"0");
+};
+export const terminal = (s: StepState) => s === "observed" || s === "completed" || s === "skipped";
+const serviceGuide = (s: Service): {guide:string[];reference:string} => {
+  const name=clean(s.name);
+  if (["http","https","http-alt","https-alt","http-proxy"].includes(name)) return {guide:["Map the application boundary and the observed HTTP/TLS configuration.","Record the authentication and authorization policy using authorized test accounts.","Capture a reproducible observation and distinguish expected behavior from a confirmed finding."],reference:"OWASP Web Security Testing Guide; RFC 9110"};
+  if (["ftp","ftps","sftp","ssh"].includes(name)) return {guide:["Identify the transfer or remote administration protocol and its encryption policy.","Document the intended access boundary and observed account or directory metadata.","Record the source and uncertainty of any identity discovered; do not infer valid credentials."],reference:"RFC 959; RFC 4217; RFC 4251"};
+  if (["smtp","submission","smtps","imap","imaps","pop3","pop3s"].includes(name)) return {guide:["Identify the submission, relay or mailbox role.","Record transport protection and documented authentication policy.","Separate observed account identifiers from verified mailbox access."],reference:"RFC 5321; RFC 6409; RFC 9051"};
+  if (["smb","microsoft-ds","netbios-ssn","ldap","ldaps","kerberos","rdp","ms-wbt-server","winrm","wsman"].includes(name)) return {guide:["Document the service role, security configuration and domain boundary.","Record observed share, directory or access permissions and their source.","Keep identity relationships separate from verified effective access."],reference:"Microsoft Open Specifications; RFC 4511; RFC 4120"};
+  if (["mysql","postgresql","ms-sql-s","oracle","oracle-tns","redis","mongodb"].includes(name)) return {guide:["Identify the database role, product and version.","Document intended network exposure, authentication and least-privilege policy.","Record independently verified privileges, without storing secrets in observations."],reference:"Vendor security and administration documentation"};
+  return {guide:["Confirm the service protocol rather than relying on a port number alone.","Record product, version, intended exposure and access policy.","Preserve the observation source and limitations."],reference:"NIST SP 800-115; vendor documentation"};
+};
+const stableList = (values: string[]) => [...values].sort();
+export function buildPipeline(snapshot: Snapshot, graph: GraphSnapshot): Step[] {
+  const specs: Spec[]=[];
+  const add=(hostId:string|null,key:string,lane:number,title:string,description:string,facts:string[],requirements:string[],guide:string[],reference:string,revision:unknown,observed=false) => {
+    const id=idFor(hostId,key);specs.push({id,key,hostId,lane,title,description,facts,requirements,guide,reference,revision,automatic:observed,observed});return id;
+  };
+  const reviews:string[]=[];
+  for(const h of snapshot.hosts){
+    const host=h.id, services=snapshot.services.filter(s=>s.host_id===host).sort((a,b)=>serviceKey(a).localeCompare(serviceKey(b)));
+    const entities=graph.entities.filter(e=>!e.archived&&e.data.host_id===host&&e.data.confidence!=="hypothesis");
+    const identities=entities.filter(e=>e.data.kind==="identity");
+    const sessions=entities.filter(e=>e.data.kind==="session");
+    const scope=add(host,"scope",0,"Machine registered","A host is declared in the local assessment. This does not establish legal authorization.",[h.address,h.label||"No label",h.os||"OS unknown"],[],["Confirm the authorized scope before testing."],"Rules of engagement",[h.address],true);
+    const inventory=add(host,"inventory",0,"Service inventory","Use an existing scan or manual service observations. A recorded inventory is not proof of exhaustive coverage.",services.map(s=>`${s.port}/${s.transport} · ${s.name||"unknown"} · ${s.state}`),[scope],["Import Nmap XML or record observed endpoints in Inventory.","If no endpoints were observed, record the scope and limitations of the inventory review."],"Nmap XML reference",[h.address,services.map(s=>[serviceKey(s),s.state,s.name])],services.length>0);
+    const branches:string[]=[];
+    if(!h.os.trim()) branches.push(add(host,"platform",1,"Resolve platform","The operating system has not been recorded.",[h.address,"OS unknown"],[scope],["Record a supported platform observation or explain why it remains unknown."],"NIST SP 800-115",[h.os]));
+    for(const s of services.filter(s=>s.state!=="closed"&&s.state!=="closed|filtered")){
+      const doc=serviceGuide(s), facts=[`${s.port}/${s.transport} · ${s.name||"unknown protocol"}`,`${s.product||"Unknown product"} ${s.version||"unknown version"}`,`State: ${s.state} · Source: ${s.source}`];
+      branches.push(add(host,`service:${serviceKey(s)}`,1,`${s.name||"Unknown service"} · ${s.port}/${s.transport}`,"Review this endpoint using the recorded fingerprint. An open port alone does not establish a vulnerability.",facts,[inventory],doc.guide,doc.reference,[s.name,s.product,s.version,s.state,s.source]));
+    }
+    if(identities.length){
+      const facts=identities.map(e=>`${e.data.label} (${e.data.confidence}) — ${e.data.provenance}`);
+      const endpoints=services.filter(s=>s.state==="open").map(s=>`${s.name||"unknown"} ${s.port}/${s.transport}`);
+      branches.push(add(host,"identity-scope",2,"Correlate observed identities","New identity observations open an independent review across the recorded services. A username does not establish authentication or account reuse.",[...facts,...endpoints.map(x=>`Related endpoint: ${x}`)],[inventory],["Establish the identity's source, scope and domain.","Review which recorded services actually use that identity namespace.","Document verified relationships and unknowns in the knowledge graph."],"NIST SP 800-53 AC family",[stableList(identities.map(e=>`${e.id}:${e.revision}`)),stableList(endpoints)]));
+    }
+    for(const e of entities.filter(e=>["application","share","configuration","domain"].includes(e.data.kind))){
+      const topic=e.data.kind;
+      const guide=topic==="application"?["Establish the application boundary and the service that exposes it.","Record the application role, access policy and observations supporting any finding."]:
+        topic==="share"?["Document the share location, intended audience and access restrictions.","Record effective permissions observed in an authorized context and preserve their provenance."]:
+        topic==="domain"?["Confirm the observed naming context and distinguish local and domain identities.","Record verified relationships without assuming domain membership or access."]:
+        ["Record the configuration setting, affected resource and expected policy.","Compare the observed setting against the documented baseline and record the impact if verified."];
+      branches.push(add(host,`entity:${e.id}`,2,`Review ${topic}: ${e.data.label}`,"A structured observation created a new branch of the assessment.",[e.data.label,e.data.notes,e.data.provenance].filter(Boolean),[scope],guide,"Vendor documentation; NIST SP 800-115",[e.id,e.revision,e.data.confidence]));
+    }
+    for(const e of sessions){
+      branches.push(add(host,`session:${e.id}`,2,`Review access context: ${e.data.label}`,"A user-recorded session exists. Review the effective access boundary without assuming elevated privileges.",[e.data.label,e.data.provenance,h.os||"OS unknown"],[scope],["Open Access contexts and review the recorded platform and principal.","Record explicitly observed permissions, including denied or unknown outcomes.","Summarize access boundaries and link relevant evidence."],"NIST SP 800-53 AC-6",[e.id,e.revision,h.os]));
+    }
+    const findingFacts=snapshot.findings.filter(f=>f.host_id===host).map(f=>`${f.severity}: ${f.title}`);
+    const requirements=[inventory,...branches];
+    reviews.push(add(host,"triage",3,"Review evidence & findings","Reconcile the investigation outcomes and confirm what is supported. A review may legitimately produce no findings.",findingFacts.length?findingFacts:["No validated finding recorded"],requirements,["Review completed and skipped steps, including the reasons for any exclusions.","Check that confirmed findings have supporting evidence and remediation.","Record residual uncertainty and explicitly state if no finding was confirmed."],"NIST SP 800-115",[requirements,findingFacts,snapshot.observations.filter(o=>o.host_id===host).map(o=>o.id)]));
+  }
+  if(reviews.length) add(null,"report",4,"Review report & deliver","Review the assessment report after every machine's evidence and findings have been reviewed.",[`${snapshot.hosts.length} registered machines`,`${snapshot.findings.length} recorded findings`],reviews,["Open Report Studio and review scope, methodology, evidence and remediation.","Remove secrets and unsupported claims before exporting.","Record the final review outcome; export is a separate explicit action."],"Assessment reporting checklist",[stableList(reviews),snapshot.findings.map(f=>f.id)]);
+  const out:Step[]=[];const byId=new Map<string,Step>();
+  for(const spec of specs){
+    const waiting=spec.requirements.filter(id=>!terminal(byId.get(id)?.state??"blocked"));
+    // Parent change tokens include the actual recorded outcome, so a revised upstream review invalidates downstream review.
+    const rev=signature([spec.revision,spec.requirements.map(id=>{const p=byId.get(id);return p?.automatic?[p.id,p.state]:[p?.marker,p?.state,p?.task?.id,p?.task?.result];})]);
+    const prefix=`[ARX-PIPELINE:v1:${spec.key}:`;
+    const marker=`${prefix}${rev}]`;
+    const tasks=graph.investigations.filter(i=>i.host_id===spec.hostId&&i.notes.startsWith(prefix)).sort((a,b)=>b.id-a.id);
+    const task=tasks.find(i=>i.notes.split("\n",1)[0]===marker);
+    const state:StepState=spec.observed?"observed":waiting.length?"blocked":task?(task.status==="completed"&&!task.result.trim()?"inconclusive":(["planned","in_progress","completed","inconclusive","skipped"].includes(task.status)?task.status as StepState:"inconclusive")):tasks.length?"stale":"ready";
+    const step:Step={...spec,marker,state,waiting,task};out.push(step);byId.set(step.id,step);
+  }
+  return out;
+}
+export function planNotes(s:Step):string {return `${s.marker}\n${s.description}\n\nRecorded context:\n${s.facts.join("\n")}\n\nReview plan:\n${s.guide.join("\n")}\n\nReference: ${s.reference}`.slice(0,8192);}
