@@ -13,8 +13,8 @@
     "windows": [
       {
         "title": "ARX",
-        "width": 1080,
-        "height": 720,
+        "width": 1440,
+        "height": 900,
         "minWidth": 640,
         "minHeight": 480
       }

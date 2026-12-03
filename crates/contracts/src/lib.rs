@@ -13,3 +13,9 @@ mod runtime;
 pub use runtime::{
     ConfigSource, LogLevel, RUNTIME_SCHEMA_VERSION, RuntimeConfig, RuntimeDiagnostics, RuntimePaths,
 };
+
+mod workbench;
+pub use workbench::{
+    Event, Finding, Host, ImportSummary, Observation, ReviewItem, Service,
+    WORKBENCH_SCHEMA_VERSION, Workspace, WorkspaceSnapshot,
+};

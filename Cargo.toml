@@ -5,6 +5,7 @@ members = [
     "apps/cli",
     "crates/contracts",
     "crates/core",
+    "crates/storage",
     "crates/runtime",
 ]
 
@@ -14,6 +15,9 @@ edition = "2024"
 publish = false
 
 [workspace.dependencies]
+arx-storage = { path = "crates/storage" }
+rusqlite = { version = "0.32.1", features = ["bundled"] }
+roxmltree = "0.20.0"
 arx-runtime = { path = "crates/runtime" }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "json", "std", "registry"] }

@@ -17,9 +17,9 @@ fn main() -> ExitCode {
     let args: Vec<&str> = args.iter().map(String::as_str).collect();
     match args.as_slice() {
         [] | ["--version"] | ["-V"] => println!("ARX {}", arx_core::VERSION),
-        ["--help"] | ["-h"] => {
-            println!("Usage: arx [--version | doctor [--json] | runtime info [--json]]")
-        }
+        ["--help"] | ["-h"] => println!(
+            "Usage: arx [--version | doctor [--json] | runtime info [--json] | workspace list | workspace create NAME | workspace show ID | host add ID IP [LABEL] | import nmap ID FILE | report ID]"
+        ),
         ["doctor"] => {
             let info = arx_core::diagnostics();
             println!("ARX {}", info.build.version);
@@ -40,8 +40,13 @@ fn main() -> ExitCode {
         ["runtime", "info"] | ["runtime", "info", "--json"] => {
             return runtime_info(args.len() == 3);
         }
+        ["workspace", ..] | ["host", ..] | ["import", ..] | ["report", ..] => {
+            return workbench(&args);
+        }
         _ => {
-            eprintln!("Usage: arx [--version | doctor [--json] | runtime info [--json]]");
+            eprintln!(
+                "Usage: arx [--version | doctor [--json] | runtime info [--json] | workspace list | workspace create NAME | workspace show ID | host add ID IP [LABEL] | import nmap ID FILE | report ID]"
+            );
             return ExitCode::from(2);
         }
     }
@@ -72,6 +77,53 @@ fn runtime_info(json: bool) -> ExitCode {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
             eprintln!("arx: {error}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+fn workbench(args: &[&str]) -> ExitCode {
+    use std::{io::Read, path::Path};
+    let run = || -> Result<(), Box<dyn std::error::Error>> {
+        let runtime = arx_runtime::AppRuntime::open()?;
+        runtime.init_logging()?;
+        let store = arx_storage::Store::open(Path::new(&runtime.diagnostics().paths.data_dir))?;
+        match args {
+            ["workspace", "list"] => println!("{}", serde_json::to_string_pretty(&store.list()?)?),
+            ["workspace", "create", name] => {
+                println!("{}", serde_json::to_string_pretty(&store.create(name)?)?)
+            }
+            ["workspace", "show", id] => println!(
+                "{}",
+                serde_json::to_string_pretty(&store.snapshot(id.parse()?)?)?
+            ),
+            ["host", "add", id, ip] => println!(
+                "{}",
+                serde_json::to_string_pretty(&store.add_host(id.parse()?, ip, "", "")?)?
+            ),
+            ["host", "add", id, ip, label] => println!(
+                "{}",
+                serde_json::to_string_pretty(&store.add_host(id.parse()?, ip, label, "")?)?
+            ),
+            ["import", "nmap", id, file] => {
+                let mut xml = String::new();
+                std::fs::File::open(file)?
+                    .take(8 * 1024 * 1024 + 1)
+                    .read_to_string(&mut xml)?;
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&store.import_nmap(id.parse()?, &xml)?)?
+                );
+            }
+            ["report", id] => print!("{}", arx_storage::markdown(&store.snapshot(id.parse()?)?)),
+            _ => return Err(std::io::Error::other("Invalid command; see arx --help").into()),
+        }
+        Ok(())
+    };
+    match run() {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(e) => {
+            eprintln!("arx: {e}");
             ExitCode::FAILURE
         }
     }

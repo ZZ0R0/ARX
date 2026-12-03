@@ -9,6 +9,7 @@ name = "arx"
 path = "src/main.rs"
 
 [dependencies]
+arx-storage.workspace = true
 arx-runtime.workspace = true
 serde_json.workspace = true
 arx-core.workspace = true

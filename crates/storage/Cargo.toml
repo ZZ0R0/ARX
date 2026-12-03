@@ -1,0 +1,10 @@
+[package]
+name = "arx-storage"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+arx-contracts.workspace = true
+rusqlite.workspace = true
+roxmltree.workspace = true

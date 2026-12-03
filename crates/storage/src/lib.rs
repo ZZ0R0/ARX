@@ -1,0 +1,440 @@
+//! Local transactional assessment store. No network or tool execution.
+#![forbid(unsafe_code)]
+mod nmap;
+mod report;
+mod review;
+use arx_contracts::{
+    AppError, ErrorCode, Event, Finding, Host, HostId, ImportSummary, Observation, Service,
+    WORKBENCH_SCHEMA_VERSION, Workspace, WorkspaceId, WorkspaceSnapshot,
+};
+pub use report::markdown;
+use rusqlite::{Connection, OptionalExtension, TransactionBehavior, params};
+use std::{
+    net::IpAddr,
+    path::{Path, PathBuf},
+    time::Duration,
+};
+
+type Result<T> = std::result::Result<T, AppError>;
+fn db(_: rusqlite::Error) -> AppError {
+    AppError::new(
+        ErrorCode::Internal,
+        "SQLite operation failed (check database permissions, integrity and available space)",
+    )
+}
+fn invalid(message: &str) -> AppError {
+    AppError::new(ErrorCode::InvalidInput, message)
+}
+fn field(value: &str, max: usize, required: bool) -> Result<String> {
+    let v = value.trim();
+    if v.len() > max || (required && v.is_empty()) || v.contains('\0') {
+        return Err(invalid("Invalid field: empty, too long or contains NUL"));
+    }
+    Ok(v.to_owned())
+}
+fn parse_id<T: std::str::FromStr>(row: &rusqlite::Row<'_>, col: usize) -> rusqlite::Result<T> {
+    let s: String = row.get(col)?;
+    s.parse().map_err(|_| rusqlite::Error::InvalidQuery)
+}
+fn event(c: &Connection, w: WorkspaceId, kind: &str, detail: &str) -> Result<()> {
+    c.execute(
+        "INSERT INTO events(workspace_id,kind,detail) VALUES (?1,?2,?3)",
+        params![w.to_string(), kind, detail],
+    )
+    .map_err(db)?;
+    Ok(())
+}
+fn workspace(c: &Connection, w: WorkspaceId) -> Result<Workspace> {
+    c.query_row(
+        "SELECT id,name,created_at FROM workspaces WHERE id=?1",
+        [w.to_string()],
+        |r| {
+            Ok(Workspace {
+                id: parse_id(r, 0)?,
+                name: r.get(1)?,
+                created_at: r.get(2)?,
+            })
+        },
+    )
+    .optional()
+    .map_err(db)?
+    .ok_or_else(|| invalid("Workspace not found"))
+}
+fn host_exists(c: &Connection, w: WorkspaceId, h: HostId) -> Result<()> {
+    if !c
+        .query_row(
+            "SELECT EXISTS(SELECT 1 FROM hosts WHERE workspace_id=?1 AND id=?2)",
+            params![w.to_string(), h.to_string()],
+            |r| r.get::<_, bool>(0),
+        )
+        .map_err(db)?
+    {
+        return Err(invalid("Host not found in this workspace"));
+    }
+    Ok(())
+}
+fn rows<T, F>(c: &Connection, sql: &str, w: WorkspaceId, f: F) -> Result<Vec<T>>
+where
+    F: FnMut(&rusqlite::Row<'_>) -> rusqlite::Result<T>,
+{
+    let mut stmt = c.prepare(sql).map_err(db)?;
+    let collected = stmt
+        .query_map([w.to_string()], f)
+        .map_err(db)?
+        .collect::<rusqlite::Result<Vec<_>>>()
+        .map_err(db)?;
+    Ok(collected)
+}
+#[derive(Clone)]
+pub struct Store {
+    path: PathBuf,
+}
+impl Store {
+    pub fn open(data_dir: &Path) -> Result<Self> {
+        let path = data_dir.join("workbench.sqlite3");
+        let store = Self { path };
+        let mut c = store.connection()?;
+        c.pragma_update(None, "journal_mode", "WAL").map_err(db)?;
+        let tx = c
+            .transaction_with_behavior(TransactionBehavior::Immediate)
+            .map_err(db)?;
+        let version: i64 = tx
+            .pragma_query_value(None, "user_version", |r| r.get(0))
+            .map_err(db)?;
+        match version {
+            0 => {
+                tx.execute_batch(include_str!("schema.sql")).map_err(db)?;
+                tx.pragma_update(None, "user_version", 1).map_err(db)?;
+            }
+            1 => {}
+            _ => {
+                return Err(AppError::new(
+                    ErrorCode::UnsupportedSchema,
+                    "Unsupported database schema",
+                ));
+            }
+        }
+        tx.commit().map_err(db)?;
+        Ok(store)
+    }
+    fn connection(&self) -> Result<Connection> {
+        match std::fs::symlink_metadata(&self.path) {
+            Ok(m) if !m.is_file() || m.file_type().is_symlink() => {
+                return Err(invalid("Database must be a regular file"));
+            }
+            Ok(_) => {}
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+            Err(_) => return Err(invalid("Cannot inspect database path")),
+        }
+        let c = Connection::open(&self.path).map_err(db)?;
+        c.busy_timeout(Duration::from_secs(5)).map_err(db)?;
+        c.pragma_update(None, "foreign_keys", true).map_err(db)?;
+        c.pragma_update(None, "synchronous", "FULL").map_err(db)?;
+        Ok(c)
+    }
+    pub fn list(&self) -> Result<Vec<Workspace>> {
+        let c = self.connection()?;
+        let mut s = c
+            .prepare("SELECT id,name,created_at FROM workspaces ORDER BY created_at DESC,id")
+            .map_err(db)?;
+        let v = s
+            .query_map([], |r| {
+                Ok(Workspace {
+                    id: parse_id(r, 0)?,
+                    name: r.get(1)?,
+                    created_at: r.get(2)?,
+                })
+            })
+            .map_err(db)?
+            .collect::<rusqlite::Result<Vec<_>>>()
+            .map_err(db)?;
+        Ok(v)
+    }
+    pub fn create(&self, name: &str) -> Result<Workspace> {
+        let name = field(name, 200, true)?;
+        let w = WorkspaceId::new();
+        let mut c = self.connection()?;
+        let tx = c
+            .transaction_with_behavior(TransactionBehavior::Immediate)
+            .map_err(db)?;
+        tx.execute(
+            "INSERT INTO workspaces(id,name) VALUES(?1,?2)",
+            params![w.to_string(), name],
+        )
+        .map_err(db)?;
+        event(&tx, w, "workspace_created", "")?;
+        let result = workspace(&tx, w)?;
+        tx.commit().map_err(db)?;
+        Ok(result)
+    }
+    pub fn add_host(&self, w: WorkspaceId, address: &str, label: &str, os: &str) -> Result<Host> {
+        let address = address
+            .trim()
+            .parse::<IpAddr>()
+            .map_err(|_| invalid("Enter an IPv4 or IPv6 address"))?
+            .to_string();
+        let label = field(label, 200, false)?;
+        let os = field(os, 200, false)?;
+        let mut c = self.connection()?;
+        let tx = c
+            .transaction_with_behavior(TransactionBehavior::Immediate)
+            .map_err(db)?;
+        workspace(&tx, w)?;
+        if tx
+            .query_row(
+                "SELECT EXISTS(SELECT 1 FROM hosts WHERE workspace_id=?1 AND address=?2)",
+                params![w.to_string(), address],
+                |r| r.get::<_, bool>(0),
+            )
+            .map_err(db)?
+        {
+            return Err(invalid("Address already registered in this workspace"));
+        }
+        let h = Host {
+            id: HostId::new(),
+            address,
+            label,
+            os,
+        };
+        tx.execute(
+            "INSERT INTO hosts(id,workspace_id,address,label,os) VALUES(?1,?2,?3,?4,?5)",
+            params![h.id.to_string(), w.to_string(), h.address, h.label, h.os],
+        )
+        .map_err(db)?;
+        event(&tx, w, "host_registered", &h.id.to_string())?;
+        tx.commit().map_err(db)?;
+        Ok(h)
+    }
+    pub fn update_host(&self, w: WorkspaceId, h: HostId, label: &str, os: &str) -> Result<()> {
+        let label = field(label, 200, false)?;
+        let os = field(os, 200, false)?;
+        let mut c = self.connection()?;
+        let tx = c
+            .transaction_with_behavior(TransactionBehavior::Immediate)
+            .map_err(db)?;
+        host_exists(&tx, w, h)?;
+        tx.execute(
+            "UPDATE hosts SET label=?1,os=?2 WHERE workspace_id=?3 AND id=?4",
+            params![label, os, w.to_string(), h.to_string()],
+        )
+        .map_err(db)?;
+        event(&tx, w, "host_updated", &h.to_string())?;
+        tx.commit().map_err(db)
+    }
+    pub fn add_service(&self, w: WorkspaceId, s: Service) -> Result<()> {
+        if s.port == 0
+            || !matches!(s.transport.as_str(), "tcp" | "udp" | "sctp")
+            || !matches!(
+                s.state.as_str(),
+                "open"
+                    | "closed"
+                    | "filtered"
+                    | "unfiltered"
+                    | "open|filtered"
+                    | "closed|filtered"
+                    | "unknown"
+            )
+        {
+            return Err(invalid("Invalid port, transport or state"));
+        }
+        let name = field(&s.name, 512, false)?;
+        let product = field(&s.product, 512, false)?;
+        let version = field(&s.version, 512, false)?;
+        let mut c = self.connection()?;
+        let tx = c
+            .transaction_with_behavior(TransactionBehavior::Immediate)
+            .map_err(db)?;
+        host_exists(&tx, w, s.host_id)?;
+        tx.execute("INSERT INTO service_observations(workspace_id,host_id,transport,port,name,product,version,state,source) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,'manual')",params![w.to_string(),s.host_id.to_string(),s.transport,s.port,name,product,version,s.state]).map_err(db)?;
+        event(&tx, w, "service_observed", &s.host_id.to_string())?;
+        tx.commit().map_err(db)
+    }
+    pub fn observe(&self, w: WorkspaceId, h: HostId, text: &str) -> Result<()> {
+        let text = field(text, 32768, true)?;
+        let mut c = self.connection()?;
+        let tx = c
+            .transaction_with_behavior(TransactionBehavior::Immediate)
+            .map_err(db)?;
+        host_exists(&tx, w, h)?;
+        tx.execute(
+            "INSERT INTO observations(workspace_id,host_id,text) VALUES(?1,?2,?3)",
+            params![w.to_string(), h.to_string(), text],
+        )
+        .map_err(db)?;
+        event(&tx, w, "observation_recorded", &h.to_string())?;
+        tx.commit().map_err(db)
+    }
+    pub fn finding(
+        &self,
+        w: WorkspaceId,
+        h: HostId,
+        title: &str,
+        severity: &str,
+        evidence: &str,
+        remediation: &str,
+    ) -> Result<()> {
+        if !matches!(severity, "info" | "low" | "medium" | "high" | "critical") {
+            return Err(invalid("Invalid severity"));
+        }
+        let title = field(title, 200, true)?;
+        let evidence = field(evidence, 32768, true)?;
+        let remediation = field(remediation, 32768, true)?;
+        let mut c = self.connection()?;
+        let tx = c
+            .transaction_with_behavior(TransactionBehavior::Immediate)
+            .map_err(db)?;
+        host_exists(&tx, w, h)?;
+        tx.execute("INSERT INTO findings(workspace_id,host_id,title,severity,evidence,remediation) VALUES(?1,?2,?3,?4,?5,?6)",params![w.to_string(),h.to_string(),title,severity,evidence,remediation]).map_err(db)?;
+        event(&tx, w, "finding_recorded", &h.to_string())?;
+        tx.commit().map_err(db)
+    }
+    pub fn import_nmap(&self, w: WorkspaceId, xml: &str) -> Result<ImportSummary> {
+        let scan = nmap::parse(xml)?;
+        let mut c = self.connection()?;
+        let tx = c
+            .transaction_with_behavior(TransactionBehavior::Immediate)
+            .map_err(db)?;
+        workspace(&tx, w)?;
+        let mut matched = 0;
+        let mut skipped = 0;
+        let mut count = 0;
+        tx.execute(
+            "INSERT INTO artifacts(workspace_id,kind,content) VALUES(?1,'nmap_xml',?2)",
+            params![w.to_string(), xml],
+        )
+        .map_err(db)?;
+        let artifact = tx.last_insert_rowid();
+        for sh in scan {
+            let mut ids = Vec::new();
+            for addr in sh.addresses {
+                let h = tx
+                    .query_row(
+                        "SELECT id FROM hosts WHERE workspace_id=?1 AND address=?2",
+                        params![w.to_string(), addr.to_string()],
+                        |r| parse_id::<HostId>(r, 0),
+                    )
+                    .optional()
+                    .map_err(db)?;
+                if let Some(h) = h {
+                    if !ids.contains(&h) {
+                        ids.push(h);
+                    }
+                }
+            }
+            if ids.len() != 1 {
+                skipped += 1;
+                continue;
+            } // ambiguous and out-of-scope hosts never merged
+            matched += 1;
+            for s in sh.services {
+                tx.execute("INSERT INTO service_observations(workspace_id,host_id,transport,port,name,product,version,state,source,artifact_id) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,'nmap',?9)",params![w.to_string(),ids[0].to_string(),s.transport,s.port,s.name,s.product,s.version,s.state,artifact]).map_err(db)?;
+                count += 1;
+            }
+        }
+        if matched == 0 {
+            return Err(invalid("No unambiguous in-scope host matched the scan"));
+        }
+        event(
+            &tx,
+            w,
+            "nmap_imported",
+            &format!("artifact={artifact}; hosts={matched}; services={count}; skipped={skipped}"),
+        )?;
+        tx.commit().map_err(db)?;
+        Ok(ImportSummary {
+            matched_hosts: matched,
+            imported_services: count,
+            skipped_hosts: skipped,
+            artifact_id: artifact,
+        })
+    }
+    pub fn snapshot(&self, w: WorkspaceId) -> Result<WorkspaceSnapshot> {
+        let mut c = self.connection()?;
+        let tx = c.transaction().map_err(db)?;
+        let workspace = workspace(&tx, w)?;
+        let hosts = rows(
+            &tx,
+            "SELECT id,address,label,os FROM hosts WHERE workspace_id=?1 ORDER BY address",
+            w,
+            |r| {
+                Ok(Host {
+                    id: parse_id(r, 0)?,
+                    address: r.get(1)?,
+                    label: r.get(2)?,
+                    os: r.get(3)?,
+                })
+            },
+        )?;
+        let services = rows(
+            &tx,
+            "SELECT host_id,transport,port,name,product,version,state,source FROM current_services WHERE workspace_id=?1 ORDER BY host_id,transport,port",
+            w,
+            |r| {
+                Ok(Service {
+                    host_id: parse_id(r, 0)?,
+                    transport: r.get(1)?,
+                    port: r.get(2)?,
+                    name: r.get(3)?,
+                    product: r.get(4)?,
+                    version: r.get(5)?,
+                    state: r.get(6)?,
+                    source: r.get(7)?,
+                })
+            },
+        )?;
+        let observations = rows(
+            &tx,
+            "SELECT id,host_id,text,created_at FROM observations WHERE workspace_id=?1 ORDER BY id DESC",
+            w,
+            |r| {
+                Ok(Observation {
+                    id: r.get(0)?,
+                    host_id: parse_id(r, 1)?,
+                    text: r.get(2)?,
+                    created_at: r.get(3)?,
+                })
+            },
+        )?;
+        let findings = rows(
+            &tx,
+            "SELECT id,host_id,title,severity,evidence,remediation,created_at FROM findings WHERE workspace_id=?1 ORDER BY id DESC",
+            w,
+            |r| {
+                Ok(Finding {
+                    id: r.get(0)?,
+                    host_id: parse_id(r, 1)?,
+                    title: r.get(2)?,
+                    severity: r.get(3)?,
+                    evidence: r.get(4)?,
+                    remediation: r.get(5)?,
+                    created_at: r.get(6)?,
+                })
+            },
+        )?;
+        let events = rows(
+            &tx,
+            "SELECT id,kind,detail,created_at FROM events WHERE workspace_id=?1 ORDER BY id DESC LIMIT 500",
+            w,
+            |r| {
+                Ok(Event {
+                    id: r.get(0)?,
+                    kind: r.get(1)?,
+                    detail: r.get(2)?,
+                    created_at: r.get(3)?,
+                })
+            },
+        )?;
+        let review_items = review::derive(&hosts, &services, &observations);
+        tx.commit().map_err(db)?;
+        Ok(WorkspaceSnapshot {
+            schema_version: WORKBENCH_SCHEMA_VERSION,
+            workspace,
+            hosts,
+            services,
+            observations,
+            findings,
+            events,
+            review_items,
+        })
+    }
+}
