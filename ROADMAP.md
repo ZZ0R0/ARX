@@ -124,3 +124,7 @@ Quatre gros lots après 13, pas de lots artificiels pour chaque crate. Un ZIP cu
 - OWASP WSTG: https://owasp.org/www-project-web-security-testing-guide/
 
 Les règles d'examen peuvent changer ; la roadmap n'est ni une autorisation d'usage ni une certification de compatibilité.
+
+## UX correction — WORKBENCH-16
+
+The user-prioritized Calm Workspace delivery precedes the remaining Acquisition & Professional Workflow work. Home, simplified navigation, the selection-based inspector and short recommendation list are implemented in this delivery. The earlier WB-16 acquisition, security and professional workflow acceptance criteria remain pending. This change does not constitute a V1 release.

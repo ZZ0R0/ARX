@@ -1,0 +1,123 @@
+/* Calm shell: one primary action, neutral surfaces, progressive disclosure.
+   Loaded after the original shell. Legacy views remain available. */
+:root {
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif;
+  --bg: #151619;
+  --surface: #1b1d21;
+  --raised: #25272c;
+  --border: #34363c;
+  --muted: #a4a8b1;
+  --accent: #87b7fc;
+  --accent-soft: #25364e;
+  font-size: 13px;
+  color: #eef0f4;
+}
+.arx-shell { grid-template: 56px minmax(0,1fr) 25px / 190px minmax(0,1fr); }
+.arx-top, .arx-nav, .arx-footer { background: #1a1b1f; }
+.arx-brand.brand-button { background: transparent; border: 0; min-width: 154px; padding: 0; text-align: left; }
+.arx-brand strong { font-size: 17px; letter-spacing: .3px; }
+.arx-mark { background: #eceef2; color: #18191c; }
+.arx-breadcrumb { font-size: 13px; }
+.arx-search { min-width: 110px; background: transparent; border-color: transparent; }
+.arx-nav { padding: 20px 10px 12px; gap: 24px; }
+.arx-nav-item { font-size: 13px; padding: 9px 10px; min-height: 39px; border-radius: 8px; }
+.arx-nav-item.is-active { color: #d7e7ff; background: #28374e; border-color: transparent; }
+.arx-nav-group { gap: 4px; }
+.arx-workspace-select > small { text-transform: none; letter-spacing: 0; font-size: 11px; }
+.arx-more-tools { color: var(--muted); font-size: 12px; }
+.arx-more-tools summary { padding: 7px 10px; cursor: pointer; }
+.arx-more-tools .arx-nav-group { padding-top: 5px; }
+.arx-nav-bottom { border: 0; }
+button.primary { background: #4a8bf0; border-color: #4a8bf0; color: #101b2a; font-weight: 650; }
+button.primary:hover:not(:disabled) { background: #79adfc; border-color: #79adfc; }
+button.quiet-action { background: transparent; border-color: transparent; color: var(--accent); font-weight: 500; }
+button.quiet-action:hover:not(:disabled) { background: #28303b; border-color: transparent; }
+.arx-shell button:focus-visible { outline: 2px solid #87b7fc; outline-offset: 3px; }
+.home-view { display: flex; flex-direction: column; }
+.mission-home { width: min(100%, 680px); margin: clamp(24px, 8vh, 85px) auto 48px; }
+.home-intro { margin-bottom: 34px; }
+.home-intro .arx-mark.big { width: 52px; height: 52px; border-radius: 14px; font-size: 32px; }
+.home-intro h1 { font-size: clamp(30px, 4vw, 43px); letter-spacing: -1.6px; font-weight: 650; line-height: 1.12; margin: 22px 0 12px; }
+.home-intro p { font-size: 15px; color: var(--muted); max-width: 440px; margin: 0; }
+.resume-card { padding: 23px 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border: 1px solid var(--border); background: var(--surface); border-radius: 16px; }
+.resume-card > div { min-width: 0; }
+.resume-card h2 { font-size: 22px; letter-spacing: -.5px; overflow-wrap: anywhere; margin: 8px 0; }
+.resume-card p { color: var(--muted); margin: 0; }
+.resume-card button, .home-actions button { min-height: 42px; padding: 10px 17px; border-radius: 9px; }
+.resume-card button { flex-shrink: 0; }
+.home-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 17px 0 40px; }
+.home-recent { margin: 24px 0; }
+.home-recent h2 { font-size: 17px; margin: 0 0 12px; }
+.home-recent-row { display: flex; align-items: center; width: 100%; gap: 14px; padding: 15px 6px; text-align: left; border: 0; border-bottom: 1px solid var(--border); background: transparent; border-radius: 0; white-space: normal; }
+.home-recent-row > span:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.home-recent-row > span:last-child { color: var(--muted); font-size: 20px; }
+.home-recent-row small { color: var(--muted); }
+.example-row strong, .example-row small { display: block; }
+.example-row strong { margin-bottom: 4px; }
+.investigation-view { padding: 18px 22px; }
+.pipeline-workbench { gap: 10px; }
+.pipe-top { align-items: center; }
+.pipe-top h1 { font-size: 23px; margin: 0 0 3px; overflow-wrap: anywhere; }
+.pipe-actions { align-items: center; flex-wrap: wrap; }
+.pipe-actions button { min-height: 36px; }
+.pipe-advanced { padding: 12px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.pipe-advanced .pipe-detail:first-child { margin: 0; padding: 0; border: 0; }
+.pipe-toolbar { justify-content: space-between; }
+.pipe-toolbar > select { max-width: 200px; width: auto; min-width: 120px; }
+.canvas-switch { padding: 3px; background: #1b1d21; border-color: #303238; }
+.canvas-switch button { min-height: 30px; padding: 4px 13px; }
+.canvas-switch button.active { background: #393d45 !important; color: #f0f3f8; border-color: transparent !important; }
+.pipeline-workbench .pipe-layout { grid-template-columns: minmax(0,1fr); gap: 12px; }
+.pipeline-workbench .pipe-layout.has-inspector { grid-template-columns: minmax(0,1fr) minmax(280px,345px); }
+.pipe-map, .pipe-inspector { border-radius: 12px; }
+.pipeline-workbench .pipe-flow { height: clamp(280px, calc(100dvh - 360px), 900px); background: #15171b; }
+.pipe-queue { max-height: 240px; padding: 13px 15px; }
+.pipe-queue .queue-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 3px; }
+.pipe-queue .queue-heading h3 { margin: 0; font-size: 15px; color: #eef0f4; }
+.queue-heading h3 small { font-weight: 500; margin-left: 5px; }
+.queue-actions { display: flex; align-items: center; gap: 6px; }
+.queue-actions select { width: auto; max-width: 160px; }
+.pipe-queue > button { grid-template-columns: 90px minmax(0,1fr) 16px; gap: 10px; border: 1px solid transparent; border-radius: 7px; padding: 8px 10px; }
+.pipe-queue > button:hover:not(:disabled) { border-color: #363b43; background: #242830; }
+.pipe-queue > button.active { background: #26364e!important; border-color: #425d80!important; }
+.pipe-queue > button > span:last-child { font-size: 18px; color: var(--muted); }
+.pipe-inspector { padding: 16px; max-height: calc(100dvh - 176px); }
+.inspector-bar { display: flex; align-items: center; justify-content: space-between; padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-bottom: 12px; font-weight: 550; }
+.inspector-bar button { padding: 3px 8px; }
+.pipe-inspector .pipe-detail, .pipe-inspector .advice-course { border-top: 1px solid var(--border); padding-top: 11px; margin-top: 12px; }
+.pipe-inspector .pipe-detail summary, .pipe-inspector .advice-course summary { color: #dce1e9; }
+.pipe-inspector .pipe-form { margin-top: 17px; }
+.pipe-inspector .pipe-form > button.primary { min-height: 40px; }
+.calm-start { min-height: 280px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 9px; }
+.calm-start h2 { font-size: 23px; letter-spacing: -.5px; margin: 0; }
+.calm-start p { color: var(--muted); }
+.pipe-footnote { opacity: .8; }
+@media (max-width: 1080px) {
+  .pipeline-workbench .pipe-layout.has-inspector { grid-template-columns: 1fr; }
+  .pipeline-workbench .pipe-inspector { max-height: none; position: static; }
+  .resume-card { flex-wrap: wrap; }
+}
+@media (max-width: 850px) {
+  .arx-shell { grid-template-columns: 145px minmax(0,1fr); }
+  .arx-brand.brand-button { min-width: auto; }
+  .investigation-view { padding: 12px; }
+  .pipe-top { flex-wrap: wrap; }
+  .pipe-queue > button { grid-template-columns: 76px minmax(0,1fr) 14px; }
+}
+@media (max-width: 560px) {
+  .arx-shell { display: flex; }
+  .arx-search { min-width: 0; }
+  .mission-home { margin: 24px auto; }
+  .pipe-actions { flex-shrink: 1; }
+}
+.fact-primary-action > summary { color: #b6d2fb !important; padding: 5px 0; }
+.fact-node { text-align: left; }
+.fact-flow .react-flow__node.selected { outline: 2px solid #87b7fc; outline-offset: 2px; }
+.advice-meta { color: var(--muted); }
+.advice-meta strong { color: #dce5f2; font-size: 15px; }
+.pipe-queue .advice-priority { color: var(--muted); font-size: 11px; }
+.pipe-inspector .fact-metadata { background: #23262c; }
+.pipe-inspector .advice-course { border: 0; border-top: 1px solid var(--border); border-radius: 0; padding: 9px 0 0; margin-top: 4px; }
+.pipe-inspector .advice-course > summary { padding: 2px 0; }
+.arx-shell .asset-row.is-selected, .arx-shell .service-table tr.selected { background: #28374e; border-color: #3c5373; }
+.arx-shell .asset-row.is-selected strong, .arx-shell .link { color: var(--accent); }
