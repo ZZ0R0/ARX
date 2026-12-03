@@ -17,6 +17,8 @@ pub struct GraphEntity {
     pub id: String,
     pub data: EntityInput,
     pub created_at: String,
+    pub revision: i64,
+    pub archived: bool,
 }
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -56,4 +58,33 @@ pub struct GraphSnapshot {
     pub entities: Vec<GraphEntity>,
     pub relations: Vec<GraphRelation>,
     pub investigations: Vec<Investigation>,
+    pub positions: Vec<GraphPosition>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct GraphPosition {
+    pub node_id: String,
+    pub x: f64,
+    pub y: f64,
+}
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EntityEdit {
+    pub expected_revision: i64,
+    pub label: String,
+    pub notes: String,
+    pub provenance: String,
+    pub confidence: String,
+    pub archived: bool,
+}
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct EntityRevision {
+    pub revision: i64,
+    pub label: String,
+    pub notes: String,
+    pub provenance: String,
+    pub confidence: String,
+    pub archived: bool,
+    pub recorded_at: String,
 }

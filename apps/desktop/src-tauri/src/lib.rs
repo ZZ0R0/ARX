@@ -298,6 +298,39 @@ async fn backup_audit(
         .map_err(|_| AppError::new(arx_contracts::ErrorCode::Internal, "Audit worker failed"))?
 }
 
+#[tauri::command]
+async fn graph_position(
+    state: tauri::State<'_, StoreState>,
+    workspace_id: WorkspaceId,
+    position: arx_contracts::GraphPosition,
+) -> Result<(), AppError> {
+    store(&state)?.save_graph_position(workspace_id, position)
+}
+#[tauri::command]
+async fn graph_reset_layout(
+    state: tauri::State<'_, StoreState>,
+    workspace_id: WorkspaceId,
+) -> Result<(), AppError> {
+    store(&state)?.reset_graph_layout(workspace_id)
+}
+#[tauri::command]
+async fn graph_edit_entity(
+    state: tauri::State<'_, StoreState>,
+    workspace_id: WorkspaceId,
+    id: String,
+    input: arx_contracts::EntityEdit,
+) -> Result<(), AppError> {
+    store(&state)?.edit_entity(workspace_id, &id, input)
+}
+#[tauri::command]
+async fn graph_entity_history(
+    state: tauri::State<'_, StoreState>,
+    workspace_id: WorkspaceId,
+    id: String,
+) -> Result<Vec<arx_contracts::EntityRevision>, AppError> {
+    store(&state)?.entity_history(workspace_id, &id)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -346,7 +379,11 @@ pub fn run() {
             knowledge_filter,
             knowledge_plan,
             backup_create,
-            backup_audit
+            backup_audit,
+            graph_position,
+            graph_reset_layout,
+            graph_edit_entity,
+            graph_entity_history
         ])
         .run(tauri::generate_context!())
         .expect("error while running ARX desktop");

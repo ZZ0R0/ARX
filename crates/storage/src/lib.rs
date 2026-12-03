@@ -4,6 +4,7 @@ mod backup;
 mod catalog;
 mod context;
 mod graph;
+mod graph_edit;
 mod library;
 mod nmap;
 mod report;
@@ -106,7 +107,7 @@ impl Store {
         let version: i64 = tx
             .pragma_query_value(None, "user_version", |r| r.get(0))
             .map_err(db)?;
-        if !(0..=5).contains(&version) {
+        if !(0..=6).contains(&version) {
             return Err(AppError::new(
                 ErrorCode::UnsupportedSchema,
                 "Unsupported database schema",
@@ -134,6 +135,11 @@ impl Store {
             tx.execute_batch(include_str!("schema_v5.sql"))
                 .map_err(db)?;
             tx.pragma_update(None, "user_version", 5).map_err(db)?;
+        }
+        if version < 6 {
+            tx.execute_batch(include_str!("schema_v6.sql"))
+                .map_err(db)?;
+            tx.pragma_update(None, "user_version", 6).map_err(db)?;
         }
         tx.commit().map_err(db)?;
         Ok(store)

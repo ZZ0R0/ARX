@@ -22,8 +22,8 @@ pub use workbench::{
 
 mod graph;
 pub use graph::{
-    EntityInput, GraphEntity, GraphRelation, GraphSnapshot, Investigation, InvestigationInput,
-    RelationInput,
+    EntityEdit, EntityInput, EntityRevision, GraphEntity, GraphPosition, GraphRelation,
+    GraphSnapshot, Investigation, InvestigationInput, RelationInput,
 };
 
 mod library;

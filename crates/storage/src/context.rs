@@ -88,7 +88,7 @@ impl Store {
         host_exists(&tx, w, input.host_id)?;
         if let Some(identity) = input.identity_id.as_mut() {
             *identity = identity.parse::<ObservationId>()?.to_string();
-            let valid: bool = tx.query_row("SELECT EXISTS(SELECT 1 FROM graph_entities WHERE workspace_id=?1 AND id=?2 AND kind='identity')",params![w.to_string(),identity.as_str()],|r|r.get(0)).map_err(db)?;
+            let valid: bool = tx.query_row("SELECT EXISTS(SELECT 1 FROM graph_entities WHERE workspace_id=?1 AND id=?2 AND kind='identity' AND archived=0)",params![w.to_string(),identity.as_str()],|r|r.get(0)).map_err(db)?;
             if !valid {
                 return Err(invalid("Identity not found in this workspace"));
             }

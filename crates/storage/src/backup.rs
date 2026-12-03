@@ -9,7 +9,8 @@ use std::{
     path::{Path, PathBuf},
 };
 
-const VERSION: u32 = 5;
+const VERSION: u32 = 6;
+const EXTRA_TABLES: &[&str] = &["entity_revisions", "graph_positions"];
 // Dependency order matters: foreign keys remain enabled throughout the copy.
 const TABLES: &[&str] = &[
     "workspaces",
@@ -33,7 +34,7 @@ const TABLES: &[&str] = &[
 fn io_error(_: std::io::Error) -> arx_contracts::AppError {
     invalid("Backup filesystem operation failed (check path, permissions and free space)")
 }
-fn initialize(c: &Connection) -> Result<()> {
+fn initialize(c: &Connection, version: u32) -> Result<()> {
     c.pragma_update(None, "foreign_keys", true).map_err(db)?;
     c.pragma_update(None, "trusted_schema", false).map_err(db)?;
     for sql in [
@@ -45,7 +46,10 @@ fn initialize(c: &Connection) -> Result<()> {
     ] {
         c.execute_batch(sql).map_err(db)?;
     }
-    c.pragma_update(None, "user_version", VERSION).map_err(db)
+    if version >= 6 {
+        c.execute_batch(include_str!("schema_v6.sql")).map_err(db)?;
+    }
+    c.pragma_update(None, "user_version", version).map_err(db)
 }
 fn schema(c: &Connection) -> Result<Vec<(String, String, String)>> {
     let mut s=c.prepare("SELECT type,name,sql FROM sqlite_schema WHERE name NOT LIKE 'sqlite_%' AND sql IS NOT NULL ORDER BY type,name").map_err(db)?;
@@ -56,24 +60,24 @@ fn schema(c: &Connection) -> Result<Vec<(String, String, String)>> {
         .map_err(db)?;
     Ok(values)
 }
-fn check_schema(c: &Connection) -> Result<()> {
+fn check_schema(c: &Connection) -> Result<u32> {
     let version: u32 = c
         .pragma_query_value(None, "user_version", |r| r.get(0))
         .map_err(db)?;
-    if version != VERSION {
-        return Err(invalid("Backup requires database schema v5"));
+    if !(5..=VERSION).contains(&version) {
+        return Err(invalid("Backup requires database schema v5 or v6"));
     }
     let canonical = Connection::open_in_memory().map_err(db)?;
-    initialize(&canonical)?;
+    initialize(&canonical, version)?;
     if schema(c)? != schema(&canonical)? {
         return Err(invalid(
             "Database schema differs from the supported ARX schema",
         ));
     }
-    Ok(())
+    Ok(version)
 }
 fn audit(c: &Connection) -> Result<BackupAudit> {
-    check_schema(c)?;
+    let version = check_schema(c)?;
     let integrity: String = c
         .query_row("PRAGMA integrity_check", [], |r| r.get(0))
         .map_err(db)?;
@@ -107,7 +111,7 @@ fn audit(c: &Connection) -> Result<BackupAudit> {
         evidence_bytes += content.len() as u64;
     }
     Ok(BackupAudit {
-        schema_version: VERSION,
+        schema_version: version,
         workspace_count,
         evidence_count,
         evidence_bytes,
@@ -198,19 +202,21 @@ fn copy(
         .map_err(db)?;
     dest.pragma_update(None, "synchronous", "FULL")
         .map_err(db)?;
-    initialize(&dest)?;
     let read = source.transaction().map_err(db)?;
-    if let Some(w) = selection {
-        check_schema(&read)?;
+    let version = if let Some(w) = selection {
+        let version = check_schema(&read)?;
         workspace(&read, w)?;
+        version
     } else {
-        audit(&read)?;
-    }
+        audit(&read)?.schema_version
+    };
+    initialize(&dest, version)?;
     let write = dest
         .transaction_with_behavior(TransactionBehavior::Immediate)
         .map_err(db)?;
     let selected = selection.map(|w| w.to_string());
-    for table in TABLES {
+    let extras = if version >= 6 { EXTRA_TABLES } else { &[] };
+    for table in TABLES.iter().chain(extras.iter()) {
         let column = if *table == "workspaces" {
             "id"
         } else {

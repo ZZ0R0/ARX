@@ -77,7 +77,11 @@ pub fn graph_markdown(g: &arx_contracts::GraphSnapshot) -> String {
             "- {} ({}, {}), source: {}; host ID: {}; notes: {}",
             safe(&e.data.label),
             safe(&e.data.kind),
-            safe(&e.data.confidence),
+            safe(&format!(
+                "{}{}",
+                e.data.confidence,
+                if e.archived { "; archived" } else { "" }
+            )),
             safe(&e.data.provenance),
             e.data
                 .host_id

@@ -13,7 +13,7 @@ impl Store {
         workspace(&tx, w)?;
         let entities = rows(
             &tx,
-            "SELECT id,host_id,kind,label,notes,provenance,confidence,created_at FROM graph_entities WHERE workspace_id=?1 ORDER BY created_at,id",
+            "SELECT id,host_id,kind,label,notes,provenance,confidence,created_at,revision,archived FROM graph_entities WHERE workspace_id=?1 ORDER BY created_at,id",
             w,
             |r| {
                 let host_id = if r.get::<_, Option<String>>(1)?.is_some() {
@@ -32,6 +32,8 @@ impl Store {
                         confidence: r.get(6)?,
                     },
                     created_at: r.get(7)?,
+                    revision: r.get(8)?,
+                    archived: r.get(9)?,
                 })
             },
         )?;
@@ -86,12 +88,25 @@ impl Store {
                 })
             },
         )?;
+        let positions = rows(
+            &tx,
+            "SELECT node_id,x,y FROM graph_positions WHERE workspace_id=?1 ORDER BY node_id",
+            w,
+            |r| {
+                Ok(arx_contracts::GraphPosition {
+                    node_id: r.get(0)?,
+                    x: r.get(1)?,
+                    y: r.get(2)?,
+                })
+            },
+        )?;
         tx.commit().map_err(db)?;
         Ok(GraphSnapshot {
             schema_version: 1,
             entities,
             relations,
             investigations,
+            positions,
         })
     }
     pub fn add_entity(&self, w: WorkspaceId, input: EntityInput) -> Result<String> {
@@ -153,13 +168,7 @@ impl Store {
             .transaction_with_behavior(TransactionBehavior::Immediate)
             .map_err(db)?;
         workspace(&tx, w)?;
-        let count: i64 = tx
-            .query_row(
-                "SELECT count(*) FROM graph_entities WHERE workspace_id=?1 AND id IN (?2,?3)",
-                params![w.to_string(), source, target],
-                |r| r.get(0),
-            )
-            .map_err(db)?;
+        let count:i64=tx.query_row("SELECT count(*) FROM graph_entities WHERE workspace_id=?1 AND archived=0 AND id IN (?2,?3)",params![w.to_string(),source,target],|r|r.get(0)).map_err(db)?;
         if count != 2 {
             return Err(invalid(
                 "Both distinct entities must belong to this workspace",

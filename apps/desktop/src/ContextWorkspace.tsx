@@ -30,7 +30,7 @@ export function ContextWorkspace({snapshot,mode,selectedHost,onChanged}:Props){
    const [c,g]=await Promise.all([invoke<Context>("context_snapshot",{workspaceId}),graphApi.snapshot(workspaceId)]);
    if(ticket!==generation.current)return;
    if(c.schema_version!==1||!Array.isArray(c.sessions)||!Array.isArray(c.permissions)||!Array.isArray(c.checks))throw new Error("Unsupported context contract");
-   setCtx(c);setIdentities(g.entities.filter(e=>e.data.kind==="identity"));
+   setCtx(c);setIdentities(g.entities.filter(e=>e.data.kind==="identity"&&!e.archived));
    setSession(old=>c.sessions.some(s=>s.id===old)?old:c.sessions[0]?.id??"");
  };
  useEffect(()=>{void reload().catch(e=>setError(runtimeError(e)));return()=>{generation.current++;};},[workspaceId]);

@@ -1,0 +1,25 @@
+import {useEffect,useMemo,useRef,useState} from "react";
+import {invoke} from "@tauri-apps/api/core";
+import type {Snapshot} from "./workbench";
+import {graphApi} from "./graph-api";
+import type {GraphSnapshot} from "./graph-api";
+import {runtimeError} from "./runtime";
+
+export type SearchDestination={view:"Inventory"|"Topology"|"Investigations"|"Findings"|"Evidence"|"Sessions";host:string;node?:string;investigation?:number;record?:string};
+type Hit={id:string;kind:string;title:string;subtitle:string;search:string;destination:SearchDestination};
+type Evidence={id:string;host_id:string|null;name:string;note:string;sha256:string};
+export function WorkspaceSearch({snapshot,onClose,onSelect}:{snapshot:Snapshot;onClose:()=>void;onSelect:(destination:SearchDestination)=>void}){
+ const [query,setQuery]=useState("");const [graph,setGraph]=useState<GraphSnapshot|null>(null);const [evidence,setEvidence]=useState<Evidence[]>([]);const [error,setError]=useState("");const [loading,setLoading]=useState(true);const [cursor,setCursor]=useState(0);const input=useRef<HTMLInputElement>(null);
+ useEffect(()=>{input.current?.focus();let active=true;Promise.allSettled([graphApi.snapshot(snapshot.workspace.id),invoke<Evidence[]>("evidence_list",{workspaceId:snapshot.workspace.id})]).then(([g,e])=>{if(!active)return;if(g.status==="fulfilled")setGraph(g.value);else setError(runtimeError(g.reason));if(e.status==="fulfilled")setEvidence(e.value);else setError(runtimeError(e.reason));setLoading(false);});return()=>{active=false;};},[snapshot.workspace.id]);
+ const index=useMemo(()=>{const items:Hit[]=[];const add=(id:string,kind:string,title:string,subtitle:string,search:string,destination:SearchDestination)=>items.push({id,kind,title,subtitle,search:`${kind} ${title} ${subtitle} ${search}`.toLowerCase(),destination});const hostName=(id:string)=>snapshot.hosts.find(h=>h.id===id)?.address??"Workspace-wide";
+ for(const h of snapshot.hosts)add(`h:${h.id}`,"Host",h.label||h.address,h.address,h.os,{view:"Topology",host:h.id,node:`h:${h.id}`});
+ for(const s of snapshot.services){const node=`s:${s.host_id}:${s.transport}:${s.port}`;add(node,"Service",`${s.name||"Unknown"} · ${s.port}/${s.transport}`,hostName(s.host_id),`${s.product} ${s.version} ${s.state}`,{view:"Topology",host:s.host_id,node});}
+ for(const e of graph?.entities??[]){const node=`e:${e.id}`;add(node,e.data.kind,e.data.label,`${hostName(e.data.host_id??"")} · ${e.archived?"Archived":e.data.confidence}`,`${e.data.notes} ${e.data.provenance}`,{view:"Topology",host:e.data.host_id??"",node});}
+ for(const i of graph?.investigations??[])add(`i:${i.id}`,"Investigation",i.title,`${hostName(i.host_id??"")} · ${i.status}`,`${i.notes} ${i.result}`,{view:"Investigations",host:i.host_id??"",investigation:i.id});
+ for(const o of snapshot.observations)add(`o:${o.id}`,"Observation",o.text.slice(0,120),hostName(o.host_id),o.text,{view:"Inventory",host:o.host_id,record:`observation-${o.id}`});
+ for(const f of snapshot.findings)add(`f:${f.id}`,"Finding",f.title,`${hostName(f.host_id)} · ${f.severity}`,`${f.evidence} ${f.remediation}`,{view:"Findings",host:f.host_id,record:`finding-${f.id}`});
+ for(const e of evidence)add(`v:${e.id}`,"Evidence",e.name,hostName(e.host_id??""),`${e.note} ${e.sha256}`,{view:"Evidence",host:e.host_id??"",record:`evidence-${e.id}`});
+ return items;},[snapshot,graph,evidence]);
+ const tokens=query.trim().toLowerCase().split(/\s+/).filter(Boolean);const hits=index.filter(h=>tokens.every(t=>h.search.includes(t))).slice(0,60);const active=Math.min(cursor,Math.max(0,hits.length-1));
+ return <div className="search-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)onClose();}}><section className="search-dialog" role="dialog" aria-modal="true" aria-label="Search current workspace" onKeyDown={e=>{if(e.key==="Escape"){e.stopPropagation();onClose();}if(e.key==="ArrowDown"){e.preventDefault();setCursor(Math.max(0,Math.min(active+1,hits.length-1)));}if(e.key==="ArrowUp"){e.preventDefault();setCursor(Math.max(active-1,0));}if(e.key==="Enter"&&e.target===input.current&&hits[active]){e.preventDefault();onSelect(hits[active].destination);}}}><div className="search-head"><h2>Search current workspace</h2><button onClick={onClose}>Close</button></div><input ref={input} value={query} onChange={e=>{setQuery(e.target.value);setCursor(0);}} placeholder="Host, service, entity, observation, finding, evidence…" aria-label="Search terms"/><p className="subtle">{loading?"Loading additional records…":`${index.length} records indexed · up to 60 results`} · Up / Down / Enter / Escape</p>{error&&<p role="alert">Some records could not be loaded: {error}</p>}<div className="search-results">{hits.map((h,i)=><button type="button" className={i===active?"search-hit active":"search-hit"} key={h.id} onMouseEnter={()=>setCursor(i)} onClick={()=>onSelect(h.destination)}><small>{h.kind}</small><strong>{h.title}</strong><span>{h.subtitle}</span></button>)}{!hits.length&&<p>No matching records.</p>}</div></section></div>;
+}
