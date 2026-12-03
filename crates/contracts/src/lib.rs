@@ -19,3 +19,14 @@ pub use workbench::{
     Event, Finding, Host, ImportSummary, Observation, ReviewItem, Service,
     WORKBENCH_SCHEMA_VERSION, Workspace, WorkspaceSnapshot,
 };
+
+mod graph;
+pub use graph::{
+    EntityInput, GraphEntity, GraphRelation, GraphSnapshot, Investigation, InvestigationInput,
+    RelationInput,
+};
+
+mod library;
+pub use library::{
+    EvidenceInput, EvidenceRecord, KnowledgeEntry, KnowledgePack, LibraryHit, LibraryPage, PackInfo,
+};

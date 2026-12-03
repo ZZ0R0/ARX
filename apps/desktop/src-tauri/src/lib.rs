@@ -1,6 +1,8 @@
 #![forbid(unsafe_code)]
 
 use arx_contracts::{AppDiagnostics, AppError, RuntimeDiagnostics};
+use arx_contracts::{EntityInput, GraphSnapshot, InvestigationInput, RelationInput};
+use arx_contracts::{EvidenceId, EvidenceInput, EvidenceRecord, LibraryPage, PackInfo};
 use arx_contracts::{
     Host, HostId, ImportSummary, Service, Workspace, WorkspaceId, WorkspaceSnapshot,
 };
@@ -119,9 +121,103 @@ async fn report_markdown(
     state: tauri::State<'_, StoreState>,
     workspace_id: WorkspaceId,
 ) -> Result<String, AppError> {
-    Ok(arx_storage::markdown(
-        &store(&state)?.snapshot(workspace_id)?,
-    ))
+    {
+        let s = store(&state)?;
+        Ok(arx_storage::markdown(&s.snapshot(workspace_id)?)
+            + &arx_storage::graph_markdown(&s.graph_snapshot(workspace_id)?)
+            + &s.evidence_markdown(workspace_id)?)
+    }
+}
+
+#[tauri::command]
+async fn graph_snapshot(
+    state: tauri::State<'_, StoreState>,
+    workspace_id: WorkspaceId,
+) -> Result<GraphSnapshot, AppError> {
+    store(&state)?.graph_snapshot(workspace_id)
+}
+#[tauri::command]
+async fn add_graph_entity(
+    state: tauri::State<'_, StoreState>,
+    workspace_id: WorkspaceId,
+    input: EntityInput,
+) -> Result<String, AppError> {
+    store(&state)?.add_entity(workspace_id, input)
+}
+#[tauri::command]
+async fn add_graph_relation(
+    state: tauri::State<'_, StoreState>,
+    workspace_id: WorkspaceId,
+    input: RelationInput,
+) -> Result<(), AppError> {
+    store(&state)?.add_relation(workspace_id, input)
+}
+#[tauri::command]
+async fn add_investigation(
+    state: tauri::State<'_, StoreState>,
+    workspace_id: WorkspaceId,
+    input: InvestigationInput,
+) -> Result<(), AppError> {
+    store(&state)?.add_investigation(workspace_id, input)
+}
+#[tauri::command]
+async fn update_investigation(
+    state: tauri::State<'_, StoreState>,
+    workspace_id: WorkspaceId,
+    id: i64,
+    status: String,
+    result: String,
+) -> Result<(), AppError> {
+    store(&state)?.update_investigation(workspace_id, id, &status, &result)
+}
+
+#[tauri::command]
+async fn evidence_attach(
+    state: tauri::State<'_, StoreState>,
+    workspace_id: WorkspaceId,
+    input: EvidenceInput,
+) -> Result<EvidenceRecord, AppError> {
+    store(&state)?.attach_evidence(workspace_id, input)
+}
+#[tauri::command]
+async fn evidence_list(
+    state: tauri::State<'_, StoreState>,
+    workspace_id: WorkspaceId,
+) -> Result<Vec<EvidenceRecord>, AppError> {
+    store(&state)?.evidence_list(workspace_id)
+}
+#[tauri::command]
+async fn evidence_content(
+    state: tauri::State<'_, StoreState>,
+    workspace_id: WorkspaceId,
+    id: EvidenceId,
+) -> Result<Vec<u8>, AppError> {
+    store(&state)?.evidence_content(workspace_id, id)
+}
+#[tauri::command]
+async fn knowledge_import(
+    state: tauri::State<'_, StoreState>,
+    workspace_id: WorkspaceId,
+    raw: String,
+    format: String,
+) -> Result<PackInfo, AppError> {
+    store(&state)?.import_knowledge(workspace_id, &raw, &format)
+}
+#[tauri::command]
+async fn knowledge_packs(
+    state: tauri::State<'_, StoreState>,
+    workspace_id: WorkspaceId,
+) -> Result<Vec<PackInfo>, AppError> {
+    store(&state)?.knowledge_packs(workspace_id)
+}
+#[tauri::command]
+async fn knowledge_search(
+    state: tauri::State<'_, StoreState>,
+    workspace_id: WorkspaceId,
+    query: String,
+    offset: u32,
+) -> Result<LibraryPage, AppError> {
+    store(&state)?.search_knowledge(workspace_id, &query, offset)
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -152,7 +248,18 @@ pub fn run() {
             add_observation,
             add_finding,
             import_nmap,
-            report_markdown
+            report_markdown,
+            graph_snapshot,
+            add_graph_entity,
+            add_graph_relation,
+            add_investigation,
+            update_investigation,
+            evidence_attach,
+            evidence_list,
+            evidence_content,
+            knowledge_import,
+            knowledge_packs,
+            knowledge_search
         ])
         .run(tauri::generate_context!())
         .expect("error while running ARX desktop");

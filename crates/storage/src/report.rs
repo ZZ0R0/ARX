@@ -67,3 +67,58 @@ pub fn markdown(s: &WorkspaceSnapshot) -> String {
     }
     out
 }
+
+/// Append explicitly recorded graph and investigation data; never infer findings.
+pub fn graph_markdown(g: &arx_contracts::GraphSnapshot) -> String {
+    let mut out = String::from("\n## Knowledge graph — recorded entities and hypotheses\n\n");
+    for e in &g.entities {
+        let _ = writeln!(
+            out,
+            "- {} ({}, {}), source: {}; host ID: {}; notes: {}",
+            safe(&e.data.label),
+            safe(&e.data.kind),
+            safe(&e.data.confidence),
+            safe(&e.data.provenance),
+            e.data
+                .host_id
+                .map(|h| h.to_string())
+                .unwrap_or_else(|| "workspace-wide".into()),
+            safe(&e.data.notes)
+        );
+    }
+    let _ = writeln!(out, "\n## Recorded relationships\n");
+    for r in &g.relations {
+        let source = g
+            .entities
+            .iter()
+            .find(|e| e.id == r.data.source_id)
+            .map(|e| e.data.label.as_str())
+            .unwrap_or("unknown");
+        let target = g
+            .entities
+            .iter()
+            .find(|e| e.id == r.data.target_id)
+            .map(|e| e.data.label.as_str())
+            .unwrap_or("unknown");
+        let _ = writeln!(
+            out,
+            "- {} — {} — {}; source: {}",
+            safe(source),
+            safe(&r.data.kind),
+            safe(target),
+            safe(&r.data.provenance)
+        );
+    }
+    let _ = writeln!(out, "\n## Investigation journal\n");
+    for i in &g.investigations {
+        let _ = writeln!(
+            out,
+            "### {} ({})\n\nPlan: {}\n\nResult: {}\n",
+            safe(&i.title),
+            safe(&i.status),
+            safe(&i.notes),
+            safe(&i.result)
+        );
+    }
+    out
+}

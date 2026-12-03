@@ -1,5 +1,7 @@
 //! Local transactional assessment store. No network or tool execution.
 #![forbid(unsafe_code)]
+mod graph;
+mod library;
 mod nmap;
 mod report;
 mod review;
@@ -7,7 +9,7 @@ use arx_contracts::{
     AppError, ErrorCode, Event, Finding, Host, HostId, ImportSummary, Observation, Service,
     WORKBENCH_SCHEMA_VERSION, Workspace, WorkspaceId, WorkspaceSnapshot,
 };
-pub use report::markdown;
+pub use report::{graph_markdown, markdown};
 use rusqlite::{Connection, OptionalExtension, TransactionBehavior, params};
 use std::{
     net::IpAddr,
@@ -101,18 +103,24 @@ impl Store {
         let version: i64 = tx
             .pragma_query_value(None, "user_version", |r| r.get(0))
             .map_err(db)?;
-        match version {
-            0 => {
-                tx.execute_batch(include_str!("schema.sql")).map_err(db)?;
-                tx.pragma_update(None, "user_version", 1).map_err(db)?;
-            }
-            1 => {}
-            _ => {
-                return Err(AppError::new(
-                    ErrorCode::UnsupportedSchema,
-                    "Unsupported database schema",
-                ));
-            }
+        if !(0..=3).contains(&version) {
+            return Err(AppError::new(
+                ErrorCode::UnsupportedSchema,
+                "Unsupported database schema",
+            ));
+        }
+        if version == 0 {
+            tx.execute_batch(include_str!("schema.sql")).map_err(db)?;
+        }
+        if version < 2 {
+            tx.execute_batch(include_str!("schema_v2.sql"))
+                .map_err(db)?;
+            tx.pragma_update(None, "user_version", 2).map_err(db)?;
+        }
+        if version < 3 {
+            tx.execute_batch(include_str!("schema_v3.sql"))
+                .map_err(db)?;
+            tx.pragma_update(None, "user_version", 3).map_err(db)?;
         }
         tx.commit().map_err(db)?;
         Ok(store)

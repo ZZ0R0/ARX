@@ -5,6 +5,8 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+serde_json.workspace = true
+sha2 = "0.10"
 arx-contracts.workspace = true
 rusqlite.workspace = true
 roxmltree.workspace = true

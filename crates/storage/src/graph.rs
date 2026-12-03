@@ -1,0 +1,228 @@
+//! Durable, user-authored knowledge and investigation records.
+use super::{Result, Store, db, event, field, host_exists, invalid, parse_id, rows, workspace};
+use arx_contracts::{
+    EntityInput, GraphEntity, GraphRelation, GraphSnapshot, HostId, Investigation,
+    InvestigationInput, ObservationId, RelationInput, WorkspaceId,
+};
+use rusqlite::{TransactionBehavior, params};
+
+impl Store {
+    pub fn graph_snapshot(&self, w: WorkspaceId) -> Result<GraphSnapshot> {
+        let mut c = self.connection()?;
+        let tx = c.transaction().map_err(db)?;
+        workspace(&tx, w)?;
+        let entities = rows(
+            &tx,
+            "SELECT id,host_id,kind,label,notes,provenance,confidence,created_at FROM graph_entities WHERE workspace_id=?1 ORDER BY created_at,id",
+            w,
+            |r| {
+                let host_id = if r.get::<_, Option<String>>(1)?.is_some() {
+                    Some(parse_id::<HostId>(r, 1)?)
+                } else {
+                    None
+                };
+                Ok(GraphEntity {
+                    id: r.get(0)?,
+                    data: EntityInput {
+                        host_id,
+                        kind: r.get(2)?,
+                        label: r.get(3)?,
+                        notes: r.get(4)?,
+                        provenance: r.get(5)?,
+                        confidence: r.get(6)?,
+                    },
+                    created_at: r.get(7)?,
+                })
+            },
+        )?;
+        let relations = rows(
+            &tx,
+            "SELECT id,source_id,target_id,kind,provenance,created_at FROM graph_relations WHERE workspace_id=?1 ORDER BY id",
+            w,
+            |r| {
+                Ok(GraphRelation {
+                    id: r.get(0)?,
+                    data: RelationInput {
+                        source_id: r.get(1)?,
+                        target_id: r.get(2)?,
+                        kind: r.get(3)?,
+                        provenance: r.get(4)?,
+                    },
+                    created_at: r.get(5)?,
+                })
+            },
+        )?;
+        let investigations = rows(
+            &tx,
+            "SELECT id,host_id,title,notes,status,result,created_at FROM investigations WHERE workspace_id=?1 ORDER BY id DESC",
+            w,
+            |r| {
+                let host_id = if r.get::<_, Option<String>>(1)?.is_some() {
+                    Some(parse_id::<HostId>(r, 1)?)
+                } else {
+                    None
+                };
+                Ok(Investigation {
+                    id: r.get(0)?,
+                    host_id,
+                    title: r.get(2)?,
+                    notes: r.get(3)?,
+                    status: r.get(4)?,
+                    result: r.get(5)?,
+                    created_at: r.get(6)?,
+                })
+            },
+        )?;
+        tx.commit().map_err(db)?;
+        Ok(GraphSnapshot {
+            schema_version: 1,
+            entities,
+            relations,
+            investigations,
+        })
+    }
+    pub fn add_entity(&self, w: WorkspaceId, input: EntityInput) -> Result<String> {
+        if !matches!(
+            input.kind.as_str(),
+            "identity"
+                | "group"
+                | "domain"
+                | "application"
+                | "share"
+                | "file"
+                | "configuration"
+                | "session"
+                | "privilege"
+                | "network"
+                | "other"
+        ) || !matches!(
+            input.confidence.as_str(),
+            "observed" | "hypothesis" | "confirmed"
+        ) {
+            return Err(invalid("Invalid entity kind or confidence"));
+        }
+        let label = field(&input.label, 200, true)?;
+        let notes = field(&input.notes, 8192, false)?;
+        let provenance = field(&input.provenance, 2048, true)?;
+        let id = ObservationId::new().to_string();
+        let mut c = self.connection()?;
+        let tx = c
+            .transaction_with_behavior(TransactionBehavior::Immediate)
+            .map_err(db)?;
+        workspace(&tx, w)?;
+        if let Some(h) = input.host_id {
+            host_exists(&tx, w, h)?;
+        }
+        tx.execute("INSERT INTO graph_entities(workspace_id,id,host_id,kind,label,notes,provenance,confidence) VALUES(?1,?2,?3,?4,?5,?6,?7,?8)",params![w.to_string(),id,input.host_id.map(|h|h.to_string()),input.kind,label,notes,provenance,input.confidence]).map_err(db)?;
+        event(&tx, w, "entity_recorded", &id)?;
+        tx.commit().map_err(db)?;
+        Ok(id)
+    }
+    pub fn add_relation(&self, w: WorkspaceId, input: RelationInput) -> Result<()> {
+        if input.source_id == input.target_id
+            || !matches!(
+                input.kind.as_str(),
+                "associated_with"
+                    | "member_of"
+                    | "belongs_to"
+                    | "observed_in"
+                    | "depends_on"
+                    | "references"
+            )
+        {
+            return Err(invalid("Invalid relation"));
+        }
+        let source = input.source_id.parse::<ObservationId>()?.to_string();
+        let target = input.target_id.parse::<ObservationId>()?.to_string();
+        let provenance = field(&input.provenance, 2048, true)?;
+        let mut c = self.connection()?;
+        let tx = c
+            .transaction_with_behavior(TransactionBehavior::Immediate)
+            .map_err(db)?;
+        workspace(&tx, w)?;
+        let count: i64 = tx
+            .query_row(
+                "SELECT count(*) FROM graph_entities WHERE workspace_id=?1 AND id IN (?2,?3)",
+                params![w.to_string(), source, target],
+                |r| r.get(0),
+            )
+            .map_err(db)?;
+        if count != 2 {
+            return Err(invalid(
+                "Both distinct entities must belong to this workspace",
+            ));
+        }
+        tx.execute("INSERT INTO graph_relations(workspace_id,source_id,target_id,kind,provenance) VALUES(?1,?2,?3,?4,?5)",params![w.to_string(),source,target,input.kind,provenance]).map_err(db)?;
+        event(
+            &tx,
+            w,
+            "relation_recorded",
+            &tx.last_insert_rowid().to_string(),
+        )?;
+        tx.commit().map_err(db)
+    }
+    pub fn add_investigation(&self, w: WorkspaceId, input: InvestigationInput) -> Result<()> {
+        let title = field(&input.title, 200, true)?;
+        let notes = field(&input.notes, 8192, false)?;
+        let mut c = self.connection()?;
+        let tx = c
+            .transaction_with_behavior(TransactionBehavior::Immediate)
+            .map_err(db)?;
+        workspace(&tx, w)?;
+        if let Some(h) = input.host_id {
+            host_exists(&tx, w, h)?;
+        }
+        tx.execute(
+            "INSERT INTO investigations(workspace_id,host_id,title,notes) VALUES(?1,?2,?3,?4)",
+            params![
+                w.to_string(),
+                input.host_id.map(|h| h.to_string()),
+                title,
+                notes
+            ],
+        )
+        .map_err(db)?;
+        event(
+            &tx,
+            w,
+            "investigation_created",
+            &tx.last_insert_rowid().to_string(),
+        )?;
+        tx.commit().map_err(db)
+    }
+    pub fn update_investigation(
+        &self,
+        w: WorkspaceId,
+        id: i64,
+        status: &str,
+        result: &str,
+    ) -> Result<()> {
+        if !matches!(
+            status,
+            "planned" | "in_progress" | "completed" | "inconclusive" | "skipped"
+        ) {
+            return Err(invalid("Invalid investigation status"));
+        }
+        let result = field(
+            result,
+            32768,
+            matches!(status, "completed" | "inconclusive" | "skipped"),
+        )?;
+        let mut c = self.connection()?;
+        let tx = c
+            .transaction_with_behavior(TransactionBehavior::Immediate)
+            .map_err(db)?;
+        if tx
+            .execute(
+                "UPDATE investigations SET status=?1,result=?2 WHERE workspace_id=?3 AND id=?4",
+                params![status, result, w.to_string(), id],
+            )
+            .map_err(db)?
+            != 1
+        {
+            return Err(invalid("Investigation not found"));
+        }
+        event(&tx, w, "investigation_updated", &id.to_string())?;
+        tx.commit().map_err(db)
+    }
+}

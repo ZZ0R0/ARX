@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "id": "assessment-basics",
+  "revision": "1.0.0",
+  "title": "Assessment documentation and verification",
+  "entries": [
+    {"id":"scope-review","title":"Scope and authorization","category":"methodology","tags":["scope","authorization"],"body":"Record the authorized target, assessment boundaries, excluded systems, time window and any restrictions. Confirm scope before recording actions. Distinguish observed facts from assumptions.","reference":"NIST SP 800-115"},
+    {"id":"service-inventory","title":"Service inventory and provenance","category":"inventory","tags":["nmap","service","version"],"body":"Record the endpoint, transport, product, version, observation time and collection method. Treat banner-derived versions as observations rather than proof of vulnerability. Preserve the original scan.","reference":"https://nmap.org/book/output-formats-xml-output.html"},
+    {"id":"web-review","title":"Web application assessment records","category":"application","tags":["http","https","owasp"],"body":"Document application boundaries, authentication requirements, session context, configuration observations and the evidence supporting each finding. Use the applicable WSTG reference identifier.","reference":"https://owasp.org/www-project-web-security-testing-guide/"},
+    {"id":"identity-provenance","title":"Identity and access observations","category":"identity","tags":["identity","ldap","smb","kerberos"],"body":"Record identity source and namespace, observed membership, verification status and date. Do not equate an observed name with authenticated access or confirmed permissions.","reference":"NIST SP 800-53 Rev. 5, AC family"},
+    {"id":"evidence-quality","title":"Evidence integrity and report quality","category":"reporting","tags":["evidence","sha256","report"],"body":"Retain original bytes, provenance, scope, timestamps and a digest. A digest verifies byte integrity, not the truth of the underlying claim. Mask secrets in shared reports.","reference":"NIST SP 800-115"},
+    {"id":"finding-validation","title":"Finding validation and remediation","category":"reporting","tags":["finding","remediation","cvss"],"body":"Describe the affected asset, observed behavior, evidence, impact, limitations and practical remediation. Keep hypotheses separate from confirmed findings. Record severity assumptions.","reference":"https://www.first.org/cvss/"}
+  ]
+}

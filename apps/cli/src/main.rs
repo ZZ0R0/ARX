@@ -18,7 +18,7 @@ fn main() -> ExitCode {
     match args.as_slice() {
         [] | ["--version"] | ["-V"] => println!("ARX {}", arx_core::VERSION),
         ["--help"] | ["-h"] => println!(
-            "Usage: arx [--version | doctor [--json] | runtime info [--json] | workspace list | workspace create NAME | workspace show ID | host add ID IP [LABEL] | import nmap ID FILE | report ID]"
+            "Usage: arx [--version | doctor [--json] | runtime info [--json] | workspace list | workspace create NAME | workspace show ID | host add ID IP [LABEL] | import nmap ID FILE | graph show ID | knowledge import ID FORMAT FILE | knowledge search ID QUERY | evidence list ID | evidence export ID EVIDENCE_ID FILE | report ID]"
         ),
         ["doctor"] => {
             let info = arx_core::diagnostics();
@@ -40,12 +40,16 @@ fn main() -> ExitCode {
         ["runtime", "info"] | ["runtime", "info", "--json"] => {
             return runtime_info(args.len() == 3);
         }
-        ["workspace", ..] | ["host", ..] | ["import", ..] | ["report", ..] => {
-            return workbench(&args);
-        }
+        ["workspace", ..]
+        | ["host", ..]
+        | ["import", ..]
+        | ["report", ..]
+        | ["graph", ..]
+        | ["knowledge", ..]
+        | ["evidence", ..] => return workbench(&args),
         _ => {
             eprintln!(
-                "Usage: arx [--version | doctor [--json] | runtime info [--json] | workspace list | workspace create NAME | workspace show ID | host add ID IP [LABEL] | import nmap ID FILE | report ID]"
+                "Usage: arx [--version | doctor [--json] | runtime info [--json] | workspace list | workspace create NAME | workspace show ID | host add ID IP [LABEL] | import nmap ID FILE | graph show ID | knowledge import ID FORMAT FILE | knowledge search ID QUERY | evidence list ID | evidence export ID EVIDENCE_ID FILE | report ID]"
             );
             return ExitCode::from(2);
         }
@@ -115,7 +119,51 @@ fn workbench(args: &[&str]) -> ExitCode {
                     serde_json::to_string_pretty(&store.import_nmap(id.parse()?, &xml)?)?
                 );
             }
-            ["report", id] => print!("{}", arx_storage::markdown(&store.snapshot(id.parse()?)?)),
+            ["graph", "show", id] => println!(
+                "{}",
+                serde_json::to_string_pretty(&store.graph_snapshot(id.parse()?)?)?
+            ),
+            ["knowledge", "import", id, format, file] => {
+                let mut raw = String::new();
+                std::fs::File::open(file)?
+                    .take(64 * 1024 * 1024 + 1)
+                    .read_to_string(&mut raw)?;
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&store.import_knowledge(
+                        id.parse()?,
+                        &raw,
+                        format
+                    )?)?
+                );
+            }
+            ["knowledge", "search", id, query] => println!(
+                "{}",
+                serde_json::to_string_pretty(&store.search_knowledge(id.parse()?, query, 0)?)?
+            ),
+            ["evidence", "list", id] => println!(
+                "{}",
+                serde_json::to_string_pretty(&store.evidence_list(id.parse()?)?)?
+            ),
+            ["evidence", "export", id, eid, file] => {
+                use std::io::Write;
+                let data = store.evidence_content(id.parse()?, eid.parse()?)?;
+                let mut out = std::fs::OpenOptions::new()
+                    .write(true)
+                    .create_new(true)
+                    .open(file)?;
+                out.write_all(&data)?;
+                out.sync_all()?;
+            }
+            ["report", id] => {
+                let w = id.parse()?;
+                print!(
+                    "{}{}{}",
+                    arx_storage::markdown(&store.snapshot(w)?),
+                    arx_storage::graph_markdown(&store.graph_snapshot(w)?),
+                    store.evidence_markdown(w)?
+                );
+            }
             _ => return Err(std::io::Error::other("Invalid command; see arx --help").into()),
         }
         Ok(())
