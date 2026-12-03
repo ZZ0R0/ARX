@@ -10,6 +10,8 @@ mod inventory_formats;
 mod library;
 mod nmap;
 mod privacy;
+mod private_notes;
+pub use private_notes::PrivateNote;
 mod report;
 mod report_drafts;
 mod review;
@@ -119,7 +121,7 @@ impl Store {
         let version: i64 = tx
             .pragma_query_value(None, "user_version", |r| r.get(0))
             .map_err(db)?;
-        if !(0..=7).contains(&version) {
+        if !(0..=8).contains(&version) {
             return Err(AppError::new(
                 ErrorCode::UnsupportedSchema,
                 "Unsupported database schema",
@@ -157,6 +159,11 @@ impl Store {
             tx.execute_batch(include_str!("schema_v7.sql"))
                 .map_err(db)?;
             tx.pragma_update(None, "user_version", 7).map_err(db)?;
+        }
+        if version < 8 {
+            tx.execute_batch(include_str!("schema_v8.sql"))
+                .map_err(db)?;
+            tx.pragma_update(None, "user_version", 8).map_err(db)?;
         }
         tx.commit().map_err(db)?;
         Ok(store)

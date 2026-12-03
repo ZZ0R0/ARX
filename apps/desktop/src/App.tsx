@@ -20,13 +20,14 @@ import {matchingReferences} from "./knowledge";
 import "./App.css";
 import "./workbench-shell.css";
 import "./calm.css";
+import {PrivateNotes} from "./PrivateNotes";
 import {MissionHome} from "./MissionHome";
 
-type View="Home"|"Overview"|"Inventory"|"Topology"|"Investigations"|"Library"|"Knowledge"|"Evidence"|"Sessions"|"Context"|"Review"|"Findings"|"Timeline"|"Report"|"Backups";
+type View="Home"|"Overview"|"Inventory"|"Topology"|"Investigations"|"Library"|"Knowledge"|"Evidence"|"Sessions"|"Context"|"Review"|"Findings"|"Timeline"|"Report"|"Backups"|"PrivateNotes";
 type Modal="workspace"|"host"|"import"|"service"|"observation"|"finding"|"entity"|"investigation"|"edit";
 const groups:{title:string;items:{view:View;name:string;icon:string}[]}[]=[
  {title:"",items:[{view:"Home",name:"Home",icon:"overview"},{view:"Overview",name:"Investigation",icon:"graph"},{view:"Inventory",name:"Machines",icon:"server"},{view:"Library",name:"Library",icon:"book"},{view:"Report",name:"Report",icon:"file"}]},
- {title:"More tools",items:[{view:"Topology",name:"Knowledge graph",icon:"graph"},{view:"Investigations",name:"Task journal",icon:"check"},{view:"Sessions",name:"Access contexts",icon:"terminal"},{view:"Context",name:"Context review",icon:"check"},{view:"Findings",name:"Findings",icon:"flag"},{view:"Evidence",name:"Evidence",icon:"file"},{view:"Timeline",name:"Activity",icon:"clock"},{view:"Backups",name:"Backups",icon:"archive"}]}];
+ {title:"More tools",items:[{view:"Topology",name:"Knowledge graph",icon:"graph"},{view:"Investigations",name:"Task journal",icon:"check"},{view:"Sessions",name:"Access contexts",icon:"terminal"},{view:"Context",name:"Context review",icon:"check"},{view:"Findings",name:"Findings",icon:"flag"},{view:"Evidence",name:"Evidence",icon:"file"},{view:"Timeline",name:"Activity",icon:"clock"},{view:"Backups",name:"Backups",icon:"archive"},{view:"PrivateNotes",name:"Private note",icon:"file"}]}];
 const paths:Record<string,string>={overview:"M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",server:"M4 3h16v7H4z M4 14h16v7H4z M7 6.5h1 M7 17.5h1",graph:"M12 5l-7 13 M12 5l7 13 M5 18h14 M10 3h4v4h-4z M3 16h4v4H3z M17 16h4v4h-4z",check:"M4 5h16v16H4z M8 3v4 M16 3v4 M8 14l3 3 5-6",book:"M12 5C8 2 4 3 3 4v15c3-2 6-1 9 1 3-2 6-3 9-1V4c-3-1-6-2-9 1v15",terminal:"M3 4h18v16H3z M7 9l4 3-4 3 M13 16h4",flag:"M5 22V3 M5 4h14l-3 5 3 5H5",file:"M6 3h8l4 4v14H6z M14 3v5h4 M9 12h6 M9 16h6",clock:"M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20 M12 6v6l4 2",archive:"M3 3h18v5H3z M5 8v13h14V8 M9 12h6",search:"M10 3a7 7 0 1 0 0 14 7 7 0 1 0 0-14 M15 15l6 6",plus:"M12 5v14 M5 12h14",refresh:"M20 8a8 8 0 1 0 0 8 M20 3v5h-5",chevron:"M9 5l7 7-7 7",close:"M6 6l12 12 M18 6L6 18"};
 function Icon({name}:{name:string}){return <svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={paths[name]??paths.file}/></svg>}
 const text=(f:FormData,k:string)=>String(f.get(k)??"");
@@ -43,8 +44,9 @@ export default function App(){
  const [workspaces,setWorkspaces]=useState<Workspace[]>([]),[snapshot,setSnapshot]=useState<Snapshot|null>(null),[graph,setGraph]=useState<GraphSnapshot|null>(null);
  const [selected,setSelected]=useState(""),[serviceKey,setServiceKey]=useState(""),[view,setView]=useState<View>("Home"),[tab,setTab]=useState("Services");
  const [busy,setBusy]=useState(false),[error,setError]=useState(""),[graphError,setGraphError]=useState(""),[notice,setNotice]=useState(""),[modal,setModal]=useState<Modal|null>(null),[query,setQuery]=useState(""),[searchOpen,setSearchOpen]=useState(false),[focus,setFocus]=useState<SearchDestination|null>(null);
- const [draft,setDraft]=useState({title:"",notes:""});const lock=useRef(false);const currentId=useRef("");const reportUnsaved=useRef(false);
- const reportGuard=()=>!reportUnsaved.current||window.confirm("The report has unsaved changes or a pending operation. Leave anyway?");
+ const [draft,setDraft]=useState({title:"",notes:""});const lock=useRef(false);const currentId=useRef("");const reportUnsaved=useRef(false);const privateUnsaved=useRef(false);
+ const reportGuard=()=>!(reportUnsaved.current||privateUnsaved.current)||window.confirm("There are unsaved changes or a pending operation. Leave anyway?");
+ const onPrivateUnsaved=useRef((value:boolean)=>{privateUnsaved.current=value;}).current;
  const onReportUnsaved=useRef((value:boolean)=>{reportUnsaved.current=value;}).current;
  const w=snapshot?.workspace.id,host=snapshot?.hosts.find(h=>h.id===selected),services=snapshot?.services.filter(s=>s.host_id===selected)??[],service=services.find(s=>endpoint(s)===serviceKey),refs=service?matchingReferences(service):[];
  const observations=snapshot?.observations.filter(o=>o.host_id===selected)??[],findings=snapshot?.findings.filter(f=>f.host_id===selected)??[],entities=graph?.entities.filter(e=>e.data.host_id===selected&&!e.archived)??[],investigations=graph?.investigations.filter(i=>i.host_id===selected)??[];
@@ -101,6 +103,7 @@ export default function App(){
  {view==="Findings"&&<><div className="arx-page-title"><h1>Findings</h1>{host&&<button className="primary" disabled={busy} onClick={()=>hostAction("finding")}>Record finding for {host.address}</button>}</div><section className="panel">{snapshot.findings.map(f=><article className="record" id={`finding-${f.id}`} key={f.id}><strong>{f.title} <span className="severity">{f.severity}</span></strong><p className="subtle">{snapshot.hosts.find(h=>h.id===f.host_id)?.address} · {f.created_at}</p><p>{f.evidence}</p><h3>Remediation</h3><p>{f.remediation}</p></article>)}{!snapshot.findings.length&&<Empty title="No validated findings">Record a finding from a machine in the inventory.</Empty>}</section></>}
  {view==="Timeline"&&<><div className="arx-page-title"><h1>Activity</h1></div><section className="panel">{snapshot.events.map(e=><div className="activity-row" key={e.id}><time>{e.created_at}</time><strong>{pretty(e.kind)}</strong><span>{e.detail}</span></div>)}</section></>}
  {view==="Investigations"&&<><div className="arx-page-title"><div><div className="eyebrow">ASSESSMENT / WORK QUEUE</div><h1>Investigations</h1><p>Review plans, outcomes and linked evidence without leaving the investigation.</p></div></div>{graphError&&<div className="error">{graphError}</div>}<InvestigationWorkspace key={w} snapshot={snapshot} graph={graph} focusId={focus?.investigation} onChanged={refresh} onCreate={id=>{setSelected(id);setServiceKey("");plan();}} onHost={selectHost} onEvidence={()=>go("Evidence")} onLibrary={()=>go("Library")}/></>}
+ {view==="PrivateNotes"&&w&&<PrivateNotes key={w} workspaceId={w} onUnsaved={onPrivateUnsaved}/>}
  {view==="Report"&&<><div className="arx-page-title"><div><div className="eyebrow">DELIVERABLES / REPORT STUDIO</div><h1>Report Studio</h1><p>Review, edit and export the recorded assessment.</p></div></div><ReportStudio key={w} snapshot={snapshot} onUnsaved={onReportUnsaved}/></>}
  </>}
  </section><footer className="arx-footer"><span><i/> {busy?"Working…":"Local workspace"}</span><span>Technical preview</span></footer>

@@ -553,6 +553,52 @@ async fn review_pack_install(
         })?
 }
 
+#[tauri::command]
+async fn private_note_revision(
+    state: tauri::State<'_, StoreState>,
+    workspace_id: WorkspaceId,
+) -> Result<i64, AppError> {
+    store(&state)?.private_note_revision(workspace_id)
+}
+#[tauri::command]
+async fn private_note_open(
+    state: tauri::State<'_, StoreState>,
+    workspace_id: WorkspaceId,
+    passphrase: String,
+) -> Result<arx_storage::PrivateNote, AppError> {
+    let storage = store(&state)?.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        storage.open_private_note(workspace_id, passphrase)
+    })
+    .await
+    .map_err(|_| {
+        AppError::new(
+            arx_contracts::ErrorCode::Internal,
+            "Private note worker failed",
+        )
+    })?
+}
+#[tauri::command]
+async fn private_note_save(
+    state: tauri::State<'_, StoreState>,
+    workspace_id: WorkspaceId,
+    expected: i64,
+    passphrase: String,
+    body: String,
+) -> Result<i64, AppError> {
+    let storage = store(&state)?.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        storage.save_private_note(workspace_id, expected, passphrase, body)
+    })
+    .await
+    .map_err(|_| {
+        AppError::new(
+            arx_contracts::ErrorCode::Internal,
+            "Private note worker failed",
+        )
+    })?
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -620,7 +666,10 @@ pub fn run() {
             report_export,
             review_context,
             review_catalog,
-            review_pack_install
+            review_pack_install,
+            private_note_revision,
+            private_note_open,
+            private_note_save
         ])
         .run(tauri::generate_context!())
         .expect("error while running ARX desktop");

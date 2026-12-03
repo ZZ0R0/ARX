@@ -150,3 +150,10 @@ Independent native course registry, searchable course and cheatsheet reading sur
 - Security: private SQLite file permissions and startup sidecar checks, not encryption. Existing backups/exports remain plaintext.
 - Knowledge: expand the 13 remaining introductory topics and cheatsheets, bump related revisions; total remains 25 rules/topics. No change to rule matching coverage.
 - RC blockers: Rust/Tauri compilation and end-to-end UX acceptance, native distribution, vault/secret handling, expanded context evaluation, larger curriculum and full external reference import. Explicitly defer collectors/advanced exports rather than label incomplete capabilities as complete.
+
+### WORKBENCH-21 — Security and release preparation
+
+- SEC16-06: isolated encrypted private text per mission (schema 8), authenticated revision replacement, bounded KDF, explicit unlock/save, short editor lease. Backups preserve ciphertext. General mission storage and exports remain plaintext; feature requires independent review and local acceptance.
+- RC17-04: production CSP with local IPC, separate Vite development policy; actual WebView validation outstanding.
+- RC17-06: optional native Debian package build path, no signing, no artifact bundled here. Add Linux distribution guide and release acceptance checklist.
+- P0 remaining: actual Rust/Tauri compilation and desktop/package acceptance, expanded native context evaluation, curriculum and reference coverage. Do not mark stable before acceptance. No automatic collector or exploit execution added; PDF/DOCX remain deferred.

@@ -9,8 +9,13 @@ use std::{
     path::{Path, PathBuf},
 };
 
-const VERSION: u32 = 7;
-const EXTRA_TABLES: &[&str] = &["entity_revisions", "graph_positions", "report_drafts"];
+const VERSION: u32 = 8;
+const EXTRA_TABLES: &[&str] = &[
+    "entity_revisions",
+    "graph_positions",
+    "report_drafts",
+    "private_notes",
+];
 // Dependency order matters: foreign keys remain enabled throughout the copy.
 const TABLES: &[&str] = &[
     "workspaces",
@@ -52,6 +57,9 @@ fn initialize(c: &Connection, version: u32) -> Result<()> {
     if version >= 7 {
         c.execute_batch(include_str!("schema_v7.sql")).map_err(db)?;
     }
+    if version >= 8 {
+        c.execute_batch(include_str!("schema_v8.sql")).map_err(db)?;
+    }
     c.pragma_update(None, "user_version", version).map_err(db)
 }
 fn schema(c: &Connection) -> Result<Vec<(String, String, String)>> {
@@ -68,7 +76,7 @@ fn check_schema(c: &Connection) -> Result<u32> {
         .pragma_query_value(None, "user_version", |r| r.get(0))
         .map_err(db)?;
     if !(5..=VERSION).contains(&version) {
-        return Err(invalid("Backup requires database schema v5, v6 or v7"));
+        return Err(invalid("Backup requires database schema v5 through v8"));
     }
     let canonical = Connection::open_in_memory().map_err(db)?;
     initialize(&canonical, version)?;
@@ -218,8 +226,10 @@ fn copy(
         .transaction_with_behavior(TransactionBehavior::Immediate)
         .map_err(db)?;
     let selected = selection.map(|w| w.to_string());
-    let extras = if version >= 7 {
+    let extras = if version >= 8 {
         EXTRA_TABLES
+    } else if version == 7 {
+        &EXTRA_TABLES[..3]
     } else if version == 6 {
         &EXTRA_TABLES[..2]
     } else {
