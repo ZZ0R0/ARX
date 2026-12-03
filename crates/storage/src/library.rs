@@ -170,9 +170,15 @@ impl Store {
     }
     pub fn evidence_list(&self, w: WorkspaceId) -> Result<Vec<EvidenceRecord>> {
         let c = self.connection()?;
-        workspace(&c, w)?;
+        Self::evidence_list_in(&c, w)
+    }
+    pub(super) fn evidence_list_in(
+        c: &rusqlite::Connection,
+        w: WorkspaceId,
+    ) -> Result<Vec<EvidenceRecord>> {
+        workspace(c, w)?;
         rows(
-            &c,
+            c,
             "SELECT id,host_id,investigation_id,name,note,sha256,length(content),created_at FROM evidence_files WHERE workspace_id=?1 ORDER BY created_at DESC,id",
             w,
             |r| {
@@ -323,14 +329,17 @@ impl Store {
         })
     }
     pub fn evidence_markdown(&self, w: WorkspaceId) -> Result<String> {
+        Ok(Self::evidence_markdown_from(&self.evidence_list(w)?))
+    }
+    pub(super) fn evidence_markdown_from(records: &[EvidenceRecord]) -> String {
         let mut out = String::from("\n## Evidence register\n\n");
-        for e in self.evidence_list(w)? {
+        for e in records {
             let _ = writeln!(
                 out,
                 "- Evidence `{}` — SHA-256 `{}` — {} bytes — investigation: {:?}",
                 e.id, e.sha256, e.size, e.investigation_id
             );
         }
-        Ok(out)
+        out
     }
 }

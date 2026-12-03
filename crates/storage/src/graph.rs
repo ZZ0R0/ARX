@@ -10,7 +10,15 @@ impl Store {
     pub fn graph_snapshot(&self, w: WorkspaceId) -> Result<GraphSnapshot> {
         let mut c = self.connection()?;
         let tx = c.transaction().map_err(db)?;
-        workspace(&tx, w)?;
+        let result = Self::graph_snapshot_in(&tx, w)?;
+        tx.commit().map_err(db)?;
+        Ok(result)
+    }
+    pub(super) fn graph_snapshot_in(
+        tx: &rusqlite::Connection,
+        w: WorkspaceId,
+    ) -> Result<GraphSnapshot> {
+        workspace(tx, w)?;
         let entities = rows(
             &tx,
             "SELECT id,host_id,kind,label,notes,provenance,confidence,created_at,revision,archived FROM graph_entities WHERE workspace_id=?1 ORDER BY created_at,id",
@@ -100,7 +108,6 @@ impl Store {
                 })
             },
         )?;
-        tx.commit().map_err(db)?;
         Ok(GraphSnapshot {
             schema_version: 1,
             entities,

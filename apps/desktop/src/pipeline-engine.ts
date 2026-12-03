@@ -3,6 +3,7 @@ import type { GraphSnapshot, Investigation } from "./graph-api";
 import {deriveAdvice} from "./context-intelligence";
 import type {NativeReview} from "./native-review";
 import type {Advice} from "./context-intelligence";
+import type {AccessSnapshot} from "./assessment";
 
 export const lanes = ["Scope & inventory", "Service assessment", "Identity & access", "Evidence & findings", "Delivery"] as const;
 export type StepState = "observed" | "ready" | "in_progress" | "blocked" | "completed" | "inconclusive" | "skipped" | "planned" | "stale";
@@ -27,12 +28,15 @@ const serviceGuide = (s: Service): {guide:string[];reference:string} => {
   return {guide:["Confirm the service protocol rather than relying on a port number alone.","Record product, version, intended exposure and access policy.","Preserve the observation source and limitations."],reference:"NIST SP 800-115; vendor documentation"};
 };
 const stableList = (values: string[]) => [...values].sort();
-export function buildPipeline(snapshot: Snapshot, graph: GraphSnapshot, review?:NativeReview): Step[] {
+export function buildPipeline(snapshot: Snapshot, graph: GraphSnapshot, review?:NativeReview, access?:AccessSnapshot): Step[] {
   const specs: Spec[]=[];
   const add=(hostId:string|null,key:string,lane:number,title:string,description:string,facts:string[],requirements:string[],guide:string[],reference:string,revision:unknown,observed=false) => {
     const id=idFor(hostId,key);specs.push({id,key,hostId,lane,title,description,facts,requirements,guide,reference,revision,automatic:observed,observed});return id;
   };
   const reviews:string[]=[];
+  const tasksByHost=new Map<string|null,Investigation[]>();
+  for(const task of graph.investigations){const items=tasksByHost.get(task.host_id)??[];items.push(task);tasksByHost.set(task.host_id,items);}
+  for(const items of tasksByHost.values())items.sort((a,b)=>b.id-a.id);
   for(const h of snapshot.hosts){
     const host=h.id, services=snapshot.services.filter(s=>s.host_id===host).sort((a,b)=>serviceKey(a).localeCompare(serviceKey(b)));
     const entities=graph.entities.filter(e=>!e.archived&&e.data.host_id===host&&e.data.confidence!=="hypothesis");
@@ -60,7 +64,11 @@ export function buildPipeline(snapshot: Snapshot, graph: GraphSnapshot, review?:
       branches.push(add(host,`entity:${e.id}`,2,`Review ${topic}: ${e.data.label}`,"A structured observation created a new branch of the assessment.",[e.data.label,e.data.notes,e.data.provenance].filter(Boolean),[scope],guide,"Vendor documentation; NIST SP 800-115",[e.id,e.revision,e.data.confidence]));
     }
     for(const e of sessions){
-      branches.push(add(host,`session:${e.id}`,2,`Review access context: ${e.data.label}`,"A user-recorded session exists. Review the effective access boundary without assuming elevated privileges.",[e.data.label,e.data.provenance,h.os||"OS unknown"],[scope],["Open Access contexts and review the recorded platform and principal.","Record explicitly observed permissions, including denied or unknown outcomes.","Summarize access boundaries and link relevant evidence."],"NIST SP 800-53 AC-6",[e.id,e.revision,h.os]));
+      const record=access?.sessions.find(x=>x.id===e.id&&x.data.host_id===host);
+      const permissions=record?access!.permissions.filter(p=>p.data.session_id===record.id):[];
+      const status=record?(record.closed_at?"Closed record":"Open record"):"No registered access record";
+      const facts=[e.data.label,e.data.provenance,h.os||"OS unknown",status,...(record?[record.data.principal||"Principal unknown",record.data.platform||"Platform unknown"]:[]),...permissions.map(p=>`${p.data.resource} · ${p.data.permission} · ${p.data.outcome} — ${p.data.provenance}`)];
+      branches.push(add(host,`session:${e.id}`,2,`Review access context: ${e.data.label}`,"Review the recorded access boundary. A record is not a live connection or proof of privileges.",facts,[scope],["Open Access contexts and review the recorded platform and principal.","Review explicitly observed permissions, including denied or unknown outcomes.","Summarize access boundaries and link relevant evidence."],"NIST SP 800-53 AC-6",[e.id,e.revision,h.os,record??null,permissions]));
     }
     // Rules are evaluated against the current host and graph, not historical labels alone.
     for (const a of deriveAdvice(snapshot,graph,host,review)) {
@@ -89,7 +97,7 @@ export function buildPipeline(snapshot: Snapshot, graph: GraphSnapshot, review?:
     const rev=signature([spec.revision,spec.requirements.map(id=>{const p=byId.get(id);return p?.automatic?[p.id,p.state]:[p?.marker,p?.state,p?.task?.id,p?.task?.result];})]);
     const prefix=`[ARX-PIPELINE:v1:${spec.key}:`;
     const marker=`${prefix}${rev}]`;
-    const tasks=graph.investigations.filter(i=>i.host_id===spec.hostId&&i.notes.startsWith(prefix)).sort((a,b)=>b.id-a.id);
+    const tasks=(tasksByHost.get(spec.hostId)??[]).filter(i=>i.notes.startsWith(prefix));
     const task=tasks.find(i=>i.notes.split("\n",1)[0]===marker);
     const state:StepState=spec.observed?"observed":waiting.length?"blocked":task?(task.status==="completed"&&!task.result.trim()?"inconclusive":(["planned","in_progress","completed","inconclusive","skipped"].includes(task.status)?task.status as StepState:"inconclusive")):tasks.length?"stale":"ready";
     const step:Step={...spec,marker,state,waiting,task};out.push(step);byId.set(step.id,step);

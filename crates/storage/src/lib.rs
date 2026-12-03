@@ -107,6 +107,14 @@ where
 pub struct Store {
     path: PathBuf,
 }
+/// A consistent local read model; all three views originate in one SQLite transaction.
+#[derive(serde::Serialize)]
+pub struct AssessmentSnapshot {
+    pub schema_version: u32,
+    pub inventory: WorkspaceSnapshot,
+    pub graph: arx_contracts::GraphSnapshot,
+    pub access: arx_contracts::ContextSnapshot,
+}
 impl Store {
     pub fn open(data_dir: &Path) -> Result<Self> {
         privacy::private_directory(data_dir)?;
@@ -494,7 +502,40 @@ impl Store {
     pub fn snapshot(&self, w: WorkspaceId) -> Result<WorkspaceSnapshot> {
         let mut c = self.connection()?;
         let tx = c.transaction().map_err(db)?;
-        let workspace = workspace(&tx, w)?;
+        let result = Self::snapshot_in(&tx, w)?;
+        tx.commit().map_err(db)?;
+        Ok(result)
+    }
+    pub fn assessment_snapshot(&self, w: WorkspaceId) -> Result<AssessmentSnapshot> {
+        let mut c = self.connection()?;
+        let tx = c.transaction().map_err(db)?;
+        let inventory = Self::snapshot_in(&tx, w)?;
+        let graph = Self::graph_snapshot_in(&tx, w)?;
+        let access = Self::context_snapshot_in(&tx, w)?;
+        tx.commit().map_err(db)?;
+        Ok(AssessmentSnapshot {
+            schema_version: 1,
+            inventory,
+            graph,
+            access,
+        })
+    }
+    /// Generate all report sections from a single read transaction.
+    pub fn assessment_report(&self, w: WorkspaceId) -> Result<String> {
+        let mut c = self.connection()?;
+        let tx = c.transaction().map_err(db)?;
+        let inventory = Self::snapshot_in(&tx, w)?;
+        let graph = Self::graph_snapshot_in(&tx, w)?;
+        let access = Self::context_snapshot_in(&tx, w)?;
+        let evidence = Self::evidence_list_in(&tx, w)?;
+        tx.commit().map_err(db)?;
+        Ok(markdown(&inventory)
+            + &graph_markdown(&graph)
+            + &Self::evidence_markdown_from(&evidence)
+            + &Self::context_markdown_from(&access))
+    }
+    fn snapshot_in(tx: &Connection, w: WorkspaceId) -> Result<WorkspaceSnapshot> {
+        let workspace = workspace(tx, w)?;
         let hosts = rows(
             &tx,
             "SELECT id,address,label,os FROM hosts WHERE workspace_id=?1 ORDER BY address",
@@ -568,7 +609,6 @@ impl Store {
             },
         )?;
         let review_items = review::derive(&hosts, &services, &observations);
-        tx.commit().map_err(db)?;
         Ok(WorkspaceSnapshot {
             schema_version: WORKBENCH_SCHEMA_VERSION,
             workspace,

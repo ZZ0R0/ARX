@@ -88,9 +88,11 @@ impl Store {
         host_exists(&tx, w, input.host_id)?;
         if let Some(identity) = input.identity_id.as_mut() {
             *identity = identity.parse::<ObservationId>()?.to_string();
-            let valid: bool = tx.query_row("SELECT EXISTS(SELECT 1 FROM graph_entities WHERE workspace_id=?1 AND id=?2 AND kind='identity' AND archived=0)",params![w.to_string(),identity.as_str()],|r|r.get(0)).map_err(db)?;
+            let valid: bool = tx.query_row("SELECT EXISTS(SELECT 1 FROM graph_entities WHERE workspace_id=?1 AND id=?2 AND kind='identity' AND archived=0 AND confidence IN ('observed','confirmed'))",params![w.to_string(),identity.as_str()],|r|r.get(0)).map_err(db)?;
             if !valid {
-                return Err(invalid("Identity not found in this workspace"));
+                return Err(invalid(
+                    "Observed or confirmed identity not found in this workspace",
+                ));
             }
         }
         tx.execute("INSERT INTO graph_entities(workspace_id,id,host_id,kind,label,notes,provenance,confidence) VALUES(?1,?2,?3,'session',?4,'Recorded access context',?5,'observed')",params![w.to_string(),id,input.host_id.to_string(),input.label,input.provenance]).map_err(db)?;
@@ -150,7 +152,15 @@ impl Store {
     pub fn context_snapshot(&self, w: WorkspaceId) -> Result<ContextSnapshot> {
         let mut c = self.connection()?;
         let tx = c.transaction().map_err(db)?;
-        workspace(&tx, w)?;
+        let result = Self::context_snapshot_in(&tx, w)?;
+        tx.commit().map_err(db)?;
+        Ok(result)
+    }
+    pub(super) fn context_snapshot_in(
+        tx: &rusqlite::Connection,
+        w: WorkspaceId,
+    ) -> Result<ContextSnapshot> {
+        workspace(tx, w)?;
         let sessions = rows(
             &tx,
             "SELECT id,host_id,identity_id,label,platform,principal,provenance,opened_at,closed_at FROM access_sessions WHERE workspace_id=?1 ORDER BY opened_at,id",
@@ -219,7 +229,6 @@ impl Store {
                 })
             },
         )?;
-        tx.commit().map_err(db)?;
         let mut checks = Vec::new();
         let permission_sessions: HashSet<&str> = permissions
             .iter()
@@ -289,10 +298,12 @@ impl Store {
         })
     }
     pub fn context_markdown(&self, w: WorkspaceId) -> Result<String> {
-        let ctx = self.context_snapshot(w)?;
+        Ok(Self::context_markdown_from(&self.context_snapshot(w)?))
+    }
+    pub(super) fn context_markdown_from(ctx: &ContextSnapshot) -> String {
         let mut out = String::from("\n## Recorded access contexts\n\n");
         use super::report::safe;
-        for s in ctx.sessions {
+        for s in &ctx.sessions {
             let _ = writeln!(
                 out,
                 "### {}\n\nHost ID: {}\n\nPlatform: {}\n\nPrincipal: {}\n\nSource: {}\n\nRecorded: {} — Closed: {}\n",
@@ -316,6 +327,6 @@ impl Store {
                 );
             }
         }
-        Ok(out)
+        out
     }
 }

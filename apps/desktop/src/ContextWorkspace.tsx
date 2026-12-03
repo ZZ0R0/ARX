@@ -2,22 +2,17 @@ import {useEffect,useRef,useState} from "react";
 import type {FormEvent} from "react";
 import {invoke} from "@tauri-apps/api/core";
 import type {Snapshot} from "./workbench";
-import {graphApi} from "./graph-api";
+import {loadAssessment} from "./assessment";
+import type {AccessSnapshot,SessionInput,PermissionInput} from "./assessment";
 import type {GraphEntity} from "./graph-api";
 import {runtimeError} from "./runtime";
 
-type SessionInput={host_id:string;identity_id:string|null;label:string;platform:string;principal:string;provenance:string};
-type Session={id:string;data:SessionInput;opened_at:string;closed_at:string|null};
-type PermissionInput={session_id:string;resource:string;permission:string;outcome:string;provenance:string};
-type Permission={id:number;data:PermissionInput;created_at:string};
-type Check={id:string;host_id:string;subject:string;title:string;status:string;present:string[];missing:string[];reference:string};
-type Context={schema_version:number;sessions:Session[];permissions:Permission[];checks:Check[]};
 type Props={snapshot:Snapshot;mode:"Sessions"|"Context";selectedHost:string;onChanged:()=>Promise<void>};
 const field=(f:FormData,k:string)=>String(f.get(k)??"");
 const pretty=(s:string)=>s.replace(/_/g," ");
 export function ContextWorkspace({snapshot,mode,selectedHost,onChanged}:Props){
  const workspaceId=snapshot.workspace.id;
- const [ctx,setCtx]=useState<Context|null>(null);
+ const [ctx,setCtx]=useState<AccessSnapshot|null>(null);
  const [identities,setIdentities]=useState<GraphEntity[]>([]);
  const [host,setHost]=useState(selectedHost);
  const [session,setSession]=useState("");
@@ -27,10 +22,10 @@ export function ContextWorkspace({snapshot,mode,selectedHost,onChanged}:Props){
  const lock=useRef(false);const generation=useRef(0);
  const reload=async()=>{
    const ticket=++generation.current;
-   const [c,g]=await Promise.all([invoke<Context>("context_snapshot",{workspaceId}),graphApi.snapshot(workspaceId)]);
+   const {access:c,graph:g}=await loadAssessment(workspaceId);
    if(ticket!==generation.current)return;
    if(c.schema_version!==1||!Array.isArray(c.sessions)||!Array.isArray(c.permissions)||!Array.isArray(c.checks))throw new Error("Unsupported context contract");
-   setCtx(c);setIdentities(g.entities.filter(e=>e.data.kind==="identity"&&!e.archived));
+   setCtx(c);setIdentities(g.entities.filter(e=>e.data.kind==="identity"&&!e.archived&&e.data.confidence!=="hypothesis"));
    setSession(old=>c.sessions.some(s=>s.id===old)?old:c.sessions[0]?.id??"");
  };
  useEffect(()=>{void reload().catch(e=>setError(runtimeError(e)));return()=>{generation.current++;};},[workspaceId]);

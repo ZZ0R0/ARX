@@ -164,3 +164,10 @@ Independent native course registry, searchable course and cheatsheet reading sur
 - CTX15-06: explicit missing-information filter and evidence-dependent invalidation; current frontend scoring remains. Existing review change tokens may invalidate once after update.
 - K16-05: 12 new review topics (37 total) and corresponding original Markdown courses/cheatsheets; eighth synthetic scenario with explicit positive/negative acceptance steps. This is not exhaustive certification coverage.
 - Next P0: run the existing acceptance sequence locally, resolve compilation/runtime defects, then prioritize remaining native context performance and acquisition. P1: distribution build and independent security review. No stable release claim.
+
+### WORKBENCH-23 — Consistent assessment and release acceptance
+
+- One transactional read model for inventory, knowledge graph and recorded access contexts. CLI and desktop use the same report snapshot for all four sections. No migration.
+- Access review change tokens include permission records and closure state; archived/hypothetical identities cannot be selected as verified observations for new access records.
+- Avoid out-of-order UI refreshes; retain a consistent view on failure and require retry before canvas writes. Reduce redundant projection work.
+- Add isolated XDG acceptance launcher and session/permission walkthrough. Full local compilation, packaging, security and functional acceptance remain mandatory. No stable release declaration.

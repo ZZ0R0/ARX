@@ -46,6 +46,22 @@ async fn create_workspace(
     store(&state)?.create(&name)
 }
 #[tauri::command]
+async fn assessment_snapshot(
+    state: tauri::State<'_, StoreState>,
+    workspace_id: WorkspaceId,
+) -> Result<arx_storage::AssessmentSnapshot, AppError> {
+    let storage = store(&state)?.clone();
+    tauri::async_runtime::spawn_blocking(move || storage.assessment_snapshot(workspace_id))
+        .await
+        .map_err(|_| {
+            AppError::new(
+                arx_contracts::ErrorCode::Internal,
+                "Assessment snapshot worker failed",
+            )
+        })?
+}
+
+#[tauri::command]
 async fn workspace_snapshot(
     state: tauri::State<'_, StoreState>,
     workspace_id: WorkspaceId,
@@ -206,13 +222,15 @@ async fn report_markdown(
     state: tauri::State<'_, StoreState>,
     workspace_id: WorkspaceId,
 ) -> Result<String, AppError> {
-    {
-        let s = store(&state)?;
-        Ok(arx_storage::markdown(&s.snapshot(workspace_id)?)
-            + &arx_storage::graph_markdown(&s.graph_snapshot(workspace_id)?)
-            + &s.evidence_markdown(workspace_id)?
-            + &s.context_markdown(workspace_id)?)
-    }
+    let storage = store(&state)?.clone();
+    tauri::async_runtime::spawn_blocking(move || storage.assessment_report(workspace_id))
+        .await
+        .map_err(|_| {
+            AppError::new(
+                arx_contracts::ErrorCode::Internal,
+                "Report snapshot worker failed",
+            )
+        })?
 }
 
 #[tauri::command]
@@ -620,6 +638,7 @@ pub fn run() {
             runtime_diagnostics,
             list_workspaces,
             create_workspace,
+            assessment_snapshot,
             workspace_snapshot,
             add_host,
             update_host,

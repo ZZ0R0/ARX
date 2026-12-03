@@ -4,8 +4,8 @@ This document is a manual acceptance plan, not a record of passed tests. Build t
 
 ## Build and installation
 
-- [ ] Apply WB21 using `apply.py . --no-push` on a development checkout; verify the Rust workspace and frontend build both succeed.
-- [ ] Launch the development desktop (`npm run dev`) and verify IPC, graph, course rendering, clipboard on explicit request, and that no CSP errors break functionality.
+- [ ] Apply WB23 using `apply.py . --no-push` on a development checkout; verify the Rust workspace and frontend build both succeed.
+- [ ] Launch the isolated development desktop (`python3 scripts/acceptance_preview.py`) and verify IPC, graph, course rendering, clipboard on explicit request, and that no CSP errors break functionality.
 - [ ] Build Debian package with `npm run tauri --workspace apps/desktop -- build --bundles deb`; inspect output under `target/release/bundle/deb/` (or configured target directory).
 - [ ] Install the resulting package in a disposable Debian/Kali VM; run through the same checks in the packaged WebView. Confirm startup offline after dependencies are installed. Record artifact SHA-256, OS, toolchain, commit and version. Do not reuse the development database for acceptance.
 
@@ -18,6 +18,8 @@ This document is a manual acceptance plan, not a record of passed tests. Build t
 - [ ] Create Cross-machine evidence review; verify explicitly recorded relation between hosts. Verify homonymous entities on separate machines are not merged or treated as inferred access.
 - [ ] Library: find a course by name/content, install the example review pack, check the rule appears without recompilation; import an official local ATT&CK STIX file and verify exact-ID search.
 - [ ] Report: generate, redact synthetic sensitive text, save, reopen, export HTML and Markdown after explicit review. Check no private note body or passphrase appears in report or inventory export.
+
+- [ ] Complete the session/permission stale-review and coherent snapshot walkthrough in `docs/development/workbench-23.md`.
 
 ## Private notes and backups
 

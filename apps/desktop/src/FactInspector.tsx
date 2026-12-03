@@ -5,15 +5,18 @@ import {api} from "./workbench";
 import {graphApi,entityKinds,relationKinds} from "./graph-api";
 import type {GraphSnapshot} from "./graph-api";
 import type {FactSelection} from "./FactCanvas";
+import type {AccessSnapshot} from "./assessment";
 const value=(f:FormData,k:string)=>String(f.get(k)??"").trim();
 const states=["open","closed","filtered","unfiltered","open|filtered","closed|filtered","unknown"];
-export function FactInspector({fact,snapshot,graph,disabled,onSave,onSessions}:{fact:FactSelection;snapshot:Snapshot;graph:GraphSnapshot;disabled:boolean;onSave:(fn:()=>Promise<void>)=>void;onSessions:()=>void}){
+export function FactInspector({fact,snapshot,graph,access,disabled,onSave,onSessions}:{fact:FactSelection;snapshot:Snapshot;graph:GraphSnapshot;access:AccessSnapshot;disabled:boolean;onSave:(fn:()=>Promise<void>)=>void;onSessions:()=>void}){
  const w=snapshot.workspace.id,h=snapshot.hosts.find(h=>h.id===fact.hostId),s=snapshot.services.find(s=>s.host_id===fact.hostId&&`${s.transport}:${s.port}`===fact.endpoint),entity=graph.entities.find(e=>e.id===fact.entityId);
+ const session=access.sessions.find(x=>x.id===entity?.id),permissions=session?access.permissions.filter(p=>p.data.session_id===session.id):[];
  const submit=(e:FormEvent<HTMLFormElement>,fn:(f:FormData)=>Promise<void>)=>{e.preventDefault();const f=new FormData(e.currentTarget);onSave(()=>fn(f));};
  return <><div className="pipe-inspector-head"><small>RECORDED FACT</small></div><h2>{entity?.data.label??(s?`${s.name||"Unknown service"} · ${s.port}/${s.transport}`:h?.label||h?.address||"Workspace entity")}</h2><p>{h?.address} {h?.os}</p>
  {s&&<div className="fact-metadata"><span>State: {s.state}</span><span>Product: {s.product||"Unknown"}</span><span>Version: {s.version||"Unknown"}</span><span>Source: {s.source}</span></div>}
  {entity&&<div className="fact-metadata"><span>{entity.data.kind} · {entity.data.confidence} · revision {entity.revision}</span><span>{entity.data.notes}</span><span>Source: {entity.data.provenance}</span>{entity.data.kind==="session"&&<button onClick={onSessions}>Open access contexts</button>}</div>}
 
+ {session&&<details className="pipe-detail"><summary>Recorded access · {session.closed_at?"Closed":"Open"}</summary><p>{session.data.principal||"Unknown principal"} · {session.data.platform||"Unknown platform"}</p><p>{permissions.length} permission observations</p>{permissions.slice(0,20).map(p=><p key={p.id}>{p.data.resource} · {p.data.permission} · {p.data.outcome}</p>)}{permissions.length>20&&<p>Open access contexts for the complete history.</p>}</details>}
  <p className="subtle">Next steps for this selection are listed below the map.</p>
  {s&&<ServiceHistory key={JSON.stringify([w,s])} workspaceId={w} service={s}/>}
  {h&&!s&&!entity&&<details className="pipe-detail"><summary>Update machine metadata</summary><form className="pipe-form" onSubmit={e=>submit(e,async f=>{await api.updateHost(w,h.id,value(f,"label"),value(f,"os"));})}><label>Label<input name="label" defaultValue={h.label} maxLength={200}/></label><label>OS<input name="os" defaultValue={h.os} maxLength={200}/></label><button disabled={disabled}>Save metadata</button></form></details>}

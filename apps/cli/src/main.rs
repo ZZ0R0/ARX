@@ -18,7 +18,7 @@ fn main() -> ExitCode {
     match args.as_slice() {
         [] | ["--version"] | ["-V"] => println!("ARX {}", arx_core::VERSION),
         ["--help"] | ["-h"] => println!(
-            "Usage: arx [--version | doctor [--json] | runtime info [--json] | workspace list | workspace create NAME | workspace show ID | host add ID IP [LABEL] | import nmap ID FILE | import inventory ID FORMAT FILE | inventory export ID | inventory artifacts ID | graph show ID | knowledge builtin ID | knowledge import ID FORMAT FILE | knowledge search ID QUERY | evidence list ID | evidence export ID EVIDENCE_ID FILE | context show ID | backup create FILE | backup export ID FILE | backup audit | backup verify FILE | backup recover FILE DEST | report ID]"
+            "Usage: arx [--version | doctor [--json] | runtime info [--json] | workspace list | workspace create NAME | workspace show ID | workspace assessment ID | host add ID IP [LABEL] | import nmap ID FILE | import inventory ID FORMAT FILE | inventory export ID | inventory artifacts ID | graph show ID | knowledge builtin ID | knowledge import ID FORMAT FILE | knowledge search ID QUERY | evidence list ID | evidence export ID EVIDENCE_ID FILE | context show ID | backup create FILE | backup export ID FILE | backup audit | backup verify FILE | backup recover FILE DEST | report ID]"
         ),
         ["doctor"] => {
             let info = arx_core::diagnostics();
@@ -52,7 +52,7 @@ fn main() -> ExitCode {
         | ["backup", ..] => return workbench(&args),
         _ => {
             eprintln!(
-                "Usage: arx [--version | doctor [--json] | runtime info [--json] | workspace list | workspace create NAME | workspace show ID | host add ID IP [LABEL] | import nmap ID FILE | import inventory ID FORMAT FILE | inventory export ID | inventory artifacts ID | graph show ID | knowledge builtin ID | knowledge import ID FORMAT FILE | knowledge search ID QUERY | evidence list ID | evidence export ID EVIDENCE_ID FILE | context show ID | backup create FILE | backup export ID FILE | backup audit | backup verify FILE | backup recover FILE DEST | report ID]"
+                "Usage: arx [--version | doctor [--json] | runtime info [--json] | workspace list | workspace create NAME | workspace show ID | workspace assessment ID | host add ID IP [LABEL] | import nmap ID FILE | import inventory ID FORMAT FILE | inventory export ID | inventory artifacts ID | graph show ID | knowledge builtin ID | knowledge import ID FORMAT FILE | knowledge search ID QUERY | evidence list ID | evidence export ID EVIDENCE_ID FILE | context show ID | backup create FILE | backup export ID FILE | backup audit | backup verify FILE | backup recover FILE DEST | report ID]"
             );
             return ExitCode::from(2);
         }
@@ -136,6 +136,10 @@ fn workbench(args: &[&str]) -> ExitCode {
             ["workspace", "create", name] => {
                 println!("{}", serde_json::to_string_pretty(&store.create(name)?)?)
             }
+            ["workspace", "assessment", id] => println!(
+                "{}",
+                serde_json::to_string_pretty(&store.assessment_snapshot(id.parse()?)?)?
+            ),
             ["workspace", "show", id] => println!(
                 "{}",
                 serde_json::to_string_pretty(&store.snapshot(id.parse()?)?)?
@@ -220,16 +224,7 @@ fn workbench(args: &[&str]) -> ExitCode {
                 "{}",
                 serde_json::to_string_pretty(&store.context_snapshot(id.parse()?)?)?
             ),
-            ["report", id] => {
-                let w = id.parse()?;
-                print!(
-                    "{}{}{}{}",
-                    arx_storage::markdown(&store.snapshot(w)?),
-                    arx_storage::graph_markdown(&store.graph_snapshot(w)?),
-                    store.evidence_markdown(w)?,
-                    store.context_markdown(w)?
-                );
-            }
+            ["report", id] => print!("{}", store.assessment_report(id.parse()?)?),
             _ => return Err(std::io::Error::other("Invalid command; see arx --help").into()),
         }
         Ok(())
