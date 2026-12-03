@@ -135,6 +135,17 @@ async fn import_scan(
     store(&state)?.import_scan(workspace_id, &raw, &format)
 }
 #[tauri::command]
+async fn service_history(
+    state: tauri::State<'_, StoreState>,
+    workspace_id: WorkspaceId,
+    host_id: HostId,
+    transport: String,
+    port: u16,
+    before: Option<i64>,
+) -> Result<serde_json::Value, AppError> {
+    store(&state)?.service_history(workspace_id, host_id, &transport, port, before)
+}
+#[tauri::command]
 async fn report_markdown(
     state: tauri::State<'_, StoreState>,
     workspace_id: WorkspaceId,
@@ -516,6 +527,7 @@ pub fn run() {
             import_nmap,
             preview_scan,
             import_scan,
+            service_history,
             report_markdown,
             graph_snapshot,
             add_graph_entity,

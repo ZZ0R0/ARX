@@ -136,3 +136,9 @@ RPT16-07: explicit revision-controlled SQLite report drafts, reopen/reload, exac
 ## Delivery WB-18 — Knowledge Library
 
 Independent native course registry, searchable course and cheatsheet reading surface, 12 expanded protocol lessons, imported reference facets and exact-ID-first ranking. Enterprise STIX objects with explicit non-Enterprise domain metadata are excluded on new imports. No new schema or dependencies. The complete official Enterprise bundle must still be supplied locally and imported by the user; coverage of labs, native recommendation ranking, collectors, vault, exports and RC acceptance remain open.
+
+### WORKBENCH-19 — Inventory Review (increment)
+
+- DATA14-03 / DATA14-06: expose existing append-only endpoint history with source artifact metadata, pagination and field-level comparisons.
+- ING14-04: classify scan preview against recorded inventory; warn on repeated endpoints. Preview remains advisory rather than an atomic revision check.
+- Remaining: typed observations beyond endpoint fingerprints, unified context revision, broader import adapters and acceptance testing. No new schema migration.

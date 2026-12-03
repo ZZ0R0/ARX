@@ -11,6 +11,7 @@ mod report;
 mod report_drafts;
 mod review;
 mod review_registry;
+mod service_history;
 mod studio;
 use arx_contracts::{
     AppError, ErrorCode, Event, Finding, Host, HostId, ImportSummary, Observation, Service,

@@ -121,3 +121,11 @@ button.quiet-action:hover:not(:disabled) { background: #28303b; border-color: tr
 .pipe-inspector .advice-course > summary { padding: 2px 0; }
 .arx-shell .asset-row.is-selected, .arx-shell .service-table tr.selected { background: #28374e; border-color: #3c5373; }
 .arx-shell .asset-row.is-selected strong, .arx-shell .link { color: var(--accent); }
+
+.fact-history-entry {display:grid;gap:6px;padding:12px 0;border-bottom:1px solid #34363c;overflow-wrap:anywhere;}
+.fact-history-entry small {color:#a4a8b1;}
+.fact-history-entry dl {margin:0;display:grid;gap:5px;font-size:12px;}
+.fact-history-entry dt {color:#a4a8b1;}
+.fact-history-entry dd {margin:0;}
+.scan-delta {display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;}
+.scan-delta span {padding:4px 8px;border:1px solid #454c57;border-radius:6px;font-size:12px;}
