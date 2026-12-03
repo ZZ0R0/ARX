@@ -1,0 +1,33 @@
+{
+  "id": "rdp-boundary",
+  "protocols": [
+    "rdp"
+  ],
+  "condition": "open",
+  "title": "Review remote desktop access policy",
+  "reason": "Remote desktop is present in the inventory; its intended audience and session boundaries require documentation.",
+  "priority": 67,
+  "expected": [
+    "Intended audience",
+    "Authentication policy evidence",
+    "Session privilege boundary"
+  ],
+  "course": {
+    "title": "Review remote desktop access policy",
+    "concept": "RDP exposes a remote graphical session. Authentication policy, session permissions, network reachability and local privileges are independent controls. Network Level Authentication is part of an authentication boundary, not a guarantee of application authorization.",
+    "method": [
+      "Review the approved network and remote-access policy.",
+      "Record existing configuration evidence about authentication and permitted principals.",
+      "For an already documented session, distinguish session identity from the observed OS privileges."
+    ],
+    "interpretation": [
+      "An open RDP port does not indicate permitted login.",
+      "A session does not imply administrator access."
+    ],
+    "source": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/",
+    "limits": "No login or remote session commands are generated.",
+    "htb": "https://academy.hackthebox.com/course/preview/footprinting"
+  },
+  "mitre": [],
+  "revision": "2026-12-03.2"
+}

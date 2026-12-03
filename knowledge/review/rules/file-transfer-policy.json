@@ -1,0 +1,38 @@
+{
+  "id": "file-transfer-policy",
+  "protocols": [
+    "ftp",
+    "ftps",
+    "sftp",
+    "tftp",
+    "rsync"
+  ],
+  "condition": "open",
+  "priority": 62,
+  "title": "Review file-transfer access boundary",
+  "reason": "A file-transfer protocol is observed; encryption and resource ownership should be documented.",
+  "expected": [
+    "Protocol and encryption mode",
+    "Intended audience and file access policy",
+    "Provenance of resource or identity observations"
+  ],
+  "mitre": [],
+  "course": {
+    "title": "File transfer protocols",
+    "concept": "FTP uses distinct control and data channels. FTPS adds TLS, whereas SFTP is a different file-transfer protocol carried by SSH. TFTP has a minimal protocol and different authentication assumptions. Transport protection does not determine file permissions.",
+    "method": [
+      "Confirm the actual transfer protocol and intended access mode from inventory.",
+      "Review documented encryption and access policy; identify the owners of observed resources.",
+      "Record only observed access and preserve evidence of the intended baseline."
+    ],
+    "interpretation": [
+      "A transfer service may be intentionally exposed.",
+      "A file name or user label does not prove access to any other service.",
+      "Observed read access differs from write access."
+    ],
+    "limits": "No file uploads, modifications or credential attempts are proposed by this review.",
+    "source": "https://www.rfc-editor.org/rfc/rfc959",
+    "htb": "https://academy.hackthebox.com/course/preview/footprinting"
+  },
+  "revision": "2026-12-03.1"
+}

@@ -1,0 +1,43 @@
+{
+  "id": "directory-policy",
+  "protocols": [
+    "ldap",
+    "ldaps",
+    "kerberos",
+    "smb",
+    "microsoft-ds",
+    "netbios-ssn",
+    "rdp",
+    "ms-wbt-server",
+    "winrm",
+    "wsman"
+  ],
+  "condition": "open",
+  "priority": 66,
+  "title": "Review directory and remote-access boundaries",
+  "reason": "A directory, share or administration endpoint is present. Document its role and actual trust relationships.",
+  "expected": [
+    "Role and namespace",
+    "Documented access boundary",
+    "Observed group or resource relationship"
+  ],
+  "mitre": [],
+  "course": {
+    "title": "Directory and remote-access services",
+    "concept": "LDAP represents directory objects and attributes; Kerberos issues tickets for authentication; SMB provides resource sharing; remote administration protocols expose separate session boundaries. Their presence does not prove a shared directory or domain trust.",
+    "method": [
+      "Record the protocol role and whether the domain is supported by explicit evidence.",
+      "Review the graph's identity, group and resource relationships with their provenance.",
+      "Compare authorized permission observations against expected least privilege."
+    ],
+    "interpretation": [
+      "Group membership and effective resource access are different facts.",
+      "A domain label does not establish a trust relationship.",
+      "An open RDP port does not imply permission to log in."
+    ],
+    "limits": "Do not infer credentials, lateral access or elevated privileges from co-location.",
+    "source": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/",
+    "htb": "https://academy.hackthebox.com/course/preview/footprinting"
+  },
+  "revision": "2026-12-03.1"
+}

@@ -1,0 +1,33 @@
+{
+  "id": "snmp-boundary",
+  "protocols": [
+    "snmp"
+  ],
+  "condition": "open",
+  "title": "Review SNMP management exposure",
+  "reason": "An SNMP endpoint is recorded; its management role and protection policy should be clarified.",
+  "priority": 65,
+  "expected": [
+    "Version evidence",
+    "Management audience",
+    "Read/write policy"
+  ],
+  "course": {
+    "title": "Review SNMP management exposure",
+    "concept": "SNMP describes managed objects using identifiers in management information bases. Security properties vary by protocol version and configured security model. Read-only management and configuration changes have distinct risk and authorization requirements.",
+    "method": [
+      "Identify the intended management system and approved network audience.",
+      "Review authoritative configuration evidence for protocol version and access mode.",
+      "Document any unsupported assumptions and retain the original inventory record."
+    ],
+    "interpretation": [
+      "The port does not establish protocol version.",
+      "A management object is not necessarily accessible or writable."
+    ],
+    "source": "https://www.rfc-editor.org/rfc/rfc3411",
+    "limits": "No community-string guessing, management requests or writes are generated.",
+    "htb": "https://academy.hackthebox.com/course/preview/footprinting"
+  },
+  "mitre": [],
+  "revision": "2026-12-03.2"
+}

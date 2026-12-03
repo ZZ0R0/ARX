@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "id": "mixed-review",
+  "title": "Mixed network assessment",
+  "description": "Three hosts with distinct service inventories and a shared naming hypothesis to investigate manually.",
+  "hosts": [
+    {
+      "key": "web",
+      "address": "192.0.2.50",
+      "label": "demo-web",
+      "os": "Linux (synthetic)",
+      "services": [
+        {
+          "port": 443,
+          "name": "https",
+          "product": "Example web server",
+          "version": "",
+          "transport": "tcp",
+          "state": "open"
+        }
+      ],
+      "entities": [
+        {
+          "key": "portal",
+          "kind": "application",
+          "label": "Example internal portal",
+          "confidence": "observed",
+          "notes": "Synthetic lab observation, not evidence of access.",
+          "provenance": "SIMULATED instructor fixture"
+        }
+      ],
+      "observations": [
+        "SIMULATED: portal inventory."
+      ]
+    },
+    {
+      "key": "db",
+      "address": "192.0.2.51",
+      "label": "demo-db",
+      "os": "Linux (synthetic)",
+      "services": [
+        {
+          "port": 5432,
+          "name": "postgresql",
+          "product": "Example database",
+          "version": "synthetic",
+          "transport": "tcp",
+          "state": "open"
+        }
+      ],
+      "entities": [
+        {
+          "key": "portal",
+          "kind": "application",
+          "label": "Example database client",
+          "confidence": "hypothesis",
+          "notes": "Synthetic lab observation, not evidence of access.",
+          "provenance": "SIMULATED instructor fixture"
+        }
+      ],
+      "observations": [
+        "SIMULATED: application dependency not confirmed."
+      ]
+    },
+    {
+      "key": "directory",
+      "address": "192.0.2.52",
+      "label": "demo-directory",
+      "os": "Windows (synthetic)",
+      "services": [
+        {
+          "port": 389,
+          "name": "ldap",
+          "product": "Example directory",
+          "version": "synthetic",
+          "transport": "tcp",
+          "state": "open"
+        },
+        {
+          "port": 53,
+          "name": "domain",
+          "product": "Example DNS",
+          "version": "synthetic",
+          "transport": "tcp",
+          "state": "open"
+        }
+      ],
+      "entities": [
+        {
+          "key": "domain",
+          "kind": "domain",
+          "label": "lab.example.test",
+          "confidence": "observed",
+          "notes": "Synthetic lab observation, not evidence of access.",
+          "provenance": "SIMULATED instructor fixture"
+        }
+      ],
+      "observations": [
+        "SIMULATED: directory namespace supplied by instructor."
+      ]
+    }
+  ]
+}

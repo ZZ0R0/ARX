@@ -1,0 +1,35 @@
+{
+  "id": "container-management-boundary",
+  "protocols": [
+    "docker",
+    "kubernetes",
+    "kube-apiserver"
+  ],
+  "condition": "open",
+  "title": "Review container management boundary",
+  "reason": "A container-management service is explicitly recorded; administrative and workload boundaries need independent evidence.",
+  "priority": 72,
+  "expected": [
+    "Management role",
+    "Authorization policy",
+    "Workload ownership and isolation evidence"
+  ],
+  "course": {
+    "title": "Review container management boundary",
+    "concept": "Container management services control workload lifecycle, while workloads expose their own application endpoints. Authentication, API authorization, resource isolation and host-level privileges are separate controls. A management endpoint alone establishes no effective permission.",
+    "method": [
+      "Identify the management product and intended administrative audience.",
+      "Review approved authorization and workload isolation configuration evidence.",
+      "Record only observed roles, resources and permissions with their provenance."
+    ],
+    "interpretation": [
+      "An API endpoint does not establish access to workloads.",
+      "A workload identity is distinct from a host or cluster administrator."
+    ],
+    "source": "https://kubernetes.io/docs/concepts/security/",
+    "limits": "No management API requests or workload operations are generated.",
+    "htb": "https://academy.hackthebox.com/course/preview/footprinting"
+  },
+  "mitre": [],
+  "revision": "2026-12-03.2"
+}

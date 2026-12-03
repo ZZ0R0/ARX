@@ -1,0 +1,33 @@
+{
+  "id": "redis-data-boundary",
+  "protocols": [
+    "redis"
+  ],
+  "condition": "open",
+  "title": "Review Redis data and network boundary",
+  "reason": "A Redis endpoint is recorded; its intended consumers and data sensitivity should be documented.",
+  "priority": 66,
+  "expected": [
+    "Application dependency",
+    "Network and access policy",
+    "Data classification"
+  ],
+  "course": {
+    "title": "Review Redis data and network boundary",
+    "concept": "Redis exposes a data service with its own access-control and transport settings. It is often deployed as an internal cache or application dependency. Network exposure, command authorization and persistence settings are distinct configuration dimensions.",
+    "method": [
+      "Establish the intended application and network audience from inventory.",
+      "Review owner-provided configuration evidence for transport and access policy.",
+      "Document the sensitivity of the data and the expected persistence model."
+    ],
+    "interpretation": [
+      "A reachable endpoint does not imply data access.",
+      "Cache data can still be sensitive or persistent."
+    ],
+    "source": "https://redis.io/docs/latest/operate/oss_and_stack/management/security/",
+    "limits": "No Redis commands, access attempts or configuration changes are generated.",
+    "htb": "https://academy.hackthebox.com/course/preview/footprinting"
+  },
+  "mitre": [],
+  "revision": "2026-12-03.2"
+}

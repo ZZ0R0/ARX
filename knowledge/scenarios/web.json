@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "id": "web",
+  "title": "Web perimeter",
+  "description": "HTTPS, SSH and an observed identity; one completed synthetic review.",
+  "hosts": [
+    {
+      "key": "web",
+      "address": "192.0.2.10",
+      "label": "demo-web",
+      "os": "Linux (synthetic)",
+      "services": [
+        {
+          "port": 443,
+          "name": "https",
+          "product": "Example web server",
+          "version": "synthetic",
+          "transport": "tcp",
+          "state": "open"
+        },
+        {
+          "port": 22,
+          "name": "ssh",
+          "product": "Example SSH server",
+          "version": "",
+          "transport": "tcp",
+          "state": "open"
+        }
+      ],
+      "entities": [
+        {
+          "key": "reader",
+          "kind": "identity",
+          "label": "demo-reader",
+          "confidence": "observed",
+          "notes": "Synthetic lab observation, not evidence of access.",
+          "provenance": "SIMULATED instructor fixture"
+        },
+        {
+          "key": "portal",
+          "kind": "application",
+          "label": "Example portal",
+          "confidence": "observed",
+          "notes": "Synthetic lab observation, not evidence of access.",
+          "provenance": "SIMULATED instructor fixture"
+        }
+      ],
+      "observations": [
+        "SIMULATED: service inventory supplied by a lab instructor."
+      ],
+      "review": "tcp:443"
+    }
+  ]
+}

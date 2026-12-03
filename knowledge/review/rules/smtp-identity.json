@@ -1,0 +1,42 @@
+{
+  "id": "smtp-identity",
+  "protocols": [
+    "smtp",
+    "submission",
+    "smtps",
+    "imap",
+    "imaps",
+    "pop3",
+    "pop3s"
+  ],
+  "condition": "identity-observed",
+  "priority": 85,
+  "title": "Reconcile mail identity and account namespace",
+  "reason": "Mail services and an observed identity coexist on this machine. Their relationship is not established by co-location.",
+  "expected": [
+    "Identity provenance",
+    "Explicitly documented namespace relationship or unknown",
+    "No unverified credential claim"
+  ],
+  "mitre": [
+    "T1087"
+  ],
+  "course": {
+    "title": "Mail identity and authentication boundaries",
+    "concept": "Mailboxes, SMTP submission accounts, envelope addresses and operating-system usernames may be managed by different directories. A string found in a file is not proof that the corresponding account exists or is authorized on a mail server.",
+    "method": [
+      "Review the original identity observation and any explicit graph relations.",
+      "Compare local, mail and directory namespaces using authorized records.",
+      "Record the verified relationship or retain an unknown status; preserve contradictory evidence."
+    ],
+    "interpretation": [
+      "Identical labels can refer to unrelated principals.",
+      "A documented alias need not be a login identifier.",
+      "An association with a domain is not evidence of valid credentials."
+    ],
+    "limits": "This review does not generate authentication attempts, candidate passwords or credential guessing lists.",
+    "source": "https://www.rfc-editor.org/rfc/rfc4954",
+    "htb": "https://academy.hackthebox.com/course/preview/footprinting"
+  },
+  "revision": "2026-12-03.1"
+}

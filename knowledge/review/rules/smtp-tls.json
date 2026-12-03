@@ -1,0 +1,38 @@
+{
+  "id": "smtp-tls",
+  "protocols": [
+    "smtp",
+    "submission",
+    "smtps"
+  ],
+  "condition": "open",
+  "priority": 72,
+  "title": "Inspect SMTP transport protection",
+  "reason": "An SMTP-family endpoint is open. Transport negotiation and certificate evidence can clarify its intended role.",
+  "expected": [
+    "Relay or submission role (or unknown)",
+    "TLS negotiation outcome and certificate metadata",
+    "Observed policy, not inferred account validity"
+  ],
+  "command": "smtp-starttls",
+  "mitre": [],
+  "course": {
+    "title": "SMTP, submission and STARTTLS",
+    "concept": "SMTP transfers messages between mail systems. Submission is a distinct client-to-server role, commonly on port 587; implicit TLS submission commonly uses port 465. STARTTLS upgrades an existing plaintext session, whereas implicit TLS begins with a TLS handshake. SMTP identity, envelope sender and authenticated account are different concepts.",
+    "method": [
+      "Identify the observed service name and intended relay or submission role.",
+      "Inspect one transport handshake, using the documented TLS mode.",
+      "Record certificate identity, negotiated protocol and any error without transmitting credentials or messages.",
+      "Compare observed behavior to the owner's documented encryption and authentication policy."
+    ],
+    "interpretation": [
+      "Successful TLS establishes an encrypted channel, not permission to relay mail.",
+      "A handshake failure can reflect unsupported STARTTLS, certificate validation or a different service role.",
+      "A username obtained from another service is merely an identity observation until its namespace is verified."
+    ],
+    "limits": "Do not infer authentication bypass, account validity or relay authorization from a greeting, certificate or username.",
+    "source": "https://www.rfc-editor.org/rfc/rfc3207",
+    "htb": "https://academy.hackthebox.com/course/preview/footprinting"
+  },
+  "revision": "2026-12-03.1"
+}

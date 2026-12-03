@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "id": "internal",
+  "title": "Internal Windows lab",
+  "description": "Directory and file services with a simulated read-only access context.",
+  "hosts": [
+    {
+      "key": "dc",
+      "address": "192.0.2.20",
+      "label": "demo-files",
+      "os": "Windows Server (synthetic)",
+      "services": [
+        {
+          "port": 445,
+          "name": "microsoft-ds",
+          "product": "Example SMB",
+          "version": "",
+          "transport": "tcp",
+          "state": "open"
+        },
+        {
+          "port": 389,
+          "name": "ldap",
+          "product": "Example directory",
+          "version": "synthetic",
+          "transport": "tcp",
+          "state": "open"
+        },
+        {
+          "port": 3389,
+          "name": "rdp",
+          "product": "Example RDP",
+          "version": "",
+          "transport": "tcp",
+          "state": "open"
+        }
+      ],
+      "entities": [
+        {
+          "key": "auditor",
+          "kind": "identity",
+          "label": "demo-auditor",
+          "confidence": "observed",
+          "notes": "Synthetic lab observation, not evidence of access.",
+          "provenance": "SIMULATED instructor fixture"
+        },
+        {
+          "key": "share",
+          "kind": "share",
+          "label": "Example share",
+          "confidence": "observed",
+          "notes": "Synthetic lab observation, not evidence of access.",
+          "provenance": "SIMULATED instructor fixture"
+        }
+      ],
+      "observations": [
+        "SIMULATED: directory and file services."
+      ],
+      "session": {
+        "identity": "auditor",
+        "label": "Simulated read-only session",
+        "permission": {
+          "resource": "Example share",
+          "permission": "read",
+          "outcome": "allowed"
+        }
+      },
+      "review": "tcp:445"
+    }
+  ]
+}

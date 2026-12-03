@@ -1,0 +1,33 @@
+{
+  "id": "nfs-boundary",
+  "protocols": [
+    "nfs"
+  ],
+  "condition": "open",
+  "title": "Review NFS export and identity policy",
+  "reason": "NFS is recorded; the resource boundary depends on export policy and identity mapping.",
+  "priority": 69,
+  "expected": [
+    "Export ownership",
+    "Identity mapping policy",
+    "Observed access evidence"
+  ],
+  "course": {
+    "title": "Review NFS export and identity policy",
+    "concept": "NFS provides access to remote filesystem resources. Export configuration determines the intended clients and access rules. UID/GID mapping and authentication mechanisms determine how the server interprets identity; filesystem permissions remain a separate control.",
+    "method": [
+      "Review the owner-approved export inventory and network audience.",
+      "Record the documented identity mapping and access policy.",
+      "Reconcile existing read/write permission observations with resource ownership."
+    ],
+    "interpretation": [
+      "An export listing is not proof of access.",
+      "Numeric identity values can have different meanings on different systems."
+    ],
+    "source": "https://www.rfc-editor.org/rfc/rfc8881",
+    "limits": "No mounting or filesystem operations are generated.",
+    "htb": "https://academy.hackthebox.com/course/preview/footprinting"
+  },
+  "mitre": [],
+  "revision": "2026-12-03.2"
+}

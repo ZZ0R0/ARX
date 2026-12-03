@@ -1,0 +1,34 @@
+{
+  "id": "kerberos-trust-model",
+  "protocols": [
+    "kerberos"
+  ],
+  "condition": "open",
+  "title": "Review Kerberos realm and trust model",
+  "reason": "Kerberos is recorded; realm and service identity must be documented separately.",
+  "priority": 68,
+  "expected": [
+    "Realm identity",
+    "Trust policy source",
+    "Observed service principal context"
+  ],
+  "course": {
+    "title": "Review Kerberos realm and trust model",
+    "concept": "Kerberos relies on a trusted key distribution center and time-sensitive tickets. A realm identifies an authentication administration boundary. Service principals name services, while authorization is decided by the resource that receives the authenticated identity.",
+    "method": [
+      "Establish the documented realm and service ownership from the authorized inventory.",
+      "Review time synchronization and trust policy evidence.",
+      "Record the observed principal-to-resource relationship without inferring access from the realm name."
+    ],
+    "interpretation": [
+      "Authentication and authorization are distinct.",
+      "Identical account labels can refer to distinct realms.",
+      "Clock errors can affect authentication without implying a security defect."
+    ],
+    "source": "https://www.rfc-editor.org/rfc/rfc4120",
+    "limits": "No tickets, keys, password attempts or authentication operations are generated.",
+    "htb": "https://academy.hackthebox.com/course/preview/footprinting"
+  },
+  "mitre": [],
+  "revision": "2026-12-03.2"
+}

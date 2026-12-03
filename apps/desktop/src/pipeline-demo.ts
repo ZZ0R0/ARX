@@ -1,64 +1,43 @@
-import { invoke } from "@tauri-apps/api/core";
+import {invoke} from "@tauri-apps/api/core";
 import {api} from "./workbench";
-import {graphApi} from "./graph-api";
+import {graphApi,entityKinds} from "./graph-api";
 import {buildPipeline,planNotes} from "./pipeline-engine";
-
-export type DemoKind = "web" | "internal" | "mail" | "resources";
-export const demoChoices = [
-  {id:"web" as const,title:"Web perimeter",description:"Two services, a partial fingerprint, an observed account identifier and a completed service review."},
-  {id:"internal" as const,title:"Internal Windows lab",description:"Directory and file services, a recorded identity and a simulated access context; permission review remains open."},
-  {id:"resources" as const,title:"Resource evidence correlation",description:"Two independent hosts, SMB and NFS resources, and different observed and hypothetical facts."},
-  {id:"mail" as const,title:"Mail & naming context",description:"FTP, SMTP submission and DNS; a synthetic identity observation with an explicit missing domain parameter."},
-];
-// All inputs are synthetic. No network communication, credentials or live exploitation.
+export type DemoKind=string;
+type Entity={key:string;kind:string;label:string;notes:string;confidence:string;provenance:string};
+type Service={port:number;transport:string;name:string;product:string;version:string;state:string};
+type Host={key:string;address:string;label:string;os:string;services:Service[];entities:Entity[];observations:string[];review?:string;session?:{identity:string;label:string;permission?:{resource:string;permission:string;outcome:string}}};
+type Scenario={schema_version:1;id:string;title:string;description:string;hosts:Host[]};
+const files=import.meta.glob("../../../knowledge/scenarios/*.json",{eager:true,import:"default"}) as Record<string,unknown>;
+const text=(v:unknown):v is string=>typeof v==="string"&&v.trim().length>0;
+const key=(v:unknown):v is string=>text(v)&&/^[a-z0-9-]+$/.test(v);
+const unique=(xs:string[])=>new Set(xs).size===xs.length;
+function checked(v:unknown,path:string):Scenario{
+ const s=v as Scenario|undefined;
+ const fail=()=>{throw new Error(`Invalid synthetic scenario: ${path}`);};
+ if(!s||s.schema_version!==1||!key(s.id)||!path.endsWith(`/${s.id}.json`)||!text(s.title)||!text(s.description)||!Array.isArray(s.hosts)||!s.hosts.length||s.hosts.length>32)throw new Error(`Invalid scenario header: ${path}`);
+ for(const h of s.hosts){
+   if(!h||!key(h.key)||!text(h.label)||!text(h.os)||!/^192\.0\.2\.(?:[1-9]\d?|1\d\d|2[0-4]\d|25[0-4])$/.test(h.address)||!Array.isArray(h.services)||!Array.isArray(h.entities)||!Array.isArray(h.observations)||h.services.length>128||h.entities.length>128||!h.observations.every(x=>text(x)&&x.startsWith("SIMULATED:")))fail();
+   for(const e of h.entities)if(!e||!key(e.key)||!entityKinds.some(k=>k===e.kind)||!text(e.label)||!text(e.notes)||!text(e.provenance)||!e.provenance.startsWith("SIMULATED")||!["observed","hypothesis","confirmed"].includes(e.confidence))fail();
+   for(const a of h.services)if(!a||!Number.isInteger(a.port)||a.port<1||a.port>65535||!["tcp","udp"].includes(a.transport)||!text(a.name)||typeof a.product!=="string"||typeof a.version!=="string"||!["open","closed","filtered","open|filtered","closed|filtered"].includes(a.state))fail();
+   if(!unique(h.entities.map(e=>e.key))||!unique(h.services.map(a=>`${a.transport}:${a.port}`)))fail();
+   if(h.review&&!h.services.some(a=>`${a.transport}:${a.port}`===h.review&&a.state==="open"))fail();
+   if(h.session){const a=h.session;if(!text(a.label)||!h.entities.some(e=>e.key===a.identity&&e.kind==="identity"&&e.confidence!=="hypothesis"))fail();if(a.permission&&(!text(a.permission.resource)||!text(a.permission.permission)||!["allowed","denied","unknown"].includes(a.permission.outcome)))fail();}
+ }
+ if(!unique(s.hosts.map(h=>h.key))||!unique(s.hosts.map(h=>h.address)))fail();return s;
+}
+const scenarios=new Map<string,Scenario>();for(const [path,value] of Object.entries(files).sort(([a],[b])=>a.localeCompare(b))){const s=checked(value,path);if(scenarios.has(s.id))throw new Error(`Duplicate scenario ${s.id}`);scenarios.set(s.id,s);}
+export const demoChoices=[...scenarios.values()].map(({id,title,description})=>({id,title,description}));
+// A scenario is an offline initial state, never an executable sequence. All writes go through normal IPC.
 export async function createDemo(kind:DemoKind,onCreated:(id:string)=>void):Promise<string>{
- const title=demoChoices.find(d=>d.id===kind)!.title;
- const ws=await api.create(`DEMO · ${title} · ${new Date().toISOString().slice(0,19)}`);
- onCreated(ws.id); const w=ws.id;
- if(kind==="resources"){
-   const a=await api.addHost(w,"192.0.2.40","demo-files-a","Windows (synthetic)");
-   const b=await api.addHost(w,"192.0.2.41","demo-files-b","Linux (synthetic)");
-   await api.addService(w,{host_id:a.id,transport:"tcp",port:445,name:"microsoft-ds",product:"Example SMB",version:"synthetic",state:"open",source:"manual"});
-   await api.addService(w,{host_id:b.id,transport:"tcp",port:2049,name:"nfs",product:"Example NFS",version:"synthetic",state:"open",source:"manual"});
-   await graphApi.entity(w,{host_id:a.id,kind:"share",label:"Example resource A",notes:"Resource ownership review; no access established.",confidence:"observed",provenance:"SIMULATED owner inventory A"});
-   await graphApi.entity(w,{host_id:b.id,kind:"share",label:"Unverified resource B",notes:"Hypothesis only; no verified resource ownership.",confidence:"hypothesis",provenance:"SIMULATED instructor hypothesis B"});
-   await api.observe(w,a.id,"SIMULATED: a resource review should appear for this machine.");
-   await api.observe(w,b.id,"SIMULATED: a hypothetical share does not activate the observed-resource rule. Confirm its source before changing confidence.");
-   return w;
+ const s=scenarios.get(kind);if(!s)throw new Error(`Unknown scenario ${kind}`);
+ const ws=await api.create(`DEMO · ${s.title} · ${new Date().toISOString().slice(0,19)}`);const w=ws.id;onCreated(w);
+ for(const h of s.hosts){
+   const host=await api.addHost(w,h.address,h.label,h.os);
+   for(const a of h.services)await api.addService(w,{...a,host_id:host.id,source:"manual"});
+   for(const o of h.observations)await api.observe(w,host.id,o);
+   const ids=new Map<string,string>();for(const e of h.entities){const {key:entityKey,...data}=e;ids.set(entityKey,await graphApi.entity(w,{...data,host_id:host.id}));}
+   if(h.session){const identity=h.entities.find(e=>e.key===h.session!.identity)!;const session=await invoke<string>("record_session",{workspaceId:w,input:{host_id:host.id,identity_id:ids.get(identity.key)!,label:h.session.label,platform:h.os,principal:identity.label,provenance:"SIMULATED fixture; no session connection occurred"}});if(h.session.permission)await invoke("record_permission",{workspaceId:w,input:{session_id:session,...h.session.permission,provenance:"SIMULATED permission observation"}});}
+   if(h.review){const step=buildPipeline(await api.snapshot(w),await graphApi.snapshot(w)).find(x=>x.hostId===host.id&&x.key===`service:${h.review}`);if(!step||step.state!=="ready")throw new Error("Synthetic service review not ready");await graphApi.investigation(w,{host_id:host.id,title:step.title,notes:planNotes(step)});const task=(await graphApi.snapshot(w)).investigations.find(i=>i.host_id===host.id&&i.notes.startsWith(step.marker+"\n"));if(!task)throw new Error("Synthetic investigation not saved");await graphApi.update(w,task.id,"completed","SIMULATED: service role reviewed; no real access or vulnerability validated.");await invoke("evidence_attach",{workspaceId:w,input:{host_id:host.id,investigation_id:task.id,name:"SIMULATED-service-review.txt",note:"Synthetic training evidence only",content:Array.from(new TextEncoder().encode("ARX DEMO ONLY\nNo network connection occurred.\n"))}});}
  }
- const host=await api.addHost(w,kind==="web"?"192.0.2.10":kind==="mail"?"192.0.2.30":"192.0.2.20",kind==="web"?"demo-web":kind==="mail"?"demo-mail":"demo-files",kind==="internal"?"Windows Server (synthetic)":"Linux");
- const addService=(port:number,name:string,product:string,version:string)=>api.addService(w,{host_id:host.id,transport:"tcp",port,name,product,version,state:"open",source:"manual"});
- if(kind==="web"){
-   await addService(443,"https","Example web server","1.0 (synthetic)");
-   await addService(22,"ssh","Example SSH server","");
-   await api.observe(w,host.id,"SIMULATED: Example service inventory supplied by a lab instructor. No scan or connection was performed.");
- }else if(kind==="mail"){
-   await addService(21,"ftp","Example FTP server","synthetic");
-   await addService(587,"submission","Example mail server","");
-   await addService(53,"domain","Example DNS service","synthetic");
-   await api.observe(w,host.id,"SIMULATED: an identity label was recorded in the supplied FTP exercise artifact. DNS domain is intentionally unknown; add a structured domain observation to resolve the DNS template.");
- }else{
-   await addService(445,"microsoft-ds","Example file server","");
-   await addService(389,"ldap","Example directory","synthetic");
-   await addService(3389,"rdp","Example remote desktop","");
-   await api.observe(w,host.id,"SIMULATED: Directory and file services are part of the example exercise only.");
- }
- const identity=await graphApi.entity(w,{host_id:host.id,kind:"identity",label:kind==="internal"?"demo-auditor":"demo-reader",notes:"Synthetic account identifier; no credential and no claim of actual access.",confidence:"observed",provenance:kind==="mail"?"SIMULATED FTP exercise artifact; no live enumeration":"SIMULATED fixture supplied by ARX"});
- await graphApi.entity(w,{host_id:host.id,kind:kind==="web"?"application":kind==="mail"?"file":"share",label:kind==="web"?"Example portal":kind==="mail"?"Example exercise artifact":"Example share",notes:"Synthetic resource discovered during the example exercise.",confidence:"observed",provenance:"SIMULATED fixture supplied by ARX"});
- if(kind==="internal"){
-   const session=await invoke<string>("record_session",{workspaceId:w,input:{host_id:host.id,identity_id:identity,label:"Simulated read-only session",platform:"Windows Server (synthetic)",principal:"demo-auditor",provenance:"SIMULATED fixture; no session connection occurred"}});
-   await invoke("record_permission",{workspaceId:w,input:{session_id:session,resource:"Example share",permission:"read",outcome:"allowed",provenance:"SIMULATED permission observation"}});
- }
- // Make a realistic partly completed pipeline through the very same persistence APIs as normal use.
- const snap=await api.snapshot(w),graph=await graphApi.snapshot(w);
- const key=kind==="web"?"service:tcp:443":kind==="mail"?"service:tcp:21":"service:tcp:445";
- const step=buildPipeline(snap,graph).find(s=>s.hostId===host.id&&s.key===key);
- if(!step||step.state!=="ready")throw new Error("Demo service step was not ready");
- await graphApi.investigation(w,{host_id:host.id,title:step.title,notes:planNotes(step)});
- const refreshed=await graphApi.snapshot(w);
- const task=refreshed.investigations.find(i=>i.host_id===host.id&&i.notes.startsWith(step.marker+"\n"));
- if(!task)throw new Error("Demo investigation was not stored");
- await graphApi.update(w,task.id,"completed","SIMULATED outcome: service role and intended policy documented. No real vulnerability or access was validated.");
- await invoke("evidence_attach",{workspaceId:w,input:{host_id:host.id,investigation_id:task.id,name:"SIMULATED-service-review.txt",note:"Generated synthetic training evidence, not a scan or live observation",content:Array.from(new TextEncoder().encode("ARX DEMO ONLY\nThis text is fabricated to demonstrate evidence linkage.\nNo network connection occurred.\n"))}});
  return w;
 }

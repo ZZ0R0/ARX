@@ -1,0 +1,36 @@
+{
+  "id": "mailbox-boundary",
+  "protocols": [
+    "imap",
+    "imaps",
+    "pop3",
+    "pop3s"
+  ],
+  "condition": "open",
+  "title": "Review mailbox transport and storage model",
+  "reason": "A mailbox-access protocol is recorded; it has distinct storage and synchronization semantics.",
+  "priority": 66,
+  "expected": [
+    "Protocol role",
+    "Transport and retention policy",
+    "Mailbox namespace provenance"
+  ],
+  "course": {
+    "title": "Review mailbox transport and storage model",
+    "concept": "IMAP maintains server-side mailbox state and supports synchronization; POP3 is primarily a retrieval protocol. TLS protects the connection, while authentication and mailbox ownership determine access. Mail delivery and mailbox retrieval are separate services.",
+    "method": [
+      "Identify the recorded protocol and its intended client population.",
+      "Review existing TLS and retention configuration evidence.",
+      "Document mailbox namespace and the policy governing access to stored messages."
+    ],
+    "interpretation": [
+      "A mail address is not proof of a mailbox login.",
+      "A transport result cannot establish access to a message."
+    ],
+    "source": "https://www.rfc-editor.org/rfc/rfc9051",
+    "limits": "No mailbox access or credential guessing is generated.",
+    "htb": "https://academy.hackthebox.com/course/preview/footprinting"
+  },
+  "mitre": [],
+  "revision": "2026-12-03.2"
+}

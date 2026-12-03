@@ -1,0 +1,41 @@
+{
+  "id": "database-policy",
+  "protocols": [
+    "mysql",
+    "postgresql",
+    "ms-sql-s",
+    "mssql",
+    "oracle",
+    "oracle-tns",
+    "redis",
+    "mongodb"
+  ],
+  "condition": "open",
+  "priority": 64,
+  "title": "Review database exposure and authorization",
+  "reason": "A database service is observed. Its network role and effective authorization need independent evidence.",
+  "expected": [
+    "Product and version",
+    "Expected network audience",
+    "Documented authentication and database role"
+  ],
+  "mitre": [],
+  "course": {
+    "title": "Database service exposure",
+    "concept": "Network access, database authentication and SQL/object authorization are distinct controls. Database server identities may differ from host accounts. Product version and patch level need authoritative confirmation.",
+    "method": [
+      "Establish the intended service role from inventory.",
+      "Review authorized configuration evidence for listener exposure and access policy.",
+      "Record the actual role and permissions only when supported by a documented observation."
+    ],
+    "interpretation": [
+      "A listening database port does not establish database access.",
+      "A service account is not necessarily a database administrator.",
+      "A database role is not equivalent to an OS privilege."
+    ],
+    "limits": "Do not store connection secrets or execute queries against an unverified scope.",
+    "source": "https://csrc.nist.gov/pubs/sp/800/115/final",
+    "htb": "https://academy.hackthebox.com/course/preview/footprinting"
+  },
+  "revision": "2026-12-03.1"
+}

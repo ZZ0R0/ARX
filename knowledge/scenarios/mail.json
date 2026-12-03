@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "id": "mail",
+  "title": "Mail & naming context",
+  "description": "FTP, SMTP and DNS; a domain is deliberately missing.",
+  "hosts": [
+    {
+      "key": "mail",
+      "address": "192.0.2.30",
+      "label": "demo-mail",
+      "os": "Linux (synthetic)",
+      "services": [
+        {
+          "port": 21,
+          "name": "ftp",
+          "product": "Example FTP",
+          "version": "synthetic",
+          "transport": "tcp",
+          "state": "open"
+        },
+        {
+          "port": 587,
+          "name": "submission",
+          "product": "Example mail server",
+          "version": "",
+          "transport": "tcp",
+          "state": "open"
+        },
+        {
+          "port": 53,
+          "name": "domain",
+          "product": "Example DNS",
+          "version": "synthetic",
+          "transport": "tcp",
+          "state": "open"
+        }
+      ],
+      "entities": [
+        {
+          "key": "reader",
+          "kind": "identity",
+          "label": "demo-reader",
+          "confidence": "observed",
+          "notes": "Synthetic lab observation, not evidence of access.",
+          "provenance": "SIMULATED instructor fixture"
+        },
+        {
+          "key": "file",
+          "kind": "file",
+          "label": "Example exercise artifact",
+          "confidence": "observed",
+          "notes": "Synthetic lab observation, not evidence of access.",
+          "provenance": "SIMULATED instructor fixture"
+        }
+      ],
+      "observations": [
+        "SIMULATED: identity recorded in the supplied FTP artifact; add a structured domain observation to resolve DNS."
+      ],
+      "review": "tcp:21"
+    }
+  ]
+}

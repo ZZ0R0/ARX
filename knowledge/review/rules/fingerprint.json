@@ -1,0 +1,33 @@
+{
+  "id": "fingerprint",
+  "protocols": [],
+  "condition": "missing-fingerprint",
+  "priority": 90,
+  "title": "Resolve incomplete service fingerprint",
+  "reason": "The recorded product or version is missing. Version-specific conclusions are not justified.",
+  "expected": [
+    "Product and version, or explicit unknown",
+    "Source and observation date"
+  ],
+  "mitre": [
+    "T1046"
+  ],
+  "course": {
+    "title": "Service fingerprinting",
+    "concept": "A port describes a transport endpoint, not a software identity. Protocol responses, banners and inventory records each have different evidentiary value. Reverse proxies can obscure the underlying product, and vendors can backport security fixes without changing a public version string.",
+    "method": [
+      "Compare the existing XML service fields with the service declaration.",
+      "Record the observation method, product, version and uncertainty separately.",
+      "Use an authoritative inventory or vendor record to corroborate ambiguous matches."
+    ],
+    "interpretation": [
+      "An absent banner means unknown, not absent service.",
+      "A version string alone is not proof of vulnerability.",
+      "A filtered endpoint is not equivalent to a closed one."
+    ],
+    "limits": "Do not infer operating system, patch state or access from a port number alone.",
+    "source": "https://nmap.org/book/output-formats-xml-output.html",
+    "htb": "https://academy.hackthebox.com/course/preview/network-enumeration-with-nmap"
+  },
+  "revision": "2026-12-03.1"
+}

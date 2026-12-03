@@ -1,0 +1,35 @@
+{
+  "id": "ldap-directory-model",
+  "protocols": [
+    "ldap",
+    "ldaps"
+  ],
+  "condition": "open",
+  "title": "Review LDAP directory data model",
+  "reason": "The endpoint has a directory-service fingerprint; its naming and access model need independent confirmation.",
+  "priority": 70,
+  "expected": [
+    "Directory type and naming context",
+    "Attribute visibility policy",
+    "Provenance of directory observations"
+  ],
+  "course": {
+    "title": "Review LDAP directory data model",
+    "concept": "LDAP represents entries through distinguished names and attributes. A directory can expose different naming contexts; a directory server is not necessarily Active Directory. Transport encryption and directory access-control rules are separate protections.",
+    "method": [
+      "Record the directory product and documented naming context.",
+      "Compare existing directory observations with owner-approved schema and access policy.",
+      "Distinguish local accounts, directory principals and aliases; keep namespace uncertainty explicit."
+    ],
+    "interpretation": [
+      "A DN is an object identifier, not a credential.",
+      "A DNS suffix does not prove a directory trust.",
+      "A directory role does not establish local administrator access."
+    ],
+    "source": "https://www.rfc-editor.org/rfc/rfc4511",
+    "limits": "No directory queries or account enumeration are generated.",
+    "htb": "https://academy.hackthebox.com/course/preview/footprinting"
+  },
+  "mitre": [],
+  "revision": "2026-12-03.2"
+}

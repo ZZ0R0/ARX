@@ -1,0 +1,33 @@
+{
+  "id": "winrm-boundary",
+  "protocols": [
+    "winrm"
+  ],
+  "condition": "open",
+  "title": "Review remote management policy",
+  "reason": "A Windows remote management endpoint is recorded.",
+  "priority": 67,
+  "expected": [
+    "Listener policy",
+    "Management role boundary",
+    "Supporting configuration evidence"
+  ],
+  "course": {
+    "title": "Review remote management policy",
+    "concept": "WS-Management defines a management messaging protocol. WinRM listeners, transport policy and endpoint authorization determine which management operations are available. An authenticated principal may still be constrained by the management endpoint configuration.",
+    "method": [
+      "Review approved listener and transport configuration evidence.",
+      "Document the intended management audience and role restrictions.",
+      "Reconcile recorded session information with the management policy."
+    ],
+    "interpretation": [
+      "A listener is not proof of authorization.",
+      "Encrypted transport is not equivalent to unrestricted management."
+    ],
+    "source": "https://learn.microsoft.com/en-us/windows/win32/winrm/portal",
+    "limits": "No remote management operations are generated.",
+    "htb": "https://academy.hackthebox.com/course/preview/footprinting"
+  },
+  "mitre": [],
+  "revision": "2026-12-03.2"
+}

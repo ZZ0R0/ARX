@@ -1,0 +1,39 @@
+{
+  "id": "ldap-observed-domain",
+  "protocols": [
+    "ldap",
+    "ldaps"
+  ],
+  "condition": "entity-observed",
+  "title": "Reconcile directory naming evidence",
+  "reason": "A domain observation is present; its relation to the recorded directory service needs independent evidence.",
+  "priority": 78,
+  "expected": [
+    "Directory type and naming context",
+    "Attribute visibility policy",
+    "Provenance of directory observations",
+    "Explicit resource relationship, or documented unknown"
+  ],
+  "course": {
+    "title": "Review LDAP directory data model",
+    "concept": "LDAP represents entries through distinguished names and attributes. A directory can expose different naming contexts; a directory server is not necessarily Active Directory. Transport encryption and directory access-control rules are separate protections.",
+    "method": [
+      "Record the directory product and documented naming context.",
+      "Compare existing directory observations with owner-approved schema and access policy.",
+      "Distinguish local accounts, directory principals and aliases; keep namespace uncertainty explicit."
+    ],
+    "interpretation": [
+      "A DN is an object identifier, not a credential.",
+      "A DNS suffix does not prove a directory trust.",
+      "A directory role does not establish local administrator access."
+    ],
+    "source": "https://www.rfc-editor.org/rfc/rfc4511",
+    "limits": "No directory queries or account enumeration are generated.",
+    "htb": "https://academy.hackthebox.com/course/preview/footprinting"
+  },
+  "mitre": [],
+  "entityKinds": [
+    "domain"
+  ],
+  "revision": "2026-12-03.2"
+}

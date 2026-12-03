@@ -1,0 +1,36 @@
+{
+  "id": "database-role-model",
+  "protocols": [
+    "mssql",
+    "mysql",
+    "postgresql",
+    "oracle"
+  ],
+  "condition": "open",
+  "title": "Review database role and object permissions",
+  "reason": "A relational database product is recorded; the principal and object authorization model warrants a separate review.",
+  "priority": 69,
+  "expected": [
+    "Database ownership",
+    "Principal and role model",
+    "Permission evidence"
+  ],
+  "course": {
+    "title": "Review database role and object permissions",
+    "concept": "Database engines distinguish instance authentication, database membership, role membership and object-level privileges. A principal that can connect may still have restricted access to schemas, tables and operations. Operating-system privileges are separate from database roles.",
+    "method": [
+      "Identify the product and intended database application from approved inventory.",
+      "Review documented role and object permissions for the approved assessment context.",
+      "Record observed permissions and explicit unknowns without storing credentials."
+    ],
+    "interpretation": [
+      "Instance connection does not establish object access.",
+      "Database administrative roles do not necessarily imply host administrative privileges."
+    ],
+    "source": "https://csrc.nist.gov/pubs/sp/800/115/final",
+    "limits": "No database connection, query or exploitation commands are generated.",
+    "htb": "https://academy.hackthebox.com/course/preview/footprinting"
+  },
+  "mitre": [],
+  "revision": "2026-12-03.2"
+}

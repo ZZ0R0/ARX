@@ -1,0 +1,38 @@
+{
+  "id": "smb-observed-share",
+  "protocols": [
+    "smb"
+  ],
+  "condition": "entity-observed",
+  "title": "Reconcile recorded share with its owner",
+  "reason": "A share observation and SMB endpoint coexist. Review the documented relationship, not assumed access.",
+  "priority": 80,
+  "expected": [
+    "Share ownership and intended audience",
+    "Transport protection baseline",
+    "Evidence-backed access decisions",
+    "Explicit resource relationship, or documented unknown"
+  ],
+  "course": {
+    "title": "Review SMB resource ownership",
+    "concept": "SMB separates session identity, share-level permissions and filesystem permissions. The effective permissions on a resource depend on the actual principal and both layers of authorization. Signing protects message integrity; encryption protects content in transit. Neither changes the authorization decision.",
+    "method": [
+      "Use the approved inventory to establish which shares are intended for this service.",
+      "Record the owner, permitted audience and documented signing/encryption requirements.",
+      "Compare existing permission evidence with the approved access matrix and preserve its source."
+    ],
+    "interpretation": [
+      "Share visibility is not evidence of file access.",
+      "Membership and effective permissions must be recorded separately.",
+      "An unknown policy remains unknown until independently supported."
+    ],
+    "source": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-smb2/",
+    "limits": "No share access or authentication attempts are generated.",
+    "htb": "https://academy.hackthebox.com/course/preview/footprinting"
+  },
+  "mitre": [],
+  "entityKinds": [
+    "share"
+  ],
+  "revision": "2026-12-03.2"
+}

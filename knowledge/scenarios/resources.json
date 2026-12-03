@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "id": "resources",
+  "title": "Resource evidence correlation",
+  "description": "Two independent machines; observed and hypothetical shares remain separate.",
+  "hosts": [
+    {
+      "key": "a",
+      "address": "192.0.2.40",
+      "label": "demo-files-a",
+      "os": "Windows (synthetic)",
+      "services": [
+        {
+          "port": 445,
+          "name": "microsoft-ds",
+          "product": "Example SMB",
+          "version": "synthetic",
+          "transport": "tcp",
+          "state": "open"
+        }
+      ],
+      "entities": [
+        {
+          "key": "share",
+          "kind": "share",
+          "label": "Example resource A",
+          "confidence": "observed",
+          "notes": "Synthetic lab observation, not evidence of access.",
+          "provenance": "SIMULATED instructor fixture"
+        }
+      ],
+      "observations": [
+        "SIMULATED: observed resource."
+      ]
+    },
+    {
+      "key": "b",
+      "address": "192.0.2.41",
+      "label": "demo-files-b",
+      "os": "Linux (synthetic)",
+      "services": [
+        {
+          "port": 2049,
+          "name": "nfs",
+          "product": "Example NFS",
+          "version": "synthetic",
+          "transport": "tcp",
+          "state": "open"
+        }
+      ],
+      "entities": [
+        {
+          "key": "share",
+          "kind": "share",
+          "label": "Unverified resource B",
+          "confidence": "hypothesis",
+          "notes": "Synthetic lab observation, not evidence of access.",
+          "provenance": "SIMULATED instructor fixture"
+        }
+      ],
+      "observations": [
+        "SIMULATED: hypothesis only."
+      ]
+    }
+  ]
+}
