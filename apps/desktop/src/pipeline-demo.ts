@@ -3,10 +3,11 @@ import {api} from "./workbench";
 import {graphApi} from "./graph-api";
 import {buildPipeline,planNotes} from "./pipeline-engine";
 
-export type DemoKind = "web" | "internal" | "mail";
+export type DemoKind = "web" | "internal" | "mail" | "resources";
 export const demoChoices = [
   {id:"web" as const,title:"Web perimeter",description:"Two services, a partial fingerprint, an observed account identifier and a completed service review."},
   {id:"internal" as const,title:"Internal Windows lab",description:"Directory and file services, a recorded identity and a simulated access context; permission review remains open."},
+  {id:"resources" as const,title:"Resource evidence correlation",description:"Two independent hosts, SMB and NFS resources, and different observed and hypothetical facts."},
   {id:"mail" as const,title:"Mail & naming context",description:"FTP, SMTP submission and DNS; a synthetic identity observation with an explicit missing domain parameter."},
 ];
 // All inputs are synthetic. No network communication, credentials or live exploitation.
@@ -14,6 +15,17 @@ export async function createDemo(kind:DemoKind,onCreated:(id:string)=>void):Prom
  const title=demoChoices.find(d=>d.id===kind)!.title;
  const ws=await api.create(`DEMO · ${title} · ${new Date().toISOString().slice(0,19)}`);
  onCreated(ws.id); const w=ws.id;
+ if(kind==="resources"){
+   const a=await api.addHost(w,"192.0.2.40","demo-files-a","Windows (synthetic)");
+   const b=await api.addHost(w,"192.0.2.41","demo-files-b","Linux (synthetic)");
+   await api.addService(w,{host_id:a.id,transport:"tcp",port:445,name:"microsoft-ds",product:"Example SMB",version:"synthetic",state:"open",source:"manual"});
+   await api.addService(w,{host_id:b.id,transport:"tcp",port:2049,name:"nfs",product:"Example NFS",version:"synthetic",state:"open",source:"manual"});
+   await graphApi.entity(w,{host_id:a.id,kind:"share",label:"Example resource A",notes:"Resource ownership review; no access established.",confidence:"observed",provenance:"SIMULATED owner inventory A"});
+   await graphApi.entity(w,{host_id:b.id,kind:"share",label:"Unverified resource B",notes:"Hypothesis only; no verified resource ownership.",confidence:"hypothesis",provenance:"SIMULATED instructor hypothesis B"});
+   await api.observe(w,a.id,"SIMULATED: a resource review should appear for this machine.");
+   await api.observe(w,b.id,"SIMULATED: a hypothetical share does not activate the observed-resource rule. Confirm its source before changing confidence.");
+   return w;
+ }
  const host=await api.addHost(w,kind==="web"?"192.0.2.10":kind==="mail"?"192.0.2.30":"192.0.2.20",kind==="web"?"demo-web":kind==="mail"?"demo-mail":"demo-files",kind==="internal"?"Windows Server (synthetic)":"Linux");
  const addService=(port:number,name:string,product:string,version:string)=>api.addService(w,{host_id:host.id,transport:"tcp",port,name,product,version,state:"open",source:"manual"});
  if(kind==="web"){
