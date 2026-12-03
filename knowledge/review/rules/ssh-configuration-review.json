@@ -1,0 +1,36 @@
+{
+  "id": "ssh-configuration-review",
+  "revision": "2026-12-03.3",
+  "protocols": [
+    "ssh"
+  ],
+  "condition": "open",
+  "priority": 73,
+  "title": "Compare SSH configuration with the approved baseline",
+  "reason": "A configuration observation exists on a machine exposing SSH. Review the provenance and intended policy.",
+  "expected": [
+    "Setting and documented source",
+    "Applicable instance and baseline",
+    "Confirmed difference or unknown"
+  ],
+  "mitre": [],
+  "course": {
+    "title": "Compare SSH configuration with the approved baseline",
+    "concept": "SSH transport, server authentication and user authentication are different layers. Configuration may vary between instances.",
+    "method": [
+      "Determine which service instance the recorded setting describes.",
+      "Compare it to the owner-approved baseline.",
+      "Document uncertainty when the observation cannot be attributed to the endpoint."
+    ],
+    "interpretation": [
+      "A recorded configuration value may be stale.",
+      "Transport encryption does not prove compliant account policy."
+    ],
+    "limits": "Documentation and review of recorded observations only. No access, authorization or vulnerability is inferred.",
+    "source": "https://www.rfc-editor.org/rfc/rfc4251",
+    "htb": "https://academy.hackthebox.com/course/preview/footprinting"
+  },
+  "allEntityKinds": [
+    "configuration"
+  ]
+}

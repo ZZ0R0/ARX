@@ -1,0 +1,38 @@
+{
+  "id": "version-source-gap",
+  "revision": "2026-12-03.3",
+  "protocols": [],
+  "condition": "open",
+  "priority": 60,
+  "title": "Recover missing fingerprint provenance",
+  "reason": "A product and version are recorded without a known source field. The recorded values need provenance before being treated as reliable.",
+  "expected": [
+    "Source or explicit unknown",
+    "Observation date",
+    "Version confidence"
+  ],
+  "mitre": [],
+  "course": {
+    "title": "Recover missing fingerprint provenance",
+    "concept": "A software version is a claim supported by a particular observation. Proxies, package backports and vendor customizations can complicate interpretation.",
+    "method": [
+      "Locate the original recorded source, such as a package inventory or service observation.",
+      "Update metadata only when the source supports it.",
+      "Do not label a version as affected without an authoritative advisory and applicable context."
+    ],
+    "interpretation": [
+      "An unknown source reduces confidence, not necessarily accuracy.",
+      "Version strings alone do not prove vulnerability."
+    ],
+    "limits": "Documentation and review of recorded observations only. No access, authorization or vulnerability is inferred.",
+    "source": "https://csrc.nist.gov/pubs/sp/800/115/final",
+    "htb": "https://academy.hackthebox.com/course/preview/footprinting"
+  },
+  "allPresent": [
+    "product",
+    "version"
+  ],
+  "anyMissing": [
+    "source"
+  ]
+}

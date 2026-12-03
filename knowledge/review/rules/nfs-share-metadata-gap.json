@@ -1,0 +1,39 @@
+{
+  "id": "nfs-share-metadata-gap",
+  "revision": "2026-12-03.3",
+  "protocols": [
+    "nfs"
+  ],
+  "condition": "open",
+  "priority": 64,
+  "title": "Complete NFS resource policy documentation",
+  "reason": "A share is recorded but configuration evidence has not been recorded on this machine.",
+  "expected": [
+    "Export ownership",
+    "Documented configuration or unknown",
+    "Observed permission evidence separately recorded"
+  ],
+  "mitre": [],
+  "course": {
+    "title": "Complete NFS resource policy documentation",
+    "concept": "NFS exports define resource visibility and policy; identity mapping and filesystem authorization remain separate.",
+    "method": [
+      "Review recorded resource documentation and owner-supplied export policy.",
+      "Record relevant configuration provenance when available.",
+      "Keep unknown policy distinct from verified misconfiguration."
+    ],
+    "interpretation": [
+      "A resource name alone does not establish export options.",
+      "No recorded configuration is an evidence gap, not a finding."
+    ],
+    "limits": "Documentation and review of recorded observations only. No access, authorization or vulnerability is inferred.",
+    "source": "https://www.rfc-editor.org/rfc/rfc8881",
+    "htb": "https://academy.hackthebox.com/course/preview/footprinting"
+  },
+  "allEntityKinds": [
+    "share"
+  ],
+  "anyMissingEntityKinds": [
+    "configuration"
+  ]
+}

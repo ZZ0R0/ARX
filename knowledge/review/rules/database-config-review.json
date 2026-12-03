@@ -1,0 +1,40 @@
+{
+  "id": "database-config-review",
+  "revision": "2026-12-03.3",
+  "protocols": [
+    "mysql",
+    "mssql",
+    "postgresql",
+    "oracle"
+  ],
+  "condition": "open",
+  "priority": 67,
+  "title": "Review database configuration attribution",
+  "reason": "Application and configuration observations are present on a database host. Clarify which component each observation describes.",
+  "expected": [
+    "Ownership and boundary",
+    "Baseline and source",
+    "Documented relationship or unknown"
+  ],
+  "mitre": [],
+  "course": {
+    "title": "Review database configuration attribution",
+    "concept": "Database listeners, schemas, applications and access roles have separate lifecycles and administrative owners.",
+    "method": [
+      "Compare saved application and database architecture records.",
+      "Identify the relevant configuration layer and intended baseline.",
+      "Record documented differences and explicitly note unverified relationships."
+    ],
+    "interpretation": [
+      "Co-location does not establish application connectivity.",
+      "Configuration metadata does not prove access or affected software versions."
+    ],
+    "limits": "Documentation and review of recorded observations only. No access, authorization or vulnerability is inferred.",
+    "source": "https://www.postgresql.org/docs/current/runtime-config.html",
+    "htb": "https://academy.hackthebox.com/course/preview/footprinting"
+  },
+  "allEntityKinds": [
+    "application",
+    "configuration"
+  ]
+}

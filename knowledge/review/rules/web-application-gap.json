@@ -1,0 +1,40 @@
+{
+  "id": "web-application-gap",
+  "revision": "2026-12-03.3",
+  "protocols": [
+    "http",
+    "https"
+  ],
+  "condition": "open",
+  "priority": 54,
+  "title": "Complete the application inventory",
+  "reason": "The product and version are recorded but no application entity is observed on this machine.",
+  "expected": [
+    "Application or documented unknown",
+    "Source and boundary"
+  ],
+  "mitre": [],
+  "course": {
+    "title": "Complete the application inventory",
+    "concept": "A web server product is not an application identity. One listener may front multiple applications with different owners.",
+    "method": [
+      "Review existing architectural documentation.",
+      "Record known application names and ownership only where supported.",
+      "Keep unresolved application boundaries explicit."
+    ],
+    "interpretation": [
+      "A product banner alone does not identify a business application.",
+      "No observation does not imply absence."
+    ],
+    "limits": "Documentation and review of recorded observations only. No access, authorization or vulnerability is inferred.",
+    "source": "https://www.rfc-editor.org/rfc/rfc9110",
+    "htb": "https://academy.hackthebox.com/course/preview/footprinting"
+  },
+  "allPresent": [
+    "product",
+    "version"
+  ],
+  "anyMissingEntityKinds": [
+    "application"
+  ]
+}

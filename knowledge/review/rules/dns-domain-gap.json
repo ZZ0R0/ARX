@@ -1,0 +1,35 @@
+{
+  "id": "dns-domain-gap",
+  "revision": "2026-12-03.3",
+  "protocols": [
+    "dns"
+  ],
+  "condition": "open",
+  "priority": 82,
+  "title": "Record missing naming context",
+  "reason": "A DNS endpoint is observed without a confirmed or observed domain label on this machine.",
+  "expected": [
+    "Observed namespace or documented unknown",
+    "Source and scope"
+  ],
+  "mitre": [],
+  "course": {
+    "title": "Record missing naming context",
+    "concept": "DNS server addresses and zone names are independent identifiers. A zone should come from approved inventory or recorded evidence, not from assumptions.",
+    "method": [
+      "Review existing inventory and owner-provided naming documentation.",
+      "Record a domain with the correct provenance if supported.",
+      "Keep the naming context unknown if the evidence is insufficient."
+    ],
+    "interpretation": [
+      "No domain recorded does not mean that no zone exists.",
+      "A hypothesis is not a resolved parameter."
+    ],
+    "limits": "Documentation and review of recorded observations only. No access, authorization or vulnerability is inferred.",
+    "source": "https://www.rfc-editor.org/rfc/rfc1034",
+    "htb": "https://academy.hackthebox.com/course/preview/footprinting"
+  },
+  "anyMissingEntityKinds": [
+    "domain"
+  ]
+}

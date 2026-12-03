@@ -30,3 +30,18 @@ Le résultat est invalidé côté UI dès que le snapshot ou la génération de 
 Les relations intermachines sont des revues de preuve de liens explicitement enregistrés entre deux entités non archivées et observées. Elles ne constituent ni une inférence d'accès, ni une recherche de chemin de compromission. Le moteur ne synthétise pas de commandes offensives. Les packs locaux n'ont pas accès aux processus, secrets, réseau ou stockage de mission.
 
 Les schémas SQLite et les sauvegardes ne sont pas modifiés dans ce lot. Les scénarios JSON sont toujours chargés au build ; les packs documentaires sont chargés à chaud. La couverture complète ATT&CK/STIX, la gestion avancée des contradictions, la conservation de chaque contenu de revue utilisé et les exports avancés restent ouverts dans ROADMAP.md.
+
+## WORKBENCH-22 — Declarative evidence predicates
+
+The bundled catalog contains 37 rules. Every native match now includes `entity_ids`, `relation_ids`, and `reasons`. The frontend checks the returned IDs against the same snapshot and includes the reasons and evidence revisions in the investigation change token. The matching scope is a registered machine, not a particular service: a rule never establishes that an entity belongs to a service simply because it appears on the same host. Cross-machine review remains a separate projection. Existing context reviews may become stale once because their change-token format has evolved.
+
+New bundled rule fields (combined by AND with the existing condition):
+
+| Field | Semantics |
+|---|---|
+| `allEntityKinds` | All listed types have at least one observed or confirmed, non-archived entity on the host. |
+| `anyMissingEntityKinds` | At least one listed type lacks such an entity; absence of evidence only. |
+| `multipleDomainLabels` | `true` requires at least two distinct normalized domain labels, ignoring case and trailing dots. This signals ambiguity, not a proven contradiction. |
+| `relation` | A direct, explicitly recorded same-host edge matching `kind`, `sourceKind` and `targetKind`; direction matters. Both endpoints must be observed or confirmed and non-archived. |
+
+These are bounded built-in review predicates, not a general expression language. Local installable packs retain their metadata-only policy. No changes to the local pack schema. At most 128 entity IDs and 128 relation IDs per match; exceeding this bound fails the projection explicitly. No graph traversal or access inference. The two input snapshots are not yet a unified database transaction.

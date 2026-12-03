@@ -70,3 +70,7 @@ Structure recommandée : objectifs, principe, contexte, méthode de revue, obser
 Le registre vérifie les identifiants, les types, les priorités, les conditions, les références de cours et la cohérence des scénarios au chargement. Les archives de développement contiennent un contrôle statique de ces fichiers. Un fichier invalide doit être corrigé avant distribution. Ne pas utiliser des identifiants réels, secrets ou données de mission dans `knowledge/` ; ce répertoire est destiné à être versionné dans Git.
 
 Les scénarios peuvent aussi décrire des `relations` entre entités référencées par les clés de machines et d’entités ; exemple `knowledge/scenarios/relationship-review.json`. Les relations sont des faits de démonstration, pas des séquences exécutables.
+
+## WORKBENCH-22 additions
+
+For built-in documentation reviews, the new fields `allEntityKinds`, `anyMissingEntityKinds`, `multipleDomainLabels`, and `relation` can be used without editing Rust or React. See `native-review-registry.md`. Examples: `dns-domain-gap.json`, `web-app-configuration.json`, `directory-membership-evidence.json`. Add the matching Markdown files and rebuild. Local hot-loaded packs remain service metadata reviews. The scenario `predicate-review.json` demonstrates the difference between observed and hypothetical facts and explicit relationships; see `workbench-22.md` for the acceptance sequence.

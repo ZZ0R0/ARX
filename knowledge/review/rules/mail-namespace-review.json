@@ -1,0 +1,42 @@
+{
+  "id": "mail-namespace-review",
+  "revision": "2026-12-03.3",
+  "protocols": [
+    "smtp",
+    "submission",
+    "smtps",
+    "imap",
+    "imaps",
+    "pop3",
+    "pop3s"
+  ],
+  "condition": "open",
+  "priority": 74,
+  "title": "Reconcile mail identity and namespace records",
+  "reason": "Identity and domain observations coexist on a machine exposing a mail service. Their association is not assumed.",
+  "expected": [
+    "Namespace and identity provenance",
+    "Documented association or unknown"
+  ],
+  "mitre": [],
+  "course": {
+    "title": "Reconcile mail identity and namespace records",
+    "concept": "Mail addresses, authentication principals and envelope identities can differ. A domain can describe routing, administration or an application namespace.",
+    "method": [
+      "Review the source of the identity and the domain separately.",
+      "Record an explicit relationship only when documented evidence supports it.",
+      "Retain aliases and ambiguities without assuming account validity."
+    ],
+    "interpretation": [
+      "Coexistence on one host does not establish a valid account.",
+      "An email address is not proof of authentication permission."
+    ],
+    "limits": "Documentation and review of recorded observations only. No access, authorization or vulnerability is inferred.",
+    "source": "https://www.rfc-editor.org/rfc/rfc5321",
+    "htb": "https://academy.hackthebox.com/course/preview/footprinting"
+  },
+  "allEntityKinds": [
+    "identity",
+    "domain"
+  ]
+}

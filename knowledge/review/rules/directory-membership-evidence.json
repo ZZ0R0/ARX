@@ -1,0 +1,39 @@
+{
+  "id": "directory-membership-evidence",
+  "revision": "2026-12-03.3",
+  "protocols": [
+    "ldap",
+    "ldaps"
+  ],
+  "condition": "open",
+  "priority": 79,
+  "title": "Review recorded directory membership",
+  "reason": "An explicit identity-to-group membership relation is recorded on this machine. Verify its interpretation and source.",
+  "expected": [
+    "Recorded relationship and source",
+    "Group purpose and boundary",
+    "Known limitations of the evidence"
+  ],
+  "mitre": [],
+  "course": {
+    "title": "Review recorded directory membership",
+    "concept": "Group membership is an identity relationship, distinct from effective permissions. Groups can be nested and policies may contain additional conditions.",
+    "method": [
+      "Inspect the saved membership evidence and its timestamp.",
+      "Record group purpose and scope using approved documentation.",
+      "Keep membership separate from independently verified access decisions."
+    ],
+    "interpretation": [
+      "Direct membership alone does not prove access to a resource.",
+      "A label shared with another system does not establish a common principal."
+    ],
+    "limits": "Documentation and review of recorded observations only. No access, authorization or vulnerability is inferred.",
+    "source": "https://www.rfc-editor.org/rfc/rfc4511",
+    "htb": "https://academy.hackthebox.com/course/preview/footprinting"
+  },
+  "relation": {
+    "kind": "member_of",
+    "sourceKind": "identity",
+    "targetKind": "group"
+  }
+}

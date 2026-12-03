@@ -1,11 +1,11 @@
 import type {Host, Service, Snapshot} from "./workbench";
 import type {GraphEntity, GraphSnapshot} from "./graph-api";
-import type {NativeReview} from "./native-review";
+import type {NativeReview,ReviewMatch} from "./native-review";
 import {canonicalProtocol} from "./protocol-normalization";
 import type {CommandKind,Course} from "./advice-catalog";
 export type Binding={name:string;value:string;source:string};
 export type Template={title:string;syntax:string;command:string|null;missing:string[];note:string};
-export type Advice={id:string;ruleId:string;revision:string;hostId:string;endpoint:string;title:string;reason:string;priority:number;priorityReason:string;facts:string[];bindings:Binding[];expected:string[];course:Course;mitre:string[];template:Template|null;basis:unknown;courseDocument:string;cheatsheetDocument:string|null;origin:string};
+export type Advice={id:string;ruleId:string;revision:string;hostId:string;endpoint:string;title:string;reason:string;priority:number;priorityReason:string;dataGap:boolean;facts:string[];bindings:Binding[];expected:string[];course:Course;mitre:string[];template:Template|null;basis:unknown;courseDocument:string;cheatsheetDocument:string|null;origin:string};
 const normalized=canonicalProtocol;
 const endpoint=(s:Service)=>`${s.transport}:${s.port}`;
 const sorted=<T extends {id:string}>(xs:T[])=>[...xs].sort((a,b)=>a.id.localeCompare(b.id));
@@ -42,25 +42,25 @@ function template(kind:CommandKind|undefined,h:Host,s:Service,domains:GraphEntit
 // Pure projection of the current immutable snapshots. No network, command execution or secret access.
 export function deriveAdvice(snapshot:Snapshot,g:GraphSnapshot,hostId:string,review?:NativeReview):Advice[]{
  const h=snapshot.hosts.find(x=>x.id===hostId);if(!h||!review)return [];
- const entities=observedEntities(g,h.id),identities=entities.filter(e=>e.data.kind==="identity"),domains=entities.filter(e=>e.data.kind==="domain");
+ const entities=observedEntities(g,h.id),domains=entities.filter(e=>e.data.kind==="domain");
  const services=snapshot.services.filter(s=>s.host_id===h.id).sort((a,b)=>endpoint(a).localeCompare(endpoint(b)));
  const result:Advice[]=[];
- const matches=new Map<string,Set<string>>();
- for(const m of review.matches)if(m.host_id===h.id){const set=matches.get(m.endpoint)??new Set<string>();set.add(m.rule_id);matches.set(m.endpoint,set);}
+ const matches=new Map<string,Map<string,ReviewMatch>>();
+ for(const m of review.matches)if(m.host_id===h.id){const set=matches.get(m.endpoint)??new Map<string,ReviewMatch>();set.set(m.rule_id,m);matches.set(m.endpoint,set);}
  for(const s of services) for(const entry of review.rules){
    const r=entry.rule;
-   if(!matches.get(endpoint(s))?.has(r.id))continue;
-   const includeIdentity=r.condition==="identity-observed",includeDomain=r.id==="dns-role"||r.id==="smtp-tls"||includeIdentity;
-   const scoped=sorted(Array.from(new Map([... (includeIdentity?identities:[]),...(includeDomain?domains:[]),...entities.filter(e=>r.condition==="entity-observed"&&r.entityKinds?.includes(e.data.kind))].map(e=>[e.id,e])).values()));
-   // Explicit relations are context only. A matching string or a relation never establishes credentials or scope.
-   const localIds=new Set(entities.map(e=>e.id));const scopedIds=new Set(scoped.map(e=>e.id));
-   const relations=g.relations.filter(x=>localIds.has(x.data.source_id)&&localIds.has(x.data.target_id)&&(scopedIds.has(x.data.source_id)||scopedIds.has(x.data.target_id))).sort((a,b)=>a.id-b.id);
+   const match=matches.get(endpoint(s))?.get(r.id);if(!match)continue;
+   const evidenceIds=new Set(match.entity_ids),relationIds=new Set(match.relation_ids);
+   const scoped=entities.filter(e=>evidenceIds.has(e.id));
+   const relations=g.relations.filter(x=>relationIds.has(x.id)&&evidenceIds.has(x.data.source_id)&&evidenceIds.has(x.data.target_id)).sort((a,b)=>a.id-b.id);
+   // The native projection supplies the evidence. Never substitute other hosts' facts.
+   if(scoped.length!==evidenceIds.size||relations.length!==relationIds.size)continue;
    const bindings:Binding[]=[{name:"address",value:h.address,source:`Host ${h.id}`},{name:"port",value:String(s.port),source:`Service ${endpoint(s)} · ${s.source}`},{name:"protocol",value:s.name||"unknown",source:`Service ${endpoint(s)} · ${s.source}`},{name:"product",value:s.product||"unknown",source:s.source},{name:"version",value:s.version||"unknown",source:s.source},...scoped.map(e=>entityBinding(e,e.data.kind))];
-   const facts=[`${s.name||"unknown"} ${s.port}/${s.transport} · ${s.state} · ${s.source}`,`${s.product||"unknown product"} / ${s.version||"unknown version"}`,...scoped.map(e=>`${e.data.kind}: ${e.data.label} (${e.data.confidence}) — ${e.data.provenance}`),...relations.map(x=>`Recorded relation #${x.id}: ${x.data.kind} · ${x.data.provenance}`)];
+   const facts=[...match.reasons,`${s.name||"unknown"} ${s.port}/${s.transport} · ${s.state} · ${s.source}`,`${s.product||"unknown product"} / ${s.version||"unknown version"}`,...scoped.map(e=>`${e.data.kind}: ${e.data.label} (${e.data.confidence}) — ${e.data.provenance}`),...relations.map(x=>`Recorded relation #${x.id}: ${x.data.kind} · ${x.data.provenance}`)];
    const cmd=template(r.command,h,s,domains);
    const penalty=cmd?.missing.length?15:0;
    const revision=r.revision;
-   result.push({id:`advice:${r.id}:${endpoint(s)}`,ruleId:r.id,revision,hostId:h.id,endpoint:endpoint(s),title:r.title,reason:r.reason,priority:r.priority-penalty,priorityReason:`Base information priority ${r.priority}${penalty?" − 15 (command parameters unresolved)":""}; not a vulnerability score`,facts,bindings,expected:r.expected,course:r.course,mitre:r.mitre,template:cmd,courseDocument:entry.course_markdown,cheatsheetDocument:entry.cheatsheet_markdown,origin:entry.origin,basis:[revision,entry.digest,r.id,h.address,s.name,s.transport,s.port,s.state,s.product,s.version,s.source,scoped.map(e=>[e.id,e.revision,e.data.confidence,e.data.label,e.data.provenance]),relations.map(x=>[x.id,x.data]) ]});
+   result.push({id:`advice:${r.id}:${endpoint(s)}`,ruleId:r.id,revision,hostId:h.id,endpoint:endpoint(s),title:r.title,reason:r.reason,priority:Math.max(0,r.priority-penalty),priorityReason:`Base information priority ${r.priority}${penalty?" − 15 (command parameters unresolved)":""}; not a vulnerability score`,dataGap:r.condition==="missing-fingerprint"||!!r.anyMissing?.length||!!r.anyMissingEntityKinds?.length||!!cmd?.missing.length,facts,bindings,expected:r.expected,course:r.course,mitre:r.mitre,template:cmd,courseDocument:entry.course_markdown,cheatsheetDocument:entry.cheatsheet_markdown,origin:entry.origin,basis:[revision,entry.digest,r.id,h.address,s.name,s.transport,s.port,s.state,s.product,s.version,s.source,match.reasons,scoped.map(e=>[e.id,e.revision,e.data.confidence,e.data.label,e.data.provenance]),relations.map(x=>[x.id,x.data]) ]});
  }
  return result.sort((a,b)=>b.priority-a.priority||a.id.localeCompare(b.id));
 }

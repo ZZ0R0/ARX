@@ -10,13 +10,13 @@ export async function loadReviewCatalog():Promise<ReviewCatalog>{
  const ids=new Set<string>();for(const entry of result.rules){if(!entry.rule?.id||ids.has(entry.rule.id)||typeof entry.course_markdown!=="string"||!entry.digest)throw new Error("Invalid course catalog entry");ids.add(entry.rule.id);}
  return result;
 }
-export type ReviewMatch={host_id:string;endpoint:string;rule_id:string};
+export type ReviewMatch={host_id:string;endpoint:string;rule_id:string;entity_ids:string[];relation_ids:number[];reasons:string[]};
 export type RelationReview={id:number;source_host:string;target_host:string;facts:string[];basis:unknown};
 export type NativeReview={schema_version:1;directory:string;warnings:string[];rules:RegisteredRule[];matches:ReviewMatch[];relations:RelationReview[]};
 export async function nativeReview(snapshot:Snapshot,graph:GraphSnapshot):Promise<NativeReview>{
  const result=await invoke<NativeReview>("review_context",{snapshot,graph});
  if(result.schema_version!==1||typeof result.directory!=="string"||!Array.isArray(result.warnings)||!Array.isArray(result.rules)||!Array.isArray(result.matches)||!Array.isArray(result.relations))throw new Error("Unsupported native review contract");
  const ids=new Set<string>();for(const entry of result.rules){if(!entry.rule||!entry.rule.id||ids.has(entry.rule.id)||!entry.digest||typeof entry.course_markdown!=="string")throw new Error("Invalid native rule registry");ids.add(entry.rule.id);}
- if(result.matches.some(m=>!ids.has(m.rule_id)))throw new Error("Native match references an unknown rule");
+ if(result.matches.some(m=>!ids.has(m.rule_id)||!Array.isArray(m.entity_ids)||!Array.isArray(m.relation_ids)||!Array.isArray(m.reasons)))throw new Error("Native match references an unknown rule");
  return result;
 }

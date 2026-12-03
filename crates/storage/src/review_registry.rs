@@ -12,6 +12,7 @@ use std::{
 const MAX_PACK: usize = 1024 * 1024;
 const MAX_RULES: usize = 128;
 const MAX_MATCHES: usize = 4096;
+const MAX_RULE_EVIDENCE: usize = 128;
 fn invalid(s: impl Into<String>) -> AppError {
     AppError::new(ErrorCode::InvalidInput, s)
 }
@@ -25,6 +26,13 @@ struct Course {
     limits: String,
     source: String,
     htb: String,
+}
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct RelationPredicate {
+    kind: String,
+    source_kind: String,
+    target_kind: String,
 }
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -47,6 +55,14 @@ struct Rule {
     all_present: Vec<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     any_missing: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    all_entity_kinds: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    any_missing_entity_kinds: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    multiple_domain_labels: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    relation: Option<RelationPredicate>,
 }
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -76,6 +92,9 @@ struct Match {
     host_id: String,
     endpoint: String,
     rule_id: String,
+    entity_ids: Vec<String>,
+    relation_ids: Vec<i64>,
+    reasons: Vec<String>,
 }
 #[derive(Serialize)]
 struct RelationReview {
@@ -171,6 +190,30 @@ fn validate(e: &Entry, local: bool) -> Result<(), AppError> {
     {
         return Err(invalid("Invalid review rule metadata"));
     }
+    let kind_list = |v: &Vec<String>| {
+        v.len() <= 16
+            && v.iter().all(|k| kinds.contains(&k.as_str()))
+            && v.iter().collect::<BTreeSet<_>>().len() == v.len()
+    };
+    if !kind_list(&r.all_entity_kinds)
+        || !kind_list(&r.any_missing_entity_kinds)
+        || r.multiple_domain_labels == Some(false)
+        || r.relation.as_ref().is_some_and(|p| {
+            !kinds.contains(&p.source_kind.as_str())
+                || !kinds.contains(&p.target_kind.as_str())
+                || !matches!(
+                    p.kind.as_str(),
+                    "associated_with"
+                        | "member_of"
+                        | "belongs_to"
+                        | "observed_in"
+                        | "depends_on"
+                        | "references"
+                )
+        })
+    {
+        return Err(invalid("Invalid declarative review predicate"));
+    }
     if r.command.as_ref().is_some_and(|s| {
         !matches!(
             s.as_str(),
@@ -183,6 +226,10 @@ fn validate(e: &Entry, local: bool) -> Result<(), AppError> {
         && ((!r.id.starts_with("local-") || r.id.len() <= 6)
             || r.command.is_some()
             || r.entity_kinds.is_some()
+            || !r.all_entity_kinds.is_empty()
+            || !r.any_missing_entity_kinds.is_empty()
+            || r.multiple_domain_labels.is_some()
+            || r.relation.is_some()
             || !matches!(r.condition.as_str(), "open" | "missing-fingerprint"))
     {
         return Err(invalid(
@@ -426,24 +473,178 @@ fn field_value<'a>(s: &'a Service, f: &str) -> &'a str {
 fn known(s: &str) -> bool {
     !s.trim().is_empty() && !s.trim().eq_ignore_ascii_case("unknown")
 }
-fn applies(r: &Rule, s: &Service, entities: &[&GraphEntity]) -> bool {
-    s.state == "open"
-        && (r.protocols.is_empty()
-            || r.protocols
+// These are direct recorded relationships, never inferred connectivity or access.
+struct LocalRelation<'a> {
+    id: i64,
+    kind: &'a str,
+    source: &'a GraphEntity,
+    target: &'a GraphEntity,
+}
+struct HostFacts<'a> {
+    entities: Vec<&'a GraphEntity>,
+    kinds: BTreeSet<&'a str>,
+    domains: BTreeSet<String>,
+    relations: Vec<LocalRelation<'a>>,
+}
+impl<'a> HostFacts<'a> {
+    fn new() -> Self {
+        Self {
+            entities: Vec::new(),
+            kinds: BTreeSet::new(),
+            domains: BTreeSet::new(),
+            relations: Vec::new(),
+        }
+    }
+    fn add(&mut self, e: &'a GraphEntity) {
+        self.kinds.insert(e.data.kind.as_str());
+        if e.data.kind == "domain" {
+            self.domains.insert(
+                e.data
+                    .label
+                    .trim()
+                    .trim_end_matches('.')
+                    .to_ascii_lowercase(),
+            );
+        }
+        self.entities.push(e);
+    }
+}
+fn match_rule(
+    r: &Rule,
+    s: &Service,
+    f: &HostFacts<'_>,
+) -> Option<(Vec<String>, Vec<i64>, Vec<String>)> {
+    if s.state != "open"
+        || (!r.protocols.is_empty()
+            && !r
+                .protocols
                 .iter()
                 .any(|p| canonical(p) == canonical(&s.name)))
-        && (match r.condition.as_str() {
-            "open" => true,
-            "missing-fingerprint" => [&s.name, &s.product, &s.version].iter().any(|v| !known(v)),
-            "identity-observed" => entities.iter().any(|e| e.data.kind == "identity"),
-            "entity-observed" => r
-                .entity_kinds
-                .as_ref()
-                .is_some_and(|k| entities.iter().any(|e| k.contains(&e.data.kind))),
-            _ => false,
-        })
-        && r.all_present.iter().all(|f| known(field_value(s, f)))
-        && (r.any_missing.is_empty() || r.any_missing.iter().any(|f| !known(field_value(s, f))))
+    {
+        return None;
+    }
+    let mut reasons = vec!["Recorded open service matches protocol filter".into()];
+    let mut selected = BTreeSet::<&str>::new();
+    let mut selected_kinds = BTreeSet::<&str>::new();
+    match r.condition.as_str() {
+        "open" => {}
+        "missing-fingerprint" => {
+            if [&s.name, &s.product, &s.version].iter().all(|v| known(v)) {
+                return None;
+            }
+            reasons.push("Fingerprint has missing fields".into());
+        }
+        "identity-observed" => {
+            if !f.kinds.contains("identity") {
+                return None;
+            }
+            selected_kinds.insert("identity");
+            reasons.push("Identity recorded on this machine".into());
+        }
+        "entity-observed" => {
+            let k = r.entity_kinds.as_ref()?;
+            if !k.iter().any(|x| f.kinds.contains(x.as_str())) {
+                return None;
+            }
+            selected_kinds.extend(k.iter().map(String::as_str));
+            reasons.push("Observed entity kind matches".into());
+        }
+        _ => return None,
+    }
+    if !r.all_present.iter().all(|k| known(field_value(s, k)))
+        || (!r.any_missing.is_empty() && !r.any_missing.iter().any(|k| !known(field_value(s, k))))
+    {
+        return None;
+    }
+    if !r.all_present.is_empty() {
+        reasons.push(format!(
+            "Recorded metadata present: {}",
+            r.all_present.join(", ")
+        ));
+    }
+    if !r.any_missing.is_empty() {
+        reasons.push(format!(
+            "Metadata not recorded: {}",
+            r.any_missing
+                .iter()
+                .filter(|k| !known(field_value(s, k)))
+                .cloned()
+                .collect::<Vec<_>>()
+                .join(", ")
+        ));
+    }
+    if !r
+        .all_entity_kinds
+        .iter()
+        .all(|k| f.kinds.contains(k.as_str()))
+    {
+        return None;
+    }
+    if !r.all_entity_kinds.is_empty() {
+        selected_kinds.extend(r.all_entity_kinds.iter().map(String::as_str));
+        reasons.push(format!(
+            "All observed kinds present: {}",
+            r.all_entity_kinds.join(", ")
+        ));
+    }
+    if !r.any_missing_entity_kinds.is_empty() {
+        let missing: Vec<_> = r
+            .any_missing_entity_kinds
+            .iter()
+            .filter(|k| !f.kinds.contains(k.as_str()))
+            .cloned()
+            .collect();
+        if missing.is_empty() {
+            return None;
+        }
+        reasons.push(format!(
+            "Not recorded on this machine: {} (absence of evidence only)",
+            missing.join(", ")
+        ));
+        selected_kinds.extend(r.any_missing_entity_kinds.iter().map(String::as_str));
+    }
+    if r.multiple_domain_labels == Some(true) {
+        if f.domains.len() < 2 {
+            return None;
+        }
+        selected_kinds.insert("domain");
+        reasons.push("Multiple distinct recorded domain labels; review their roles, not an asserted contradiction".into());
+    }
+    let mut relation_ids = Vec::new();
+    if let Some(p) = &r.relation {
+        for rel in &f.relations {
+            if rel.kind == p.kind.as_str()
+                && rel.source.data.kind == p.source_kind
+                && rel.target.data.kind == p.target_kind
+            {
+                relation_ids.push(rel.id);
+                selected.insert(rel.source.id.as_str());
+                selected.insert(rel.target.id.as_str());
+            }
+        }
+        if relation_ids.is_empty() {
+            return None;
+        }
+        reasons.push(format!(
+            "Explicit local relation: {} → {} ({})",
+            p.source_kind, p.target_kind, p.kind
+        ));
+    }
+    if matches!(r.id.as_str(), "dns-role" | "smtp-tls") || r.condition == "identity-observed" {
+        selected_kinds.insert("domain");
+    }
+    for e in &f.entities {
+        if selected_kinds.contains(e.data.kind.as_str()) {
+            selected.insert(e.id.as_str());
+        }
+    }
+    // Never return a silently truncated match: caller checks the evidence bound.
+    relation_ids.sort_unstable();
+    Some((
+        selected.into_iter().map(str::to_owned).collect(),
+        relation_ids,
+        reasons,
+    ))
 }
 /// Evaluate the same immutable snapshot pair used by the UI. No inferred edges, access, or mutation.
 pub fn evaluate_review(
@@ -472,25 +673,60 @@ pub fn evaluate_review(
         .filter(|e| observed(e))
         .map(|e| (e.id.as_str(), e))
         .collect();
-    let mut local: BTreeMap<String, Vec<&GraphEntity>> = BTreeMap::new();
+    let mut local: BTreeMap<String, HostFacts<'_>> = BTreeMap::new();
     for e in entities.values() {
         if let Some(h) = e.data.host_id.as_ref() {
-            local.entry(h.to_string()).or_default().push(*e);
+            local
+                .entry(h.to_string())
+                .or_insert_with(HostFacts::new)
+                .add(*e);
         }
     }
+    for r in &graph.relations {
+        let (Some(a), Some(b)) = (
+            entities.get(r.data.source_id.as_str()),
+            entities.get(r.data.target_id.as_str()),
+        ) else {
+            continue;
+        };
+        let (Some(ah), Some(bh)) = (a.data.host_id.as_ref(), b.data.host_id.as_ref()) else {
+            continue;
+        };
+        if ah != bh {
+            continue;
+        }
+        if let Some(f) = local.get_mut(&ah.to_string()) {
+            f.relations.push(LocalRelation {
+                id: r.id,
+                kind: r.data.kind.as_str(),
+                source: *a,
+                target: *b,
+            });
+        }
+    }
+    let empty = HostFacts::new();
     let mut matches = Vec::new();
     for s in &snapshot.services {
         let h = s.host_id.to_string();
         if !hosts.contains_key(&h) {
             return Err(invalid("Service references unknown host"));
         }
-        let scoped = local.get(&h).map(Vec::as_slice).unwrap_or(&[]);
+        let scoped = local.get(&h).unwrap_or(&empty);
         for (key, r) in &registry {
-            if applies(&r.entry.rule, s, scoped) {
+            if let Some((entity_ids, relation_ids, reasons)) = match_rule(&r.entry.rule, s, scoped)
+            {
+                if entity_ids.len() > MAX_RULE_EVIDENCE || relation_ids.len() > MAX_RULE_EVIDENCE {
+                    return Err(invalid(
+                        "Review evidence limit exceeded; narrow the assessment snapshot",
+                    ));
+                }
                 matches.push(Match {
                     host_id: h.clone(),
                     endpoint: format!("{}:{}", s.transport, s.port),
                     rule_id: key.clone(),
+                    entity_ids,
+                    relation_ids,
+                    reasons,
                 });
                 if matches.len() > MAX_MATCHES {
                     return Err(invalid("Review match limit exceeded"));

@@ -1,0 +1,34 @@
+{
+  "id": "dns-domain-label-review",
+  "revision": "2026-12-03.3",
+  "protocols": [
+    "dns"
+  ],
+  "condition": "open",
+  "priority": 95,
+  "title": "Reconcile multiple DNS namespace observations",
+  "reason": "More than one distinct domain label is recorded on this machine. Their roles must be distinguished before binding a single domain parameter.",
+  "expected": [
+    "Role and source for each namespace",
+    "Any unresolved ambiguity",
+    "Corrections backed by evidence"
+  ],
+  "mitre": [],
+  "course": {
+    "title": "Reconcile multiple DNS namespace observations",
+    "concept": "A server can legitimately serve multiple zones. A DNS suffix, an authoritative zone, an application virtual host and a directory naming context are separate concepts.",
+    "method": [
+      "Compare the recorded names, their sources and observation dates.",
+      "Label each name by its documented role; retain multiple names if they are valid.",
+      "Revise or archive an observation only when the evidence supports the change."
+    ],
+    "interpretation": [
+      "Case differences and a final root dot do not create different DNS names.",
+      "Several distinct names do not prove a contradiction or expanded authorization."
+    ],
+    "limits": "Documentation and review of recorded observations only. No access, authorization or vulnerability is inferred.",
+    "source": "https://www.rfc-editor.org/rfc/rfc1034",
+    "htb": "https://academy.hackthebox.com/course/preview/footprinting"
+  },
+  "multipleDomainLabels": true
+}

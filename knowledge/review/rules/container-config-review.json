@@ -1,0 +1,39 @@
+{
+  "id": "container-config-review",
+  "revision": "2026-12-03.3",
+  "protocols": [
+    "docker",
+    "kubernetes",
+    "kube-apiserver"
+  ],
+  "condition": "open",
+  "priority": 70,
+  "title": "Review management-plane configuration evidence",
+  "reason": "Application and configuration observations coexist with a recorded management endpoint. Clarify the intended administrative boundary.",
+  "expected": [
+    "Configuration ownership",
+    "Management boundary",
+    "Source and uncertainty"
+  ],
+  "mitre": [],
+  "course": {
+    "title": "Review management-plane configuration evidence",
+    "concept": "Container runtime APIs and workload applications belong to different trust boundaries. Cluster configuration can vary by component and namespace.",
+    "method": [
+      "Identify the configuration component from existing evidence.",
+      "Compare the documented administrative boundary to the intended architecture.",
+      "Keep observed workloads separate from management-plane authorization."
+    ],
+    "interpretation": [
+      "A management endpoint does not imply control of workloads.",
+      "A configuration observation is not a verified privilege."
+    ],
+    "limits": "Documentation and review of recorded observations only. No access, authorization or vulnerability is inferred.",
+    "source": "https://kubernetes.io/docs/concepts/security/",
+    "htb": "https://academy.hackthebox.com/course/preview/footprinting"
+  },
+  "allEntityKinds": [
+    "application",
+    "configuration"
+  ]
+}

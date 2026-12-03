@@ -157,3 +157,10 @@ Independent native course registry, searchable course and cheatsheet reading sur
 - RC17-04: production CSP with local IPC, separate Vite development policy; actual WebView validation outstanding.
 - RC17-06: optional native Debian package build path, no signing, no artifact bundled here. Add Linux distribution guide and release acceptance checklist.
 - P0 remaining: actual Rust/Tauri compilation and desktop/package acceptance, expanded native context evaluation, curriculum and reference coverage. Do not mark stable before acceptance. No automatic collector or exploit execution added; PDF/DOCX remain deferred.
+
+### WORKBENCH-22 — Evidence-driven context
+
+- CTX15-04: bounded bundled conjunctions over observed entity kinds, missing kinds, distinct namespace labels and typed direct local relations. Match reasons and exact evidence IDs originate in Rust; the UI validates these against its snapshots. Partial grammar only; no transactionally unified snapshot.
+- CTX15-06: explicit missing-information filter and evidence-dependent invalidation; current frontend scoring remains. Existing review change tokens may invalidate once after update.
+- K16-05: 12 new review topics (37 total) and corresponding original Markdown courses/cheatsheets; eighth synthetic scenario with explicit positive/negative acceptance steps. This is not exhaustive certification coverage.
+- Next P0: run the existing acceptance sequence locally, resolve compilation/runtime defects, then prioritize remaining native context performance and acquisition. P1: distribution build and independent security review. No stable release claim.

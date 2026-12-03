@@ -1,0 +1,38 @@
+{
+  "id": "smb-file-relation",
+  "revision": "2026-12-03.3",
+  "protocols": [
+    "smb"
+  ],
+  "condition": "open",
+  "priority": 75,
+  "title": "Review file and share evidence",
+  "reason": "A recorded file-to-share relationship exists locally. Review the documented resource boundary.",
+  "expected": [
+    "Resource relationship provenance",
+    "Documented ownership",
+    "Any verified access outcome separately recorded"
+  ],
+  "mitre": [],
+  "course": {
+    "title": "Review file and share evidence",
+    "concept": "A share exposes a namespace while the underlying filesystem retains its own access policy. A file record and its parent share are distinct resources.",
+    "method": [
+      "Reconcile the recorded path and share with the documented resource inventory.",
+      "Identify the source of the ownership or location evidence.",
+      "Record permission observations separately from location."
+    ],
+    "interpretation": [
+      "A recorded file path does not prove readability or write access.",
+      "A share can contain objects with different permissions."
+    ],
+    "limits": "Documentation and review of recorded observations only. No access, authorization or vulnerability is inferred.",
+    "source": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-smb2/",
+    "htb": "https://academy.hackthebox.com/course/preview/footprinting"
+  },
+  "relation": {
+    "kind": "belongs_to",
+    "sourceKind": "file",
+    "targetKind": "share"
+  }
+}

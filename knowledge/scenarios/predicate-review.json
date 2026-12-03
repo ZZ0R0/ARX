@@ -1,0 +1,180 @@
+{
+  "schema_version": 1,
+  "id": "predicate-review",
+  "title": "Context predicates walkthrough",
+  "description": "Two synthetic machines demonstrate explicit relationships, missing facts, and namespace ambiguity. No network activity.",
+  "hosts": [
+    {
+      "key": "mail",
+      "address": "192.0.2.81",
+      "label": "DEMO-MAIL",
+      "os": "Linux (synthetic)",
+      "services": [
+        {
+          "port": 53,
+          "transport": "tcp",
+          "name": "dns",
+          "product": "Example service",
+          "version": "1.0",
+          "state": "open"
+        },
+        {
+          "port": 587,
+          "transport": "tcp",
+          "name": "submission",
+          "product": "Example service",
+          "version": "1.0",
+          "state": "open"
+        },
+        {
+          "port": 443,
+          "transport": "tcp",
+          "name": "https",
+          "product": "Example service",
+          "version": "1.0",
+          "state": "open"
+        }
+      ],
+      "entities": [
+        {
+          "key": "domain-a",
+          "kind": "domain",
+          "label": "alpha.example.test",
+          "notes": "Synthetic training observation.",
+          "provenance": "SIMULATED instructor inventory",
+          "confidence": "observed"
+        },
+        {
+          "key": "domain-b",
+          "kind": "domain",
+          "label": "beta.example.test",
+          "notes": "Synthetic training observation.",
+          "provenance": "SIMULATED instructor inventory",
+          "confidence": "observed"
+        },
+        {
+          "key": "domain-duplicate",
+          "kind": "domain",
+          "label": "ALPHA.EXAMPLE.TEST.",
+          "notes": "Synthetic training observation.",
+          "provenance": "SIMULATED instructor inventory",
+          "confidence": "observed"
+        },
+        {
+          "key": "identity",
+          "kind": "identity",
+          "label": "demo-reader",
+          "notes": "Synthetic training observation.",
+          "provenance": "SIMULATED instructor inventory",
+          "confidence": "observed"
+        },
+        {
+          "key": "application",
+          "kind": "application",
+          "label": "Demo web",
+          "notes": "Synthetic training observation.",
+          "provenance": "SIMULATED instructor inventory",
+          "confidence": "observed"
+        },
+        {
+          "key": "configuration",
+          "kind": "configuration",
+          "label": "Documented web configuration",
+          "notes": "Synthetic training observation.",
+          "provenance": "SIMULATED instructor inventory",
+          "confidence": "hypothesis"
+        }
+      ],
+      "observations": [
+        "SIMULATED: configuration hypothesis is not evidence"
+      ]
+    },
+    {
+      "key": "directory",
+      "address": "192.0.2.82",
+      "label": "DEMO-DIRECTORY",
+      "os": "Windows (synthetic)",
+      "services": [
+        {
+          "port": 389,
+          "transport": "tcp",
+          "name": "ldap",
+          "product": "Example service",
+          "version": "1.0",
+          "state": "open"
+        },
+        {
+          "port": 445,
+          "transport": "tcp",
+          "name": "microsoft-ds",
+          "product": "Example service",
+          "version": "1.0",
+          "state": "open"
+        },
+        {
+          "port": 53,
+          "transport": "tcp",
+          "name": "dns",
+          "product": "Example service",
+          "version": "1.0",
+          "state": "open"
+        }
+      ],
+      "entities": [
+        {
+          "key": "identity",
+          "kind": "identity",
+          "label": "demo-reader",
+          "notes": "Synthetic training observation.",
+          "provenance": "SIMULATED instructor inventory",
+          "confidence": "observed"
+        },
+        {
+          "key": "group",
+          "kind": "group",
+          "label": "Demo readers",
+          "notes": "Synthetic training observation.",
+          "provenance": "SIMULATED instructor inventory",
+          "confidence": "observed"
+        },
+        {
+          "key": "share",
+          "kind": "share",
+          "label": "Demo documents",
+          "notes": "Synthetic training observation.",
+          "provenance": "SIMULATED instructor inventory",
+          "confidence": "observed"
+        },
+        {
+          "key": "file",
+          "kind": "file",
+          "label": "Demo notice",
+          "notes": "Synthetic training observation.",
+          "provenance": "SIMULATED instructor inventory",
+          "confidence": "observed"
+        }
+      ],
+      "observations": [
+        "SIMULATED: direct relationships below are recorded"
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "source_host": "directory",
+      "source_entity": "identity",
+      "target_host": "directory",
+      "target_entity": "group",
+      "kind": "member_of",
+      "provenance": "SIMULATED membership inventory"
+    },
+    {
+      "source_host": "directory",
+      "source_entity": "file",
+      "target_host": "directory",
+      "target_entity": "share",
+      "kind": "belongs_to",
+      "provenance": "SIMULATED resource inventory"
+    }
+  ]
+}
