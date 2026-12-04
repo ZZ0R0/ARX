@@ -192,7 +192,25 @@
                     "source"
                   ]
                 }
+              },
+              "metadataEvidence": {
+                "enum": [
+                  "http",
+                  "certificate"
+                ]
+              },
+              "metadataMissing": {
+                "enum": [
+                  "http",
+                  "certificate"
+                ]
               }
+            },
+            "not": {
+              "required": [
+                "metadataEvidence",
+                "metadataMissing"
+              ]
             }
           },
           "course_markdown": {

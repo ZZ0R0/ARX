@@ -18,6 +18,19 @@ fn store(state: &StoreState) -> Result<&Store, AppError> {
 }
 
 mod environment;
+mod offline_certificate;
+
+#[tauri::command]
+async fn inspect_public_certificate(pem: String) -> Result<String, AppError> {
+    tauri::async_runtime::spawn_blocking(move || offline_certificate::inspect(pem))
+        .await
+        .map_err(|_| {
+            AppError::new(
+                arx_contracts::ErrorCode::Internal,
+                "Certificate inspection worker failed",
+            )
+        })?
+}
 
 #[tauri::command]
 async fn local_environment() -> Result<serde_json::Value, AppError> {
@@ -854,6 +867,7 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            inspect_public_certificate,
             local_environment,
             app_diagnostics,
             runtime_diagnostics,

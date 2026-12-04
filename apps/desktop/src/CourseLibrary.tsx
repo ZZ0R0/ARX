@@ -1,4 +1,5 @@
 import {useEffect,useMemo,useRef,useState} from "react";
+import {AdvisoryReview} from './AdvisoryReview';
 import {ReviewPackImport} from "./ReviewPackImport";
 import {loadReviewCatalog} from "./native-review";
 import type {ReviewCatalog} from "./native-review";
@@ -30,6 +31,7 @@ export function CourseLibrary({observed,onReference}:{observed:string[];onRefere
   {(query||protocol||contextOnly||referenceOnly)&&<button className="quiet-action" onClick={()=>{setQuery("");setProtocol("");setContextOnly(false);setReferenceOnly(false);}}>Clear filters</button>}
   <div className="library-split"><aside className="library-index" aria-label="Courses"><p className="subtle">{catalog?`${filtered.length} of ${catalog.rules.length} topics`:"Loading courses…"}</p>{filtered.map(e=><button type="button" className={`library-topic ${e.rule.id===current?.rule.id?"selected":""}`} aria-pressed={e.rule.id===current?.rule.id} key={e.rule.id} onClick={()=>{setSelected(e.rule.id);setDocument("course");}}><strong>{e.rule.course.title}</strong><small>{e.rule.protocols.length?e.rule.protocols.join(" · "):"General"}</small></button>)}{catalog&&!filtered.length&&<p>No courses match. Change the filters.</p>}</aside>
   <article className="library-reading">{current?<><div className="library-reading-head"><div><p className="subtle">{current.origin} · {current.rule.revision}</p><h2>{current.rule.course.title}</h2></div><div className="library-tabs"><button aria-pressed={document==="course"||!current.cheatsheet_markdown} onClick={()=>setDocument("course")}>Course</button><button aria-pressed={document==="cheatsheet"&&!!current.cheatsheet_markdown} disabled={!current.cheatsheet_markdown} onClick={()=>setDocument("cheatsheet")}>Cheatsheet</button></div></div><CourseDocument key={`${current.rule.id}:${document}`} source={document==="cheatsheet"&&current.cheatsheet_markdown?current.cheatsheet_markdown:current.course_markdown}/><details className="library-details"><summary>Sources & revision</summary><p>{current.rule.course.source}</p><p>{current.rule.course.htb}</p><p className="subtle">SHA-256: {current.digest}</p>{current.rule.mitre.length>0&&<><p>Related ATT&amp;CK references (not an observed technique):</p>{current.rule.mitre.map(id=><button className="quiet-action" key={id} onClick={()=>onReference(id)}>{id} in reference library</button>)}</>}</details></>:<p className="subtle">Select a course to read it here.</p>}</article></div>
+  <AdvisoryReview/>
   <details className="library-details"><summary>Manage local course packs</summary><p className="subtle">{catalog?.directory??"Local configuration directory"}</p><ReviewPackImport disabled={false} onInstalled={reload}/>{catalog?.warnings.map((w,i)=><p className="pipe-warning" key={i}>{w}</p>)}</details>
  </div>;
 }

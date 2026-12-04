@@ -17,6 +17,7 @@ mod report;
 mod report_drafts;
 mod review;
 mod review_registry;
+mod review_templates;
 mod service_history;
 mod studio;
 use arx_contracts::{

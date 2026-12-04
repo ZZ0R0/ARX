@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "id": "metadata-gap-transition",
+  "title": "Metadata gap to reviewed evidence",
+  "description": "Two synthetic endpoints demonstrate how missing metadata reviews are replaced by evidence interpretation reviews after confirmation. No network traffic.",
+  "hosts": [
+    {
+      "key": "demo-meta-a",
+      "label": "DEMO-META-A",
+      "address": "192.0.2.93",
+      "os": "Synthetic",
+      "services": [
+        {
+          "port": 443,
+          "transport": "tcp",
+          "name": "https",
+          "product": "Example Gateway",
+          "version": "1.0",
+          "state": "open"
+        },
+        {
+          "port": 8443,
+          "transport": "tcp",
+          "name": "https",
+          "product": "Example Gateway",
+          "version": "1.0",
+          "state": "open"
+        }
+      ],
+      "entities": [],
+      "observations": [
+        "SIMULATED: No HTTP or TLS record initially; import the synthetic header excerpt and public certificate on TCP 443."
+      ]
+    },
+    {
+      "key": "demo-meta-b",
+      "label": "DEMO-META-B",
+      "address": "192.0.2.94",
+      "os": "Synthetic",
+      "services": [
+        {
+          "port": 443,
+          "transport": "tcp",
+          "name": "https",
+          "product": "Example Gateway",
+          "version": "1.0",
+          "state": "open"
+        },
+        {
+          "port": 8443,
+          "transport": "tcp",
+          "name": "https",
+          "product": "Example Gateway",
+          "version": "1.0",
+          "state": "open"
+        }
+      ],
+      "entities": [
+        {
+          "key": "cert",
+          "kind": "other",
+          "label": "Certificate metadata (tcp:443)",
+          "confidence": "hypothesis",
+          "notes": "Unconfirmed example record.",
+          "provenance": "SIMULATED: reviewed local excerpt"
+        }
+      ],
+      "observations": [
+        "SIMULATED: Offline metadata review example."
+      ]
+    }
+  ]
+}

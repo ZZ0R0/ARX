@@ -1,0 +1,38 @@
+{
+  "id": "http-record-gap",
+  "revision": "2026-12-04.2",
+  "protocols": [
+    "http",
+    "https",
+    "http-alt",
+    "https-alt",
+    "http-proxy"
+  ],
+  "condition": "open",
+  "priority": 74,
+  "title": "Collect reviewed HTTP response metadata",
+  "reason": "No reviewed descriptive metadata record exists for this endpoint. Record a collected excerpt or explicitly document why it is unavailable.",
+  "expected": [
+    "Reviewed metadata associated with the selected endpoint",
+    "Provenance and limitations, or documented unavailable evidence"
+  ],
+  "course": {
+    "title": "Collect reviewed HTTP response metadata",
+    "concept": "A captured response describes one transaction. A policy header can be supplied by an intermediary and does not prove a policy works.",
+    "method": [
+      "Select the exact recorded service.",
+      "Use Import structured discoveries and choose the matching local metadata format.",
+      "Review the proposed facts and record their source before saving."
+    ],
+    "interpretation": [
+      "A status code is not an authorization proof.",
+      "An absent field in one response is not a global property.",
+      "A media type describes the representation, not the application implementation."
+    ],
+    "limits": "An absent record is not a missing security control. No automatic network collection or vulnerability inference.",
+    "source": "https://www.rfc-editor.org/rfc/rfc9110",
+    "htb": "https://academy.hackthebox.com/"
+  },
+  "mitre": [],
+  "metadataMissing": "http"
+}

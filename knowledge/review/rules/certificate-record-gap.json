@@ -1,0 +1,40 @@
+{
+  "id": "certificate-record-gap",
+  "revision": "2026-12-04.2",
+  "protocols": [
+    "https",
+    "https-alt",
+    "smtps",
+    "ldaps",
+    "imaps",
+    "pop3s",
+    "ftps"
+  ],
+  "condition": "open",
+  "priority": 72,
+  "title": "Collect reviewed certificate metadata",
+  "reason": "No reviewed descriptive metadata record exists for this endpoint. Record a collected excerpt or explicitly document why it is unavailable.",
+  "expected": [
+    "Reviewed metadata associated with the selected endpoint",
+    "Provenance and limitations, or documented unavailable evidence"
+  ],
+  "course": {
+    "title": "Collect reviewed certificate metadata",
+    "concept": "A certificate validity interval and fingerprint describe a certificate, not the complete trust decision. Dates alone cannot establish identity or chain validation.",
+    "method": [
+      "Select the exact recorded service.",
+      "Use Import structured discoveries and choose the matching local metadata format.",
+      "Review the proposed facts and record their source before saving."
+    ],
+    "interpretation": [
+      "A fingerprint identifies certificate bytes only if independently calculated from those bytes.",
+      "A reported date is not a verified current validity state.",
+      "A changed fingerprint can reflect legitimate rotation."
+    ],
+    "limits": "An absent record is not a missing security control. No automatic network collection or vulnerability inference.",
+    "source": "https://www.rfc-editor.org/rfc/rfc5280",
+    "htb": "https://academy.hackthebox.com/"
+  },
+  "mitre": [],
+  "metadataMissing": "certificate"
+}

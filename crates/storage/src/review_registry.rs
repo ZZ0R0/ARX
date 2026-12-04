@@ -66,6 +66,8 @@ struct Rule {
     relation: Option<RelationPredicate>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     metadata_evidence: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    metadata_missing: Option<String>,
 }
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -98,6 +100,10 @@ struct Match {
     entity_ids: Vec<String>,
     relation_ids: Vec<i64>,
     reasons: Vec<String>,
+    template: Option<super::review_templates::Template>,
+    priority: u8,
+    priority_reason: String,
+    data_gap: bool,
 }
 #[derive(Serialize)]
 struct RelationReview {
@@ -225,16 +231,18 @@ fn validate(e: &Entry, local: bool) -> Result<(), AppError> {
     }) {
         return Err(invalid("Unknown bundled diagnostic template"));
     }
-    if r.metadata_evidence
-        .as_ref()
-        .is_some_and(|v| !matches!(v.as_str(), "http" | "certificate"))
+    if [&r.metadata_evidence, &r.metadata_missing].iter().any(|v| {
+        v.as_ref()
+            .is_some_and(|v| !matches!(v.as_str(), "http" | "certificate"))
+    }) || (r.metadata_evidence.is_some() && r.metadata_missing.is_some())
     {
-        return Err(invalid("Invalid metadata evidence type"));
+        return Err(invalid(
+            "Invalid or conflicting metadata evidence predicate",
+        ));
     }
     if local
         && ((!r.id.starts_with("local-") || r.id.len() <= 6)
             || r.command.is_some()
-            || r.metadata_evidence.is_some()
             || r.entity_kinds.is_some()
             || !r.all_entity_kinds.is_empty()
             || !r.any_missing_entity_kinds.is_empty()
@@ -410,7 +418,7 @@ pub fn preview_review_pack(dir: &Path, raw: &str) -> Result<serde_json::Value, A
             "Pack ID or rule already registered, or registry capacity exceeded",
         ));
     }
-    let entries:Vec<_>=pack.entries.iter().map(|e|serde_json::json!({"id":e.rule.id,"title":e.rule.title,"protocols":e.rule.protocols,"condition":e.rule.condition,"priority":e.rule.priority,"reason":e.rule.reason,"expected":e.rule.expected,"all_present":e.rule.all_present,"any_missing":e.rule.any_missing,"mitre":e.rule.mitre,"course_title":e.rule.course.title,"course_markdown":e.course_markdown,"cheatsheet_markdown":e.cheatsheet_markdown})).collect();
+    let entries:Vec<_>=pack.entries.iter().map(|e|serde_json::json!({"id":e.rule.id,"title":e.rule.title,"protocols":e.rule.protocols,"condition":e.rule.condition,"priority":e.rule.priority,"reason":e.rule.reason,"expected":e.rule.expected,"all_present":e.rule.all_present,"any_missing":e.rule.any_missing,"metadata_evidence":e.rule.metadata_evidence,"metadata_missing":e.rule.metadata_missing,"mitre":e.rule.mitre,"course_title":e.rule.course.title,"course_markdown":e.course_markdown,"cheatsheet_markdown":e.cheatsheet_markdown})).collect();
     Ok(
         serde_json::json!({"id":pack.id,"revision":pack.revision,"digest":format!("{:x}",Sha256::digest(raw.as_bytes())),"entries":entries,"warnings":warnings}),
     )
@@ -825,7 +833,7 @@ fn match_rule(
         selected_kinds.insert("domain");
         reasons.push("Multiple distinct recorded domain labels; review their roles, not an asserted contradiction".into());
     }
-    if let Some(kind) = &r.metadata_evidence {
+    if let Some(kind) = r.metadata_evidence.as_ref().or(r.metadata_missing.as_ref()) {
         let title = match kind.as_str() {
             "http" => "HTTP response metadata",
             "certificate" => "Certificate metadata",
@@ -839,13 +847,20 @@ fn match_rule(
                 found = true;
             }
         }
-        if !found {
-            return None;
+        if r.metadata_missing.is_some() {
+            if found {
+                return None;
+            }
+            reasons.push(format!(
+                "No reviewed {kind} metadata recorded for {}:{}; absence of evidence only",
+                s.transport, s.port
+            ));
+        } else {
+            if !found {
+                return None;
+            }
+            reasons.push(format!("Reviewed descriptive metadata recorded for {}:{}; interpretation remains unverified",s.transport,s.port));
         }
-        reasons.push(format!(
-            "Reviewed descriptive metadata recorded for {}:{}; interpretation remains unverified",
-            s.transport, s.port
-        ));
     }
     let mut relation_ids = Vec::new();
     if let Some(p) = &r.relation {
@@ -982,6 +997,41 @@ pub fn evaluate_review(
                         "Review evidence limit exceeded; narrow the assessment snapshot",
                     ));
                 }
+                let domains: Vec<&str> = scoped
+                    .entities
+                    .iter()
+                    .filter(|e| e.data.kind == "domain" && entity_ids.contains(&e.id))
+                    .map(|e| e.data.label.as_str())
+                    .collect();
+                let template = r.entry.rule.command.as_deref().and_then(|kind| {
+                    super::review_templates::resolve(
+                        kind,
+                        &hosts[&h].address,
+                        &s.transport,
+                        s.port,
+                        &protocol,
+                        &domains,
+                    )
+                });
+                let rule = &r.entry.rule;
+                let unresolved = template.as_ref().is_some_and(|t| !t.missing.is_empty());
+                let priority = rule
+                    .priority
+                    .saturating_sub(if unresolved { 15 } else { 0 });
+                let priority_reason = format!(
+                    "Base information priority {}{}; not a vulnerability score",
+                    rule.priority,
+                    if unresolved {
+                        " - 15 (command parameters unresolved)"
+                    } else {
+                        ""
+                    }
+                );
+                let data_gap = rule.condition == "missing-fingerprint"
+                    || !rule.any_missing.is_empty()
+                    || !rule.any_missing_entity_kinds.is_empty()
+                    || rule.metadata_missing.is_some()
+                    || unresolved;
                 matches.push(Match {
                     host_id: h.clone(),
                     endpoint: format!("{}:{}", s.transport, s.port),
@@ -989,6 +1039,10 @@ pub fn evaluate_review(
                     entity_ids,
                     relation_ids,
                     reasons,
+                    template,
+                    priority,
+                    priority_reason,
+                    data_gap,
                 });
                 if matches.len() > MAX_MATCHES {
                     return Err(invalid("Review match limit exceeded"));
