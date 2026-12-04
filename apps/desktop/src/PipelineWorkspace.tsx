@@ -75,7 +75,8 @@ export function PipelineWorkspace({snapshot,graph,access,focus,stale,onChanged,o
  const visible=useMemo(()=>steps.filter(s=>!filter||s.hostId===filter||s.hostId===null),[steps,filter]);
  const {rows:queue,counts:queueCounts,ranks:queueRanks}=useMemo(()=>reviewQueue(visible,snapshot.hosts,{hostId:fact?.hostId,endpoint:fact?.endpoint},queueView,queueMode,queueQuery,steps),[visible,snapshot.hosts,fact,queueView,queueMode,queueQuery,steps]);
  const selected=visible.find(s=>s.id===selection);
- const metadataFormat=review?.rules.find(r=>r.rule.id===selected?.advice?.ruleId)?.rule.metadataMissing;
+ const selectedRule=review?.rules.find(r=>r.rule.id===selected?.advice?.ruleId)?.rule;
+ const metadataFormat=selectedRule?.metadataMissing??selectedRule?.metadataEvidence;
  const inspectorOpen=!!fact||inspectTask;
  const reviewable=steps.filter(s=>!s.automatic);
  const reviewed=reviewable.filter(s=>terminal(s.state)).length;

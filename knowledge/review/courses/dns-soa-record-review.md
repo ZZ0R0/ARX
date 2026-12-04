@@ -24,3 +24,8 @@ A synthetic endpoint has a record captured on Monday. Another capture shows a di
 Offline evidence review only. No network request, automatic finding or scope expansion.
 
 Reference: https://www.rfc-editor.org/rfc/rfc1035
+
+## Interpreting SOA changes
+The SOA owner identifies the zone described by the response. MNAME and RNAME are administrative metadata, not proof of control. The serial is a 32-bit sequence value; it is not necessarily a date. Serial ordering across wraparound uses serial-number arithmetic (RFC 1982), not ordinary numeric ordering. Equal serials do not independently establish identical zone contents.
+
+Refresh, retry and expire describe secondary-server behavior; the final SOA field participates in negative caching (RFC 2308). The TTL of the response itself is distinct. Record which resolver or authoritative source produced the result, the query name and time. Compare only like-for-like observations. Different serials may be caused by ordinary propagation or deliberate maintenance. Consult the zone owner's change record before reaching an operational conclusion.

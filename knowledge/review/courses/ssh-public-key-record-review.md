@@ -28,3 +28,8 @@ Reference: https://www.rfc-editor.org/rfc/rfc4251
 ## Local public material
 
 Select one OpenSSH public key file in the metadata adapter. ARX derives the SHA-256 fingerprint from the decoded SSH wire blob and reports structural key length. No comment or raw key is retained. The association with the endpoint must still be confirmed. RSA, Ed25519 and uncompressed NIST ECDSA keys are supported; structural checks are not cryptographic key validation.
+
+## Comparing key observations
+A fingerprint is a digest of public-key bytes. The same key may be serialized with different comments or filenames without changing its fingerprint. The reported algorithm and bit length are metadata, not a guarantee of implementation security. A host may legitimately have multiple key algorithms and rotate them at different times.
+
+Document whether the observation comes from an administrator-provided public file, a trusted inventory or an independently authenticated session. A local public key file does not establish that a remote service presents that key. Compare the same algorithm and context before interpreting a changed fingerprint; confirm changes with the owner's authorized rotation record. ARX retains a single current typed summary for this endpoint and type, with previous revisions, so do not treat it as a complete inventory of every host key. Never import private key material.

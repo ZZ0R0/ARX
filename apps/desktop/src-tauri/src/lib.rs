@@ -423,6 +423,41 @@ async fn import_fact_batch(
     })?
 }
 #[tauri::command]
+async fn revise_fact_batch(
+    state: tauri::State<'_, StoreState>,
+    workspace_id: WorkspaceId,
+    host_id: HostId,
+    endpoint: Option<String>,
+    metadata_kind: Option<String>,
+    source: String,
+    raw: String,
+    expected_event: i64,
+    expected_id: String,
+    expected_revision: i64,
+) -> Result<serde_json::Value, AppError> {
+    let storage = store(&state)?.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        storage.revise_fact_batch(
+            workspace_id,
+            host_id,
+            endpoint.as_deref(),
+            metadata_kind.as_deref(),
+            &source,
+            &raw,
+            expected_event,
+            &expected_id,
+            expected_revision,
+        )
+    })
+    .await
+    .map_err(|_| {
+        AppError::new(
+            arx_contracts::ErrorCode::Internal,
+            "Fact revision worker failed",
+        )
+    })?
+}
+#[tauri::command]
 async fn add_graph_relation(
     state: tauri::State<'_, StoreState>,
     workspace_id: WorkspaceId,
@@ -989,6 +1024,7 @@ pub fn run() {
             add_graph_entity,
             preview_fact_batch,
             import_fact_batch,
+            revise_fact_batch,
             add_graph_relation,
             add_investigation,
             save_review_checked,

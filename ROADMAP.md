@@ -1,4 +1,4 @@
-# ARX — Roadmap métier révisée (WORKBENCH-39)
+# ARX — Roadmap métier révisée (WORKBENCH-43)
 
 Objectif: alpha exploitable sur un laboratoire autorisé, puis V1 réceptionnée. Priorité P0: coeur métier. Aucun engagement de date de livraison sans compilation et réception réelles. Le 4 décembre est la cible souhaitée pour une première utilisation, pas une certification de disponibilité. Les lots WB-34 à WB-37 sont des regroupements de travail, non des délais garantis.
 
@@ -160,3 +160,9 @@ Stop adding lots when the agreed safe scope is implemented and received; do not 
 - Per-reference worksheet for explicitly selected original NVD CVE pages; verify the page digest against the installed revision, display nested conditions and version bounds, require independent evidence for determinate human assertions. Three-valued AND/OR/NOT aggregation per published group; no overall applicability verdict, automatic asset matching or version comparison. Save a review snapshot as an evidence attachment, explicitly anchored to the publication revision.
 - No new Rust module, dependency, SQLite migration or peripheral screen. The reference catalog uses existing evidence persistence. Source must be retained locally; WebCrypto and actual desktop behavior must be qualified. The existing pack revision check and attachment write are not a single transaction.
 - 59 rules, 15 scenarios, 11 guides. No expansion of the diagnostic catalog in this lot. WB-41/42 local compilation and functional reception remain unconfirmed. Stop extending peripheral infrastructure; use controlled functional acceptance to identify actual remaining safe business needs. Original requested exploit automation and target-adapted attack dictionary selection are outside this scope and must not be declared delivered.
+
+## WB-43 — Repeatable acquisition and re-review
+
+- Typed metadata preview now includes current revision and source. Explicit transactional replacement of one unambiguous conflicting record checks the assessment event, endpoint/type, selected ID and revision. Historical record and immutable scope preserved. Generic batches and ambiguous conflicts remain non-overwriting.
+- Both gap and evidence-review recommendations expose acquisition; source is reset for each new measurement; discard draft supported. Four existing courses and quick references expanded with repeat-measurement and interpretation guidance. No new dependencies, migrations, rule IDs or diagnostic renderers.
+- Remaining safe scope: further useful diagnostic/analysis capabilities where justified by actual workflow, stronger knowledge coverage and controlled functional reception. The original automated exploitation, target-adapted attack dictionary and exploit-oriented matching requests remain outside the delivered scope. No peripheral increments; no automatic launch. No claim of V1 readiness without reception. See `docs/development/workbench-43.md` for concrete acceptance criteria.

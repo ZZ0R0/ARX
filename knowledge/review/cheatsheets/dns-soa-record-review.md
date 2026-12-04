@@ -7,3 +7,9 @@
 - Review and revise conflicts explicitly.
 
 Reference: https://www.rfc-editor.org/rfc/rfc1035
+
+## Repeat observation
+- Confirm zone owner, queried name, source and UTC capture time.
+- Serial is a sequence value; use RFC 1982 for wraparound interpretation.
+- Distinguish response TTL, secondary refresh/retry/expire and negative caching.
+- Preserve the prior revision; corroborate changes with the zone owner.
