@@ -120,3 +120,14 @@ Ne pas déclarer la clôture du coeur métier: les critères ouverts nécessiten
 | Réception | Ouverte: compilation complète et parcours réels non vérifiés |
 
 Le développement métier n'est pas terminé. L'inspection SSH est une implémentation source non compilée ici. Les fonctionnalités périphériques restent gelées.
+
+
+## WB-40 — Approved diagnostic registry
+
+- Manifest `knowledge/review/diagnostics.json`: six fixed renderers with protocols, transports, tool, optional adapter and local pack capability. Native verification against compiled renderer constraints; fail closed if descriptor manifest is inconsistent. No executable syntax loaded from JSON.
+- Local packs can reference the two approved HTTP and DNS diagnostics for compatible explicit protocols and the matching `metadataMissing` predicate. Python builder, schema, native preview and installation updated. An example source pack and assembled JSON are supplied.
+- Library lists renderer capabilities, linked courses and a diagnostic-only course filter. Static audit distinguishes registered capabilities from the number of rules actually referencing one.
+- Built-in counts unchanged: 59 rules, 6 rules referencing 4 distinct diagnostic IDs, 6 registered renderer capabilities, 15 scenarios and 128 documents. No new network collector, command renderer, dependency or migration.
+- Source validation: TypeScript syntax, Python AST, schema, catalog audit and ten invalid pack-builder cases. Native compilation and actual application behavior are unverified.
+
+Still open: actual depth of recommendations, further acquisition integrations, native incremental evaluation, reference applicability review, broader courses, runtime qualification. Metasploit remains documentary, wordlist inventory generic; no target-adapted attack generation. The core is not finished.

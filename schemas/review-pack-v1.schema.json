@@ -208,6 +208,12 @@
                   "dns-soa",
                   "ssh-fingerprint"
                 ]
+              },
+              "command": {
+                "enum": [
+                  "http-head",
+                  "dns-soa"
+                ]
               }
             },
             "not": {
@@ -215,7 +221,59 @@
                 "metadataEvidence",
                 "metadataMissing"
               ]
-            }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "required": [
+                    "command"
+                  ],
+                  "properties": {
+                    "command": {
+                      "const": "http-head"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "metadataMissing"
+                  ],
+                  "properties": {
+                    "metadataMissing": {
+                      "const": "http"
+                    },
+                    "protocols": {
+                      "minItems": 1
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "required": [
+                    "command"
+                  ],
+                  "properties": {
+                    "command": {
+                      "const": "dns-soa"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "metadataMissing"
+                  ],
+                  "properties": {
+                    "metadataMissing": {
+                      "const": "dns-soa"
+                    },
+                    "protocols": {
+                      "minItems": 1
+                    }
+                  }
+                }
+              }
+            ]
           },
           "course_markdown": {
             "type": "string",

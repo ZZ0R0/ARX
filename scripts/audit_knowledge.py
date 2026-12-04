@@ -56,6 +56,7 @@ def audit(root, stix=None):
         raw = path.read_bytes()
         source_digests[path.relative_to(root).as_posix()] = hashlib.sha256(raw).hexdigest()
         return raw.decode('utf-8')
+    diagnostics = json.loads(read(review / 'diagnostics.json'))['diagnostics']
     for path in sorted((review / 'rules').glob('*.json')):
         rule = json.loads(read(path))
         key = rule['id']
@@ -76,7 +77,7 @@ def audit(root, stix=None):
         for ident in rule['mitre']:
             references[ident].add(key)
         entries.append({'id': key, 'revision': rule['revision'], 'protocols': labels,
-                        'condition': rule['condition'], 'reference_ids': sorted(set(rule['mitre'])), 'documents': docs})
+                        'condition': rule['condition'], 'diagnostic': rule.get('command'), 'reference_ids': sorted(set(rule['mitre'])), 'documents': docs})
     scenarios = []
     for path in sorted((root / 'knowledge/scenarios').glob('*.json')):
         fixture = json.loads(read(path))
@@ -109,13 +110,13 @@ def audit(root, stix=None):
                            'inactive_references': sorted(i for i in references if i in index and i not in active),
                            'missing_references': sorted(set(references) - set(index))}
     return {'schema_version': 1, 'kind': 'arx-source-knowledge-audit',
-            'counts': {'rules': len(entries), 'protocol_labels': len(protocols), 'scenarios': len(scenarios),
+            'counts': {'rules': len(entries), 'diagnostic_capabilities': len(diagnostics), 'rules_with_diagnostics': sum(e['diagnostic'] is not None for e in entries), 'protocol_labels': len(protocols), 'scenarios': len(scenarios),
                        'courses': sum(e['documents']['course'] is not None for e in entries), 'independent_guides': len(guides),
                        'cheatsheets': sum(e['documents']['cheatsheet'] is not None for e in entries),
                        'rules_with_references': sum(bool(e['reference_ids']) for e in entries), 'distinct_reference_ids': len(references)},
             'protocols': {p: sorted(ids) for p, ids in sorted(protocols.items())},
             'references': {i: sorted(ids) for i, ids in sorted(references.items())},
-            'entries': entries, 'guides': guides, 'scenarios': scenarios, 'issues': issues, 'stix_verification': reference_check,
+            'diagnostics': diagnostics, 'entries': entries, 'guides': guides, 'scenarios': scenarios, 'issues': issues, 'stix_verification': reference_check,
             'source_sha256': source_digests,
             'note': 'Static source inventory only. Protocol catalog presence does not imply a matching rule, a validated technique, or certification coverage. STIX identity verification does not establish semantic relevance.'}
 

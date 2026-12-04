@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "diagnostics": [
+    {
+      "id": "http-head",
+      "tool": "curl",
+      "protocols": [
+        "http",
+        "https"
+      ],
+      "transports": [
+        "tcp"
+      ],
+      "adapter": "http",
+      "local_pack": true,
+      "description": "One HTTP response header collection; no redirects or authentication."
+    },
+    {
+      "id": "dns-soa",
+      "tool": "dig",
+      "protocols": [
+        "dns"
+      ],
+      "transports": [
+        "tcp",
+        "udp"
+      ],
+      "adapter": "dns-soa",
+      "local_pack": true,
+      "description": "One SOA record for an explicitly recorded domain; no recursion."
+    },
+    {
+      "id": "smtp-starttls",
+      "tool": "openssl",
+      "protocols": [
+        "smtp",
+        "submission",
+        "smtps"
+      ],
+      "transports": [
+        "tcp"
+      ],
+      "adapter": null,
+      "local_pack": false,
+      "description": "Transport negotiation only; summarize the outcome manually."
+    },
+    {
+      "id": "smtp-tls",
+      "tool": "openssl",
+      "protocols": [
+        "smtps"
+      ],
+      "transports": [
+        "tcp"
+      ],
+      "adapter": null,
+      "local_pack": false,
+      "description": "Implicit SMTP TLS handshake; manual interpretation."
+    },
+    {
+      "id": "ldap-tls",
+      "tool": "openssl",
+      "protocols": [
+        "ldaps"
+      ],
+      "transports": [
+        "tcp"
+      ],
+      "adapter": null,
+      "local_pack": false,
+      "description": "Implicit LDAP TLS handshake; manual interpretation."
+    },
+    {
+      "id": "implicit-tls",
+      "tool": "openssl",
+      "protocols": [
+        "https",
+        "smtps",
+        "ldaps",
+        "imaps",
+        "pop3s"
+      ],
+      "transports": [
+        "tcp"
+      ],
+      "adapter": null,
+      "local_pack": false,
+      "description": "Single implicit TLS handshake; output is not a certificate metadata summary."
+    }
+  ]
+}

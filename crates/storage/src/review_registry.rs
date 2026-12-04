@@ -128,15 +128,24 @@ pub struct ReviewCatalog {
     directory: String,
     warnings: Vec<String>,
     rules: Vec<Registered>,
+    diagnostics: Vec<serde_json::Value>,
 }
 /// Load documentation without requiring a mission snapshot or running rules.
 pub fn review_catalog(dir: &Path) -> Result<ReviewCatalog, AppError> {
     let (registry, warnings) = registry(dir)?;
+    let diagnostics = super::review_templates::catalog()
+        .ok_or_else(|| invalid("Invalid bundled diagnostic registry"))?
+        .iter()
+        .map(|d| {
+            serde_json::to_value(d).map_err(|_| invalid("Cannot serialize diagnostic registry"))
+        })
+        .collect::<Result<Vec<_>, _>>()?;
     Ok(ReviewCatalog {
         schema_version: 1,
         directory: dir.display().to_string(),
         warnings,
         rules: registry.into_values().collect(),
+        diagnostics,
     })
 }
 fn id(s: &str) -> bool {
@@ -223,18 +232,10 @@ fn validate(e: &Entry, local: bool) -> Result<(), AppError> {
     {
         return Err(invalid("Invalid declarative review predicate"));
     }
-    if r.command.as_ref().is_some_and(|s| {
-        !matches!(
-            s.as_str(),
-            "http-head"
-                | "smtp-starttls"
-                | "smtp-tls"
-                | "dns-soa"
-                | "ldap-tls"
-                | "implicit-tls"
-                | "local-reference"
-        )
-    }) {
+    if r.command
+        .as_ref()
+        .is_some_and(|s| !super::review_templates::known(s))
+    {
         return Err(invalid("Unknown bundled diagnostic template"));
     }
     if [&r.metadata_evidence, &r.metadata_missing].iter().any(|v| {
@@ -252,7 +253,6 @@ fn validate(e: &Entry, local: bool) -> Result<(), AppError> {
     }
     if local
         && ((!r.id.starts_with("local-") || r.id.len() <= 6)
-            || r.command.is_some()
             || r.entity_kinds.is_some()
             || !r.all_entity_kinds.is_empty()
             || !r.any_missing_entity_kinds.is_empty()
@@ -262,6 +262,19 @@ fn validate(e: &Entry, local: bool) -> Result<(), AppError> {
     {
         return Err(invalid(
             "Local packs support documentation and service metadata reviews only",
+        ));
+    }
+    if local
+        && r.command.as_ref().is_some_and(|kind| {
+            !super::review_templates::local_binding(
+                kind,
+                &r.protocols.iter().map(|p| canonical(p)).collect::<Vec<_>>(),
+                r.metadata_missing.as_deref(),
+            )
+        })
+    {
+        return Err(invalid(
+            "Local diagnostic must be approved for every listed protocol and its matching missing metadata adapter",
         ));
     }
     if ![&c.title, &c.concept, &c.limits, &c.source, &c.htb]
@@ -290,6 +303,9 @@ fn register(e: Entry, origin: String) -> Result<Registered, AppError> {
     })
 }
 fn builtin() -> Result<BTreeMap<String, Registered>, AppError> {
+    if super::review_templates::catalog().is_none() {
+        return Err(invalid("Invalid bundled diagnostic registry"));
+    }
     let mut out = BTreeMap::new();
     let embedded: &[(&str, &str, Option<&str>)] =
         include!(concat!(env!("OUT_DIR"), "/review_registry_index.rs"));
@@ -428,7 +444,7 @@ pub fn preview_review_pack(dir: &Path, raw: &str) -> Result<serde_json::Value, A
             "Pack ID or rule already registered, or registry capacity exceeded",
         ));
     }
-    let entries:Vec<_>=pack.entries.iter().map(|e|serde_json::json!({"id":e.rule.id,"title":e.rule.title,"protocols":e.rule.protocols,"condition":e.rule.condition,"priority":e.rule.priority,"reason":e.rule.reason,"expected":e.rule.expected,"all_present":e.rule.all_present,"any_missing":e.rule.any_missing,"metadata_evidence":e.rule.metadata_evidence,"metadata_missing":e.rule.metadata_missing,"mitre":e.rule.mitre,"course_title":e.rule.course.title,"course_markdown":e.course_markdown,"cheatsheet_markdown":e.cheatsheet_markdown})).collect();
+    let entries:Vec<_>=pack.entries.iter().map(|e|serde_json::json!({"id":e.rule.id,"title":e.rule.title,"protocols":e.rule.protocols,"condition":e.rule.condition,"priority":e.rule.priority,"reason":e.rule.reason,"expected":e.rule.expected,"all_present":e.rule.all_present,"any_missing":e.rule.any_missing,"metadata_evidence":e.rule.metadata_evidence,"metadata_missing":e.rule.metadata_missing,"command":e.rule.command,"mitre":e.rule.mitre,"course_title":e.rule.course.title,"course_markdown":e.course_markdown,"cheatsheet_markdown":e.cheatsheet_markdown})).collect();
     Ok(
         serde_json::json!({"id":pack.id,"revision":pack.revision,"digest":format!("{:x}",Sha256::digest(raw.as_bytes())),"entries":entries,"warnings":warnings}),
     )

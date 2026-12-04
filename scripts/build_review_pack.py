@@ -10,6 +10,11 @@ import sys
 
 MAX_PACK = 1024 * 1024
 FIELDS = {'protocol', 'product', 'version', 'source'}
+DIAGNOSTICS = {'http-head': ({'http','https'}, 'http'), 'dns-soa': ({'dns'}, 'dns-soa')}
+ALIASES = {'http-alt':'http','http-proxy':'http','https-alt':'https','ssl/http':'https','domain':'dns'}
+def canonical(label):
+    label = label.strip().lower()
+    return ALIASES.get(label,label)
 REQUIRED = {'id','revision','protocols','condition','priority','title','reason','expected','course','mitre'}
 COURSE = {'title','concept','method','interpretation','limits','source','htb'}
 
@@ -52,7 +57,7 @@ def valid_id(value, local=False):
 
 
 def validate_rule(rule, path):
-    require(REQUIRED <= rule.keys() <= REQUIRED | {'allPresent','anyMissing','metadataEvidence','metadataMissing'}, f'{path}: unknown or missing rule field')
+    require(REQUIRED <= rule.keys() <= REQUIRED | {'allPresent','anyMissing','metadataEvidence','metadataMissing','command'}, f'{path}: unknown or missing rule field')
     require(valid_id(rule['id'], local=True) and path.stem == rule['id'], f'{path}: expected local- ID matching filename')
     require(text(rule['revision'],128) and text(rule['title'],200) and text(rule['reason'],4096), f'{path}: invalid metadata')
     require(type(rule['priority']) is int and 0 <= rule['priority'] <= 100 and rule['condition'] in ('open','missing-fingerprint'), f'{path}: unsupported priority or condition')
@@ -62,6 +67,10 @@ def validate_rule(rule, path):
         value = rule.get(key, [])
         require(strings(value,32,count=4) and set(value) <= FIELDS, f'{path}: invalid {key}')
     require(not ('metadataEvidence' in rule and 'metadataMissing' in rule) and all(rule.get(k) in ('http','certificate','dns-soa','ssh-fingerprint') for k in ('metadataEvidence','metadataMissing') if k in rule), f'{path}: invalid metadata evidence predicates')
+    if 'command' in rule:
+        require(isinstance(rule['command'],str) and rule['command'] in DIAGNOSTICS, f'{path}: unapproved diagnostic')
+        protocols, adapter = DIAGNOSTICS[rule['command']]
+        require(bool(rule['protocols']) and all(canonical(x) in protocols for x in rule['protocols']) and rule.get('metadataMissing')==adapter, f'{path}: diagnostic protocol or adapter mismatch')
     course = rule['course']
     require(isinstance(course,dict) and set(course) == COURSE, f'{path}: invalid course structure')
     require(all(text(course[k],8192) for k in ('title','concept','limits','source','htb')) and all(strings(course[k],2048,True) for k in ('method','interpretation')), f'{path}: invalid course metadata')

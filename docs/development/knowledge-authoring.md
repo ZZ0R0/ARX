@@ -90,3 +90,8 @@ For conceptual material that does not require a recommendation, create a Markdow
 ### WB-33: descriptive metadata predicate
 
 Bundled rules may specify `"metadataEvidence": "http"` or `"metadataEvidence": "certificate"`. The evaluator requires a recorded active `other` entity on the same host, with observed or confirmed confidence, nonempty notes and an exact label `HTTP response metadata (tcp:443)` or `Certificate metadata (tcp:443)` for the currently evaluated endpoint. Protocol filters and open state still apply. The label is a documentation convention rather than a verified endpoint foreign key. The predicate is not supported in local packs. See `workbench-33.md` for the reviewed intake workflow and limitations.
+
+
+## WB-40 — Approved diagnostics
+
+The embedded `knowledge/review/diagnostics.json` describes six fixed diagnostic renderers; Rust verifies the descriptor set against the compiled capabilities. Local packs may now reference `http-head` or `dns-soa` in `command`, with a nonempty explicit compatible protocol list and respectively `metadataMissing: http` or `metadataMissing: dns-soa`. This supersedes the older blanket restriction on command references. A pack cannot define shell syntax, launch a process, or add a new renderer. The native preview shows the reference. The adapter opens from a matching missing-evidence recommendation. For TLS transport handshakes, the output requires manual interpretation and is not accepted as a certificate summary by assumption.
