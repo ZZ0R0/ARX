@@ -1,0 +1,38 @@
+{
+  "id": "http-record-incomplete",
+  "revision": "2026-12-04.1",
+  "protocols": [
+    "http",
+    "https",
+    "http-alt",
+    "https-alt",
+    "http-proxy"
+  ],
+  "condition": "open",
+  "priority": 69,
+  "title": "HTTP response evidence completeness",
+  "reason": "A recorded typed metadata summary is missing recognizable documentary fields; distinguish incomplete evidence from absence of a control.",
+  "expected": [
+    "Complete summary from the same source, or explicit limitations",
+    "Reviewed provenance and interpretation"
+  ],
+  "course": {
+    "title": "HTTP response evidence completeness",
+    "concept": "A status line and the presence or absence of the five tracked response headers form the adapter’s minimal review record. A fragment of a header block does not show which fields were omitted by the collector.",
+    "method": [
+      "Identify the transaction and distinguish the final response from informational responses.",
+      "Compare the original header block with the reviewed summary, preserving the capture source.",
+      "If the original record is available, import one complete header block; otherwise record the uncertainty."
+    ],
+    "interpretation": [
+      "An explicit “not present” in a captured response differs from an unrecorded field.",
+      "A HEAD response need not contain a body, and its Content-Length describes the corresponding representation when supplied.",
+      "Headers may differ across routes, intermediaries and response status codes."
+    ],
+    "limits": "Documentary completeness only. No verification of source authenticity, vulnerability or access.",
+    "source": "https://www.rfc-editor.org/rfc/rfc9110",
+    "htb": "https://academy.hackthebox.com/"
+  },
+  "mitre": [],
+  "metadataIncomplete": "http"
+}

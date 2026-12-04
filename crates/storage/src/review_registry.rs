@@ -68,6 +68,8 @@ struct Rule {
     metadata_evidence: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     metadata_missing: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    metadata_incomplete: Option<String>,
 }
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -250,6 +252,17 @@ fn validate(e: &Entry, local: bool) -> Result<(), AppError> {
         return Err(invalid(
             "Invalid or conflicting metadata evidence predicate",
         ));
+    }
+    if let Some(kind) = r.metadata_incomplete.as_deref() {
+        if local
+            || metadata_fields(kind).is_empty()
+            || r.metadata_evidence.is_some()
+            || r.metadata_missing.is_some()
+            || r.command.is_some()
+            || r.condition != "open"
+        {
+            return Err(invalid("Invalid bundled metadata completeness predicate"));
+        }
     }
     if local
         && ((!r.id.starts_with("local-") || r.id.len() <= 6)
@@ -734,6 +747,7 @@ struct HostFacts<'a> {
     kinds: BTreeSet<&'a str>,
     domains: BTreeSet<String>,
     relations: Vec<LocalRelation<'a>>,
+    metadata: BTreeMap<&'a str, BTreeMap<&'a str, Vec<&'a GraphEntity>>>,
 }
 impl<'a> HostFacts<'a> {
     fn new() -> Self {
@@ -742,6 +756,7 @@ impl<'a> HostFacts<'a> {
             kinds: BTreeSet::new(),
             domains: BTreeSet::new(),
             relations: Vec::new(),
+            metadata: BTreeMap::new(),
         }
     }
     fn add(&mut self, e: &'a GraphEntity) {
@@ -755,8 +770,83 @@ impl<'a> HostFacts<'a> {
                     .to_ascii_lowercase(),
             );
         }
+        if e.data.kind == "other" {
+            if let (Some(endpoint), Some(kind)) =
+                (e.data.endpoint.as_deref(), e.data.metadata_kind.as_deref())
+            {
+                self.metadata
+                    .entry(endpoint)
+                    .or_default()
+                    .entry(kind)
+                    .or_default()
+                    .push(e);
+            }
+        }
         self.entities.push(e);
     }
+    fn metadata_for(&self, endpoint: &str, kind: &str) -> &[&'a GraphEntity] {
+        self.metadata
+            .get(endpoint)
+            .and_then(|kinds| kinds.get(kind))
+            .map(Vec::as_slice)
+            .unwrap_or(&[])
+    }
+}
+// Documentary shape only: editable note text is not an authenticated measurement.
+// Search whole summary clauses, never combine fields across different records.
+fn metadata_fields(kind: &str) -> &'static [(&'static str, &'static str)] {
+    match kind {
+        "http" => &[
+            ("HTTP response observed: ", "status line"),
+            ("HTTP Strict-Transport-Security: ", "HSTS observation"),
+            ("HTTP Content-Security-Policy: ", "CSP observation"),
+            (
+                "HTTP X-Content-Type-Options: ",
+                "content type policy observation",
+            ),
+            ("HTTP Referrer-Policy: ", "referrer policy observation"),
+            ("HTTP Cache-Control: ", "cache policy observation"),
+        ],
+        "certificate" => &[
+            ("Certificate notBefore reported: ", "notBefore"),
+            ("Certificate notAfter reported: ", "notAfter"),
+            (
+                "Certificate SHA-256 fingerprint reported: ",
+                "SHA-256 fingerprint",
+            ),
+        ],
+        "dns-soa" => &[
+            ("DNS response status reported: ", "response status"),
+            ("DNS authoritative answer bit reported: ", "AA flag"),
+            ("SOA record TTL reported: ", "TTL"),
+            ("SOA serial reported: ", "serial"),
+            ("SOA timers reported: ", "timers"),
+        ],
+        "ssh-fingerprint" => &[
+            ("SSH public key algorithm reported: ", "algorithm"),
+            ("SSH public key length reported: ", "reported length"),
+            (
+                "SSH public key SHA-256 fingerprint reported: ",
+                "SHA-256 fingerprint",
+            ),
+        ],
+        _ => &[],
+    }
+}
+fn missing_summary_fields(kind: &str, notes: &str) -> Vec<&'static str> {
+    // Adapter summaries are space-separated sentences. A field must begin a clause
+    // and have a nonempty value. This is a completeness check, not a value validator.
+    let clauses: Vec<_> = notes.trim().split(". ").collect();
+    metadata_fields(kind)
+        .iter()
+        .filter_map(|(prefix, label)| {
+            let present = clauses.iter().any(|part| {
+                part.strip_prefix(*prefix)
+                    .is_some_and(|v| !v.trim().trim_end_matches('.').trim().is_empty())
+            });
+            if present { None } else { Some(*label) }
+        })
+        .collect()
 }
 fn match_rule(
     r: &Rule,
@@ -862,12 +952,8 @@ fn match_rule(
     if let Some(kind) = r.metadata_evidence.as_ref().or(r.metadata_missing.as_ref()) {
         let endpoint = format!("{}:{}", s.transport, s.port);
         let mut found = false;
-        for e in &f.entities {
-            if e.data.kind == "other"
-                && e.data.endpoint.as_deref() == Some(endpoint.as_str())
-                && e.data.metadata_kind.as_deref() == Some(kind.as_str())
-                && !e.data.notes.trim().is_empty()
-            {
+        for e in f.metadata_for(&endpoint, kind) {
+            if !e.data.notes.trim().is_empty() {
                 selected.insert(e.id.as_str());
                 found = true;
             }
@@ -886,6 +972,24 @@ fn match_rule(
             }
             reasons.push(format!("Reviewed descriptive metadata recorded for {}:{}; interpretation remains unverified",s.transport,s.port));
         }
+    }
+    if let Some(kind) = r.metadata_incomplete.as_deref() {
+        let endpoint = format!("{}:{}", s.transport, s.port);
+        let mut missing = BTreeSet::new();
+        for e in f.metadata_for(&endpoint, kind) {
+            let fields = missing_summary_fields(kind, &e.data.notes);
+            if !fields.is_empty() {
+                selected.insert(e.id.as_str());
+                missing.extend(fields);
+            }
+        }
+        if missing.is_empty() {
+            return None;
+        }
+        reasons.push(format!(
+            "Recorded {kind} summary lacks recognizable fields: {}; documentary completeness only",
+            missing.into_iter().collect::<Vec<_>>().join(", ")
+        ));
     }
     let mut relation_ids = Vec::new();
     if let Some(p) = &r.relation {
@@ -1059,6 +1163,7 @@ pub fn evaluate_review(
                     || !rule.any_missing.is_empty()
                     || !rule.any_missing_entity_kinds.is_empty()
                     || rule.metadata_missing.is_some()
+                    || rule.metadata_incomplete.is_some()
                     || unresolved;
                 matches.push(Match {
                     host_id: h.clone(),

@@ -1,0 +1,40 @@
+{
+  "id": "certificate-record-incomplete",
+  "revision": "2026-12-04.1",
+  "protocols": [
+    "https",
+    "https-alt",
+    "smtps",
+    "ldaps",
+    "imaps",
+    "pop3s",
+    "ftps"
+  ],
+  "condition": "open",
+  "priority": 70,
+  "title": "Certificate evidence completeness",
+  "reason": "A recorded typed metadata summary is missing recognizable documentary fields; distinguish incomplete evidence from absence of a control.",
+  "expected": [
+    "Complete summary from the same source, or explicit limitations",
+    "Reviewed provenance and interpretation"
+  ],
+  "course": {
+    "title": "Certificate evidence completeness",
+    "concept": "Both validity bounds and a SHA-256 fingerprint are needed for the documentary comparison of a single certificate. A date alone cannot identify the certificate or establish its validity interval.",
+    "method": [
+      "Check whether the source describes one certificate or a chain.",
+      "Record both UTC bounds and the fingerprint from the same public certificate.",
+      "Compare the interval with an explicit review time and record the source and uncertainty."
+    ],
+    "interpretation": [
+      "The bounds are inclusive.",
+      "A fingerprint identifies certificate bytes rather than a key or service identity.",
+      "A valid interval does not establish trust, identity or revocation status."
+    ],
+    "limits": "Documentary completeness only. No verification of source authenticity, vulnerability or access.",
+    "source": "https://www.rfc-editor.org/rfc/rfc5280",
+    "htb": "https://academy.hackthebox.com/"
+  },
+  "mitre": [],
+  "metadataIncomplete": "certificate"
+}

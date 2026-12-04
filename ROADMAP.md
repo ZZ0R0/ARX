@@ -1,4 +1,4 @@
-# ARX — Roadmap métier révisée (WORKBENCH-45)
+# ARX — Roadmap métier révisée (WORKBENCH-47)
 
 Objectif: alpha exploitable sur un laboratoire autorisé, puis V1 réceptionnée. Priorité P0: coeur métier. Aucun engagement de date de livraison sans compilation et réception réelles. Le 4 décembre est la cible souhaitée pour une première utilisation, pas une certification de disponibilité. Les lots WB-34 à WB-37 sont des regroupements de travail, non des délais garantis.
 
@@ -186,3 +186,10 @@ Stop adding lots when the agreed safe scope is implemented and received; do not 
 - Offline report review (SARIF, CycloneDX, SPDX) is now reachable from the selected actionable Next Step. Existing checked investigation creation/reuse, explicit attachment with host and investigation scope, source digest, and independent outcome review. No automatic findings or target matching. Planning and attachment are separate transactions.
 - Added SPDX 2.2/2.3 package subset parser, synthetic fixture and substantive extension to the existing component inventory guide. No dependency or migration. The registered rules and diagnostic renderers remain unchanged.
 - Remaining business criteria unchanged: richer context and diagnostic coverage, suitable acquisition and tool integration, documentary reference review, knowledge quality, functional acceptance. Automatic exploitation, exploit-oriented target matching and targeted attack dictionary recommendations remain excluded and not delivered. Last confirmed full build remains WB-40; no feature closure asserted. No automatic launch or peripheral work.
+
+
+## WB-47 — Evidence completeness and offline interpretation
+
+- Four bundled native completeness rules differentiate missing records, incomplete documentary summaries and complete summary shapes. Evidence is indexed by exact endpoint and type within each host; no cross-record combination, no security finding or automatic execution. Existing gap/review rules and user pack behavior preserved.
+- Three explicitly supplied-value calculators in Next Steps (certificate time interval, DNS serial arithmetic, SSH fingerprint comparison), plus four original courses and four quick references. New fictional scenario with partial/complete records. 63 rules, 126 rule documents, 13 guides, 16 scenarios.
+- Still open: broader useful diagnostics and collectors, depth of contextual recommendations and pedagogy, reference review productivity, functional acceptance. Automatic exploitation, exploit-oriented target matching and targeted dictionary recommendations remain excluded and not delivered. No freeze on realizable business gaps; stop only when the agreed realizable business criteria are met and received. No automatic launch or peripheral work. Latest confirmed complete build in the conversation remains WB-40.

@@ -1,0 +1,35 @@
+{
+  "id": "dns-soa-record-incomplete",
+  "revision": "2026-12-04.1",
+  "protocols": [
+    "dns",
+    "domain"
+  ],
+  "condition": "open",
+  "priority": 68,
+  "title": "DNS SOA evidence completeness",
+  "reason": "A recorded typed metadata summary is missing recognizable documentary fields; distinguish incomplete evidence from absence of a control.",
+  "expected": [
+    "Complete summary from the same source, or explicit limitations",
+    "Reviewed provenance and interpretation"
+  ],
+  "course": {
+    "title": "DNS SOA evidence completeness",
+    "concept": "A bare SOA record preserves timer values but omits the response code and authoritative-answer flag. A response envelope is needed to review these reported fields.",
+    "method": [
+      "Distinguish a bare resource record from one complete response.",
+      "Check the captured response status and AA flag as well as TTL, serial and timers.",
+      "Compare serials only for the same zone and use unsigned 32-bit serial arithmetic."
+    ],
+    "interpretation": [
+      "A set AA flag is a reported protocol bit, not independent proof of server role.",
+      "Serial ordering is ambiguous at a distance of exactly 2^31.",
+      "Timer interpretation depends on zone maintenance and caching semantics."
+    ],
+    "limits": "Documentary completeness only. No verification of source authenticity, vulnerability or access.",
+    "source": "https://www.rfc-editor.org/rfc/rfc1982",
+    "htb": "https://academy.hackthebox.com/"
+  },
+  "mitre": [],
+  "metadataIncomplete": "dns-soa"
+}

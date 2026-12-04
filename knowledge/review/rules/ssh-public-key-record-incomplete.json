@@ -1,0 +1,34 @@
+{
+  "id": "ssh-public-key-record-incomplete",
+  "revision": "2026-12-04.1",
+  "protocols": [
+    "ssh"
+  ],
+  "condition": "open",
+  "priority": 67,
+  "title": "SSH public key evidence completeness",
+  "reason": "A recorded typed metadata summary is missing recognizable documentary fields; distinguish incomplete evidence from absence of a control.",
+  "expected": [
+    "Complete summary from the same source, or explicit limitations",
+    "Reviewed provenance and interpretation"
+  ],
+  "course": {
+    "title": "SSH public key evidence completeness",
+    "concept": "Algorithm, reported length and fingerprint belong to one public key. An isolated fingerprint does not establish its algorithm, role or origin.",
+    "method": [
+      "Check whether the public key is a host key or a user key.",
+      "Review algorithm, reported length and SHA-256 fingerprint from the same public source.",
+      "Compare only independently obtained fingerprints for the intended identity."
+    ],
+    "interpretation": [
+      "SSH key lengths are algorithm-dependent and not directly comparable.",
+      "Different algorithms or rotation may produce multiple valid host keys.",
+      "Equal digest text is not proof of trust, possession or successful authentication."
+    ],
+    "limits": "Documentary completeness only. No verification of source authenticity, vulnerability or access.",
+    "source": "https://www.rfc-editor.org/rfc/rfc4251",
+    "htb": "https://academy.hackthebox.com/"
+  },
+  "mitre": [],
+  "metadataIncomplete": "ssh-fingerprint"
+}

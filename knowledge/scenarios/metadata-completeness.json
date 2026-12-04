@@ -1,0 +1,214 @@
+{
+  "schema_version": 1,
+  "id": "metadata-completeness",
+  "title": "Metadata completeness review",
+  "description": "Compare incomplete and complete documentary records, with a hypothetical record and a closed endpoint.",
+  "hosts": [
+    {
+      "key": "partial",
+      "label": "DEMO PARTIAL",
+      "address": "192.0.2.111",
+      "os": "Synthetic",
+      "services": [
+        {
+          "port": 443,
+          "transport": "tcp",
+          "name": "https",
+          "product": "Example service",
+          "version": "1.0",
+          "state": "open"
+        },
+        {
+          "port": 8443,
+          "transport": "tcp",
+          "name": "https",
+          "product": "Example service",
+          "version": "1.0",
+          "state": "open"
+        },
+        {
+          "port": 53,
+          "transport": "udp",
+          "name": "dns",
+          "product": "Example service",
+          "version": "1.0",
+          "state": "open"
+        },
+        {
+          "port": 22,
+          "transport": "tcp",
+          "name": "ssh",
+          "product": "Example service",
+          "version": "1.0",
+          "state": "open"
+        },
+        {
+          "port": 2222,
+          "transport": "tcp",
+          "name": "ssh",
+          "product": "Example service",
+          "version": "1.0",
+          "state": "closed"
+        }
+      ],
+      "entities": [
+        {
+          "key": "http",
+          "kind": "other",
+          "label": "http evidence",
+          "confidence": "observed",
+          "notes": "HTTP response observed: HTTP/1.1 status 200.",
+          "provenance": "SIMULATED: source excerpt",
+          "endpoint": "tcp:443",
+          "metadata_kind": "http"
+        },
+        {
+          "key": "cert",
+          "kind": "other",
+          "label": "cert evidence",
+          "confidence": "observed",
+          "notes": "Certificate notAfter reported: 2027-01-01T00:00:00.000Z.",
+          "provenance": "SIMULATED: source excerpt",
+          "endpoint": "tcp:443",
+          "metadata_kind": "certificate"
+        },
+        {
+          "key": "dns",
+          "kind": "other",
+          "label": "dns evidence",
+          "confidence": "observed",
+          "notes": "SOA record TTL reported: 3600 seconds. SOA serial reported: 1. SOA timers reported: refresh 3600, retry 600, expire 86400, minimum 300 seconds.",
+          "provenance": "SIMULATED: source excerpt",
+          "endpoint": "udp:53",
+          "metadata_kind": "dns-soa"
+        },
+        {
+          "key": "ssh",
+          "kind": "other",
+          "label": "ssh evidence",
+          "confidence": "observed",
+          "notes": "SSH public key SHA-256 fingerprint reported: SHA256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.",
+          "provenance": "SIMULATED: source excerpt",
+          "endpoint": "tcp:22",
+          "metadata_kind": "ssh-fingerprint"
+        },
+        {
+          "key": "closed",
+          "kind": "other",
+          "label": "closed evidence",
+          "confidence": "observed",
+          "notes": "Partial summary",
+          "provenance": "SIMULATED: source excerpt",
+          "endpoint": "tcp:2222",
+          "metadata_kind": "ssh-fingerprint"
+        },
+        {
+          "key": "hypothesis",
+          "kind": "other",
+          "label": "hypothesis evidence",
+          "confidence": "hypothesis",
+          "notes": "Unconfirmed sample",
+          "provenance": "SIMULATED: source excerpt",
+          "endpoint": "tcp:8443",
+          "metadata_kind": "certificate"
+        }
+      ],
+      "observations": [
+        "SIMULATED: partial summaries do not establish completeness."
+      ]
+    },
+    {
+      "key": "complete",
+      "label": "DEMO COMPLETE",
+      "address": "192.0.2.112",
+      "os": "Synthetic",
+      "services": [
+        {
+          "port": 443,
+          "transport": "tcp",
+          "name": "https",
+          "product": "Example service",
+          "version": "1.0",
+          "state": "open"
+        },
+        {
+          "port": 8443,
+          "transport": "tcp",
+          "name": "https",
+          "product": "Example service",
+          "version": "1.0",
+          "state": "open"
+        },
+        {
+          "port": 53,
+          "transport": "udp",
+          "name": "dns",
+          "product": "Example service",
+          "version": "1.0",
+          "state": "open"
+        },
+        {
+          "port": 22,
+          "transport": "tcp",
+          "name": "ssh",
+          "product": "Example service",
+          "version": "1.0",
+          "state": "open"
+        },
+        {
+          "port": 2222,
+          "transport": "tcp",
+          "name": "ssh",
+          "product": "Example service",
+          "version": "1.0",
+          "state": "closed"
+        }
+      ],
+      "entities": [
+        {
+          "key": "http",
+          "kind": "other",
+          "label": "http evidence",
+          "confidence": "observed",
+          "notes": "HTTP response observed: HTTP/1.1 status 200. HTTP Strict-Transport-Security: not present in this response; effectiveness not assessed. HTTP Content-Security-Policy: not present in this response; effectiveness not assessed. HTTP X-Content-Type-Options: not present in this response; effectiveness not assessed. HTTP Referrer-Policy: not present in this response; effectiveness not assessed. HTTP Cache-Control: not present in this response; effectiveness not assessed.",
+          "provenance": "SIMULATED: source excerpt",
+          "endpoint": "tcp:443",
+          "metadata_kind": "http"
+        },
+        {
+          "key": "cert",
+          "kind": "other",
+          "label": "cert evidence",
+          "confidence": "observed",
+          "notes": "Certificate notBefore reported: 2026-01-01T00:00:00.000Z. Certificate notAfter reported: 2027-01-01T00:00:00.000Z. Certificate SHA-256 fingerprint reported: AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB.",
+          "provenance": "SIMULATED: source excerpt",
+          "endpoint": "tcp:443",
+          "metadata_kind": "certificate"
+        },
+        {
+          "key": "dns",
+          "kind": "other",
+          "label": "dns evidence",
+          "confidence": "observed",
+          "notes": "DNS response status reported: NOERROR. DNS authoritative answer bit reported: set. SOA record TTL reported: 3600 seconds. SOA serial reported: 1. SOA timers reported: refresh 3600, retry 600, expire 86400, minimum 300 seconds.",
+          "provenance": "SIMULATED: source excerpt",
+          "endpoint": "udp:53",
+          "metadata_kind": "dns-soa"
+        },
+        {
+          "key": "ssh",
+          "kind": "other",
+          "label": "ssh evidence",
+          "confidence": "observed",
+          "notes": "SSH public key algorithm reported: ED25519. SSH public key length reported: 256 bits. SSH public key SHA-256 fingerprint reported: SHA256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.",
+          "provenance": "SIMULATED: source excerpt",
+          "endpoint": "tcp:22",
+          "metadata_kind": "ssh-fingerprint"
+        }
+      ],
+      "observations": [
+        "SIMULATED: complete summary shapes are not security findings."
+      ]
+    }
+  ]
+}

@@ -42,7 +42,9 @@
         "certificate-record-gap",
         "certificate-record-review",
         "web-app-configuration",
-        "web-application-gap"
+        "web-application-gap",
+        "http-record-incomplete",
+        "certificate-record-incomplete"
       ],
       "scope": "HTTP semantics, TLS observations, applications",
       "gap": "HTTP HEAD metadata collection is available; no comprehensive web security curriculum."
@@ -86,7 +88,8 @@
         "winrm-boundary",
         "vnc-display-boundary",
         "ssh-public-key-record-gap",
-        "ssh-public-key-record-review"
+        "ssh-public-key-record-review",
+        "ssh-public-key-record-incomplete"
       ],
       "scope": "Session context, administration interfaces",
       "gap": "No complete host access curriculum"
@@ -102,7 +105,8 @@
         "dns-domain-gap",
         "dns-domain-label-review",
         "dns-soa-record-gap",
-        "dns-soa-record-review"
+        "dns-soa-record-review",
+        "dns-soa-record-incomplete"
       ],
       "scope": "Mail roles, transport and namespace evidence",
       "gap": "No full mail lab coverage"

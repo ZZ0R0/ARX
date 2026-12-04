@@ -4,7 +4,8 @@ import type {NativeReview,ReviewMatch} from "./native-review";
 import type {Course} from "./advice-catalog";
 export type Binding={name:string;value:string;source:string};
 export type Template={title:string;syntax:string;command:string|null;missing:string[];note:string};
-export type Advice={id:string;ruleId:string;revision:string;hostId:string;endpoint:string;title:string;reason:string;priority:number;priorityReason:string;dataGap:boolean;facts:string[];bindings:Binding[];expected:string[];course:Course;mitre:string[];template:Template|null;basis:unknown;courseDocument:string;cheatsheetDocument:string|null;origin:string};
+export type Advice={id:string;ruleId:string;revision:string;hostId:string;endpoint:string;title:string;reason:string;priority:number;priorityReason:string;dataGap:boolean;facts:string[];bindings:Binding[];expected:string[];course:Course;mitre:string[];template:Template|null;basis:unknown;courseDocument:string;cheatsheetDocument:string|null;origin:string;metadataKind?:RuleMetadata|undefined};
+type RuleMetadata="http"|"certificate"|"dns-soa"|"ssh-fingerprint";
 const endpoint=(s:Service)=>`${s.transport}:${s.port}`;
 const sorted=<T extends {id:string}>(xs:T[])=>[...xs].sort((a,b)=>a.id.localeCompare(b.id));
 function observedEntities(g:GraphSnapshot,host:string){return sorted(g.entities.filter(e=>e.data.host_id===host&&!e.archived&&["observed","confirmed"].includes(e.data.confidence)));}
@@ -26,10 +27,10 @@ export function deriveAdvice(snapshot:Snapshot,g:GraphSnapshot,hostId:string,rev
    // The native projection supplies the evidence. Never substitute other hosts' facts.
    if(scoped.length!==evidenceIds.size||relations.length!==relationIds.size)continue;
    const bindings:Binding[]=[{name:"address",value:h.address,source:`Host ${h.id}`},{name:"port",value:String(s.port),source:`Service ${endpoint(s)} · ${s.source}`},{name:"protocol",value:s.name||"unknown",source:`Service ${endpoint(s)} · ${s.source}`},{name:"product",value:s.product||"unknown",source:s.source},{name:"version",value:s.version||"unknown",source:s.source},...scoped.map(e=>entityBinding(e,e.data.kind))];
-   const facts=[...match.reasons,`${s.name||"unknown"} ${s.port}/${s.transport} · ${s.state} · ${s.source}`,`${s.product||"unknown product"} / ${s.version||"unknown version"}`,...scoped.map(e=>`${e.data.kind}: ${e.data.label} (${e.data.confidence}) — ${e.data.provenance}${r.metadataEvidence?` · ${e.data.notes}`:""}`),...relations.map(x=>`Recorded relation #${x.id}: ${x.data.kind} · ${x.data.provenance}`)];
+   const facts=[...match.reasons,`${s.name||"unknown"} ${s.port}/${s.transport} · ${s.state} · ${s.source}`,`${s.product||"unknown product"} / ${s.version||"unknown version"}`,...scoped.map(e=>`${e.data.kind}: ${e.data.label} (${e.data.confidence}) — ${e.data.provenance}${(r.metadataEvidence||r.metadataIncomplete)?` · ${e.data.notes}`:""}`),...relations.map(x=>`Recorded relation #${x.id}: ${x.data.kind} · ${x.data.provenance}`)];
    const cmd=match.template;
    const revision=r.revision;
-   result.push({id:`advice:${r.id}:${endpoint(s)}`,ruleId:r.id,revision,hostId:h.id,endpoint:endpoint(s),title:r.title,reason:r.reason,priority:match.priority,priorityReason:match.priority_reason,dataGap:match.data_gap,facts,bindings,expected:r.expected,course:r.course,mitre:r.mitre,template:cmd,courseDocument:entry.course_markdown,cheatsheetDocument:entry.cheatsheet_markdown,origin:entry.origin,basis:[revision,entry.digest,r.id,h.address,s.name,s.transport,s.port,s.state,s.product,s.version,s.source,match.reasons,cmd,scoped.map(e=>[e.id,e.revision,e.data.confidence,e.data.label,e.data.provenance,e.data.endpoint??null]),relations.map(x=>[x.id,x.data]) ]});
+   result.push({id:`advice:${r.id}:${endpoint(s)}`,ruleId:r.id,revision,hostId:h.id,endpoint:endpoint(s),title:r.title,reason:r.reason,priority:match.priority,priorityReason:match.priority_reason,dataGap:match.data_gap,facts,bindings,expected:r.expected,course:r.course,mitre:r.mitre,template:cmd,courseDocument:entry.course_markdown,cheatsheetDocument:entry.cheatsheet_markdown,origin:entry.origin,metadataKind:r.metadataIncomplete??r.metadataEvidence??r.metadataMissing,basis:[revision,entry.digest,r.id,h.address,s.name,s.transport,s.port,s.state,s.product,s.version,s.source,match.reasons,cmd,scoped.map(e=>[e.id,e.revision,e.data.confidence,e.data.label,e.data.provenance,e.data.endpoint??null]),relations.map(x=>[x.id,x.data]) ]});
  }
  return result.sort((a,b)=>b.priority-a.priority||a.id.localeCompare(b.id));
 }
