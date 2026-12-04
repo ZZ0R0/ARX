@@ -1,4 +1,4 @@
-# ARX — Roadmap métier révisée (WORKBENCH-38)
+# ARX — Roadmap métier révisée (WORKBENCH-39)
 
 Objectif: alpha exploitable sur un laboratoire autorisé, puis V1 réceptionnée. Priorité P0: coeur métier. Aucun engagement de date de livraison sans compilation et réception réelles. Le 4 décembre est la cible souhaitée pour une première utilisation, pas une certification de disponibilité. Les lots WB-34 à WB-37 sont des regroupements de travail, non des délais garantis.
 
@@ -96,3 +96,27 @@ Ne pas déclarer la clôture du coeur métier: les critères ouverts nécessiten
 - Refus des identifiants dupliqués, prérequis absents ou cycles; plafonds de traitement. La file de suggestions ne réutilise pas un classement provenant d'un snapshot précédent. Les démos et l'enregistrement de résultats utilisent le même appel natif.
 - Aucun changement des règles, des adaptateurs, des collecteurs, du schéma ou des référentiels. Le classement documentaire n'est pas un classement d'exploitabilité.
 - Réception ouverte: compilation Rust/Tauri, comparaison des anciennes revues et des résultats natifs, scénario de progression et invalidation, profil isolé. Le coeur métier n'est pas terminé.
+
+
+## WB-39 — Public material acquisition
+
+- Acquisition locale d'une clé publique OpenSSH (RSA, Ed25519, NIST ECDSA): lecture native bornée du format SSH, empreinte SHA-256 du blob, commentaire omis. Validation structurelle seulement; aucun contrôle cryptographique des points ou de la propriété de la clé. Dépendance `base64` 0.22, réutilisation de `sha2`.
+- Import direct de fichier PEM dans l'adaptateur existant, passage par le lecteur OpenSSL local. Les deux parcours partagent le formulaire de revue et le stockage des faits typés, sans conserver le matériau brut. La provenance proposée reste éditable et doit être complétée par l'utilisateur.
+- Template de négociation TLS manuelle pour HTTPS, SMTPS, LDAPS, IMAPS et POP3S explicites sur TCP. Pas de supposition sur FTPS, pas de SNI automatique, pas de validation de confiance. Aucun lancement réseau par ARX.
+- Scénario `Public material acquisition` (deux machines, cinq endpoints chacune), fichiers publics exemples et empreinte attendue indépendante. Une preuve enregistrée ne doit modifier que le contexte du service concerné.
+- 59 règles, 128 documents (118 cours/cheatsheets et 10 guides), 15 scénarios. Aucune migration SQLite.
+
+### Critères métier restant ouverts après WB-39
+
+| Critère | Etat source |
+|---|---|
+| Matching, résolution, état et classement natifs | Livrés partiellement: projection frontend et réévaluation globale |
+| Profondeur des règles et couverture pédagogique | Partielle |
+| Templates diagnostiques | Partiels; registre de fonctions fixes |
+| Collecteurs intégrés | Lecture locale certificat et clé publique; aucun collecteur réseau |
+| Référentiels CVE/CPE | Import et recherche documentaires, pas de rapprochement automatique |
+| Metasploit | Documentation seulement |
+| Wordlists | Inventaire générique CLI |
+| Réception | Ouverte: compilation complète et parcours réels non vérifiés |
+
+Le développement métier n'est pas terminé. L'inspection SSH est une implémentation source non compilée ici. Les fonctionnalités périphériques restent gelées.

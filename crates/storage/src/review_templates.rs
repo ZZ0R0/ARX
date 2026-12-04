@@ -101,6 +101,22 @@ pub(super) fn resolve(
                 }),
             )
         }
+        "implicit-tls" if matches!(protocol, "https" | "smtps" | "ldaps" | "imaps" | "pop3s") => {
+            if transport != "tcp" {
+                missing.push("TCP endpoint required".into());
+            }
+            (
+                "Single TLS transport handshake",
+                "timeout 10s openssl s_client -connect '<address>:<port>' -brief </dev/null",
+                "No login or application requests. Without SNI, the server may return a default certificate. This is not a certificate trust decision.",
+                authority.map(|a| {
+                    format!(
+                        "timeout 10s openssl s_client -connect {} -brief </dev/null",
+                        quote(&a)
+                    )
+                }),
+            )
+        }
         "dns-soa" if protocol == "dns" => {
             if !matches!(transport, "tcp" | "udp") {
                 missing.push("TCP or UDP endpoint required".into());

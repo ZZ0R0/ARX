@@ -1,6 +1,6 @@
 {
   "id": "certificate-record-gap",
-  "revision": "2026-12-04.2",
+  "revision": "2026-12-04.3",
   "protocols": [
     "https",
     "https-alt",
@@ -24,6 +24,7 @@
     "method": [
       "Select the exact recorded service.",
       "Use Import structured discoveries and choose the matching local metadata format.",
+      "For an explicitly implicit TLS service, the optional transport template documents one handshake. Use a public certificate file already collected from an authorized source for the local inspector.",
       "Review the proposed facts and record their source before saving."
     ],
     "interpretation": [
@@ -36,5 +37,6 @@
     "htb": "https://academy.hackthebox.com/"
   },
   "mitre": [],
-  "metadataMissing": "certificate"
+  "metadataMissing": "certificate",
+  "command": "implicit-tls"
 }

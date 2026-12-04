@@ -226,7 +226,13 @@ fn validate(e: &Entry, local: bool) -> Result<(), AppError> {
     if r.command.as_ref().is_some_and(|s| {
         !matches!(
             s.as_str(),
-            "http-head" | "smtp-starttls" | "smtp-tls" | "dns-soa" | "ldap-tls" | "local-reference"
+            "http-head"
+                | "smtp-starttls"
+                | "smtp-tls"
+                | "dns-soa"
+                | "ldap-tls"
+                | "implicit-tls"
+                | "local-reference"
         )
     }) {
         return Err(invalid("Unknown bundled diagnostic template"));

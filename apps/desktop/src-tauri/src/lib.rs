@@ -33,6 +33,18 @@ async fn inspect_public_certificate(pem: String) -> Result<String, AppError> {
 }
 
 #[tauri::command]
+async fn inspect_ssh_public_key(raw: String) -> Result<String, AppError> {
+    tauri::async_runtime::spawn_blocking(move || arx_storage::inspect_ssh_public_key(&raw))
+        .await
+        .map_err(|_| {
+            AppError::new(
+                arx_contracts::ErrorCode::Internal,
+                "Public key inspection worker failed",
+            )
+        })?
+}
+
+#[tauri::command]
 async fn local_environment() -> Result<serde_json::Value, AppError> {
     tauri::async_runtime::spawn_blocking(environment::inspect)
         .await
@@ -903,6 +915,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             inspect_public_certificate,
+            inspect_ssh_public_key,
             local_environment,
             app_diagnostics,
             runtime_diagnostics,

@@ -21,11 +21,13 @@ mod review_templates;
 mod review_workflow;
 mod studio;
 pub use review_workflow::{WorkflowHistory, WorkflowNode, WorkflowProjection, evaluate_workflow};
+mod public_key;
 mod service_history;
 use arx_contracts::{
     AppError, ErrorCode, Event, Finding, Host, HostId, ImportSummary, Observation, Service,
     WORKBENCH_SCHEMA_VERSION, Workspace, WorkspaceId, WorkspaceSnapshot,
 };
+pub use public_key::inspect_ssh_public_key;
 pub use report::{graph_markdown, markdown};
 pub use review_registry::{
     ReviewCatalog, ReviewProjection, evaluate_review, install_review_pack,

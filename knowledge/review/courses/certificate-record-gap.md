@@ -17,3 +17,7 @@ Distinguish observations, policy expectations and conclusions. Capture time and 
 
 ## References
 - https://www.rfc-editor.org/rfc/rfc5280
+
+## Local inspection
+
+Select a public PEM certificate file in the metadata adapter. ARX invokes the fixed local OpenSSL reader and prepares the dates and fingerprint for review. The optional implicit TLS handshake template is available only for explicit TLS protocol labels over TCP. Without SNI, it may show the default certificate. FTPS is not assumed to be implicit. No chain or trust decision is made.

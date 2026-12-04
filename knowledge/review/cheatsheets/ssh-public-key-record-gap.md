@@ -7,3 +7,7 @@
 - Review and revise conflicts explicitly.
 
 Reference: https://www.rfc-editor.org/rfc/rfc4251
+
+## Local public material
+
+Select one OpenSSH public key file in the metadata adapter. ARX derives the SHA-256 fingerprint from the decoded SSH wire blob and reports structural key length. No comment or raw key is retained. The association with the endpoint must still be confirmed. RSA, Ed25519 and uncompressed NIST ECDSA keys are supported; structural checks are not cryptographic key validation.

@@ -1,6 +1,6 @@
 {
   "id": "ssh-public-key-record-review",
-  "revision": "2026-12-04.1",
+  "revision": "2026-12-04.2",
   "protocols": [
     "ssh"
   ],
@@ -18,7 +18,8 @@
     "method": [
       "Select the recorded service and check the evidence source.",
       "Prepare a local excerpt with the metadata adapter and review the resulting fact.",
-      "Document interpretation and limitations; verify the source independently."
+      "Document interpretation and limitations; verify the source independently.",
+      "Alternatively, inspect one local OpenSSH public key and compare its SHA-256 fingerprint with the source record."
     ],
     "interpretation": [
       "An algorithm and reported key size describe the source key, not whether a connection is secure. Key rotation and multiple algorithms can produce different legitimate fingerprints. A copied fingerprint is not independently verified. Do not equate public-key metadata with access or a private credential."
