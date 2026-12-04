@@ -1,4 +1,4 @@
-# ARX — Roadmap métier révisée (WORKBENCH-37)
+# ARX — Roadmap métier révisée (WORKBENCH-38)
 
 Objectif: alpha exploitable sur un laboratoire autorisé, puis V1 réceptionnée. Priorité P0: coeur métier. Aucun engagement de date de livraison sans compilation et réception réelles. Le 4 décembre est la cible souhaitée pour une première utilisation, pas une certification de disponibilité. Les lots WB-34 à WB-37 sont des regroupements de travail, non des délais garantis.
 
@@ -88,3 +88,11 @@ Objectif: alpha exploitable sur un laboratoire autorisé, puis V1 réceptionnée
 | Réception fonctionnelle | Ouverte |
 
 Ne pas déclarer la clôture du coeur métier: les critères ouverts nécessitent encore du développement et une réception. Pas de génération de commandes d'exploitation, ni de sélection ciblée de dictionnaires.
+
+## WB-38 — Native review workflow
+
+- Les états des revues, la validation des dépendances topologiques, les marqueurs d'historique et l'ordre des Next Steps sont calculés par Rust (`review_workflow.rs`). Le frontend projette encore les descriptions de nœuds à partir du snapshot et transmet ces spécifications; ce n'est pas encore un planificateur métier entièrement natif ni une réévaluation incrémentale.
+- Conservation du format v1 du marqueur et du hachage FNV-1a UTF-16, avec sérialisation des révisions historiques dans l'ordre fourni par le frontend. Compatibilité visée, à réceptionner sur une vraie base; ce marqueur n'est pas une empreinte cryptographique.
+- Refus des identifiants dupliqués, prérequis absents ou cycles; plafonds de traitement. La file de suggestions ne réutilise pas un classement provenant d'un snapshot précédent. Les démos et l'enregistrement de résultats utilisent le même appel natif.
+- Aucun changement des règles, des adaptateurs, des collecteurs, du schéma ou des référentiels. Le classement documentaire n'est pas un classement d'exploitabilité.
+- Réception ouverte: compilation Rust/Tauri, comparaison des anciennes revues et des résultats natifs, scénario de progression et invalidation, profil isolé. Le coeur métier n'est pas terminé.

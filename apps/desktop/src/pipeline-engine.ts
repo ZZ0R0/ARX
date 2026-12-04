@@ -1,3 +1,5 @@
+import {invoke} from "@tauri-apps/api/core";
+import type {QueueRank} from "./review-queue";
 import type { Snapshot, Service } from "./workbench";
 import type { GraphSnapshot, Investigation } from "./graph-api";
 import {deriveAdvice} from "./context-intelligence";
@@ -7,16 +9,11 @@ import type {AccessSnapshot} from "./assessment";
 
 export const lanes = ["Scope & inventory", "Service assessment", "Identity & access", "Evidence & findings", "Delivery"] as const;
 export type StepState = "observed" | "ready" | "in_progress" | "blocked" | "completed" | "inconclusive" | "skipped" | "planned" | "stale";
-export type Step = { id: string; key: string; hostId: string | null; lane: number; title: string; description: string; facts: string[]; requirements: string[]; guide: string[]; reference: string; state: StepState; task?: Investigation; previousTask?: Investigation; waiting: string[]; marker: string; automatic: boolean; advice?: Advice; contextParent?:string };
-type Spec = Omit<Step, "state" | "task" | "previousTask" | "waiting" | "marker"> & { observed?: boolean; revision: unknown };
+export type Step = { id: string; key: string; hostId: string | null; lane: number; title: string; description: string; facts: string[]; requirements: string[]; guide: string[]; reference: string; state: StepState; task?: Investigation; previousTask?: Investigation; waiting: string[]; marker: string; automatic: boolean; rank: QueueRank; advice?: Advice; contextParent?:string };
+type Spec = Omit<Step, "state" | "task" | "previousTask" | "waiting" | "marker" | "rank"> & { observed?: boolean; revision: unknown };
 const idFor = (host: string | null, key: string) => `${host ?? "workspace"}:${key}`;
 const serviceKey = (s: Service) => `${s.transport}:${s.port}`;
 const clean = (s: string) => s.trim().toLowerCase();
-const signature = (value: unknown) => { // Non-cryptographic change token, never an evidence digest.
-  const s = JSON.stringify(value) ?? "null"; let h = 2166136261;
-  for (let i=0;i<s.length;i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
-  return (h>>>0).toString(16).padStart(8,"0");
-};
 export const terminal = (s: StepState) => s === "observed" || s === "completed" || s === "skipped";
 const serviceGuide = (s: Service): {guide:string[];reference:string} => {
   const name=clean(s.name);
@@ -28,15 +25,12 @@ const serviceGuide = (s: Service): {guide:string[];reference:string} => {
   return {guide:["Confirm the service protocol rather than relying on a port number alone.","Record product, version, intended exposure and access policy.","Preserve the observation source and limitations."],reference:"NIST SP 800-115; vendor documentation"};
 };
 const stableList = (values: string[]) => [...values].sort();
-export function buildPipeline(snapshot: Snapshot, graph: GraphSnapshot, review?:NativeReview, access?:AccessSnapshot): Step[] {
+export async function buildPipeline(snapshot: Snapshot, graph: GraphSnapshot, review?:NativeReview, access?:AccessSnapshot): Promise<Step[]> {
   const specs: Spec[]=[];
   const add=(hostId:string|null,key:string,lane:number,title:string,description:string,facts:string[],requirements:string[],guide:string[],reference:string,revision:unknown,observed=false) => {
     const id=idFor(hostId,key);specs.push({id,key,hostId,lane,title,description,facts,requirements,guide,reference,revision,automatic:observed,observed});return id;
   };
   const reviews:string[]=[];
-  const tasksByHost=new Map<string|null,Investigation[]>();
-  for(const task of graph.investigations){const items=tasksByHost.get(task.host_id)??[];items.push(task);tasksByHost.set(task.host_id,items);}
-  for(const items of tasksByHost.values())items.sort((a,b)=>b.id-a.id);
   for(const h of snapshot.hosts){
     const host=h.id, services=snapshot.services.filter(s=>s.host_id===host).sort((a,b)=>serviceKey(a).localeCompare(serviceKey(b)));
     const entities=graph.entities.filter(e=>!e.archived&&e.data.host_id===host&&e.data.confidence!=="hypothesis");
@@ -91,20 +85,23 @@ export function buildPipeline(snapshot: Snapshot, graph: GraphSnapshot, review?:
     reviews.push(add(host,"triage",3,"Review evidence & findings","Reconcile the investigation outcomes and confirm what is supported. A review may legitimately produce no findings.",findingFacts.length?findingFacts:["No validated finding recorded"],requirements,["Review completed and skipped steps, including the reasons for any exclusions.","Check that confirmed findings have supporting evidence and remediation.","Record residual uncertainty and explicitly state if no finding was confirmed."],"NIST SP 800-115",[requirements,hostFindings.map(f=>[f.id,f.title,f.severity,f.evidence,f.remediation]),snapshot.observations.filter(o=>o.host_id===host).map(o=>o.id).sort((a,b)=>a-b)]));
   }
   if(reviews.length) add(null,"report",4,"Review report & deliver","Review the assessment report after every machine's evidence and findings have been reviewed.",[`${snapshot.hosts.length} registered machines`,`${snapshot.findings.length} recorded findings`],reviews,["Open Report Studio and review scope, methodology, evidence and remediation.","Remove secrets and unsupported claims before exporting.","Record the final review outcome; export is a separate explicit action."],"Assessment reporting checklist",[stableList(reviews),snapshot.findings.map(f=>f.id)]);
-  const out:Step[]=[];const byId=new Map<string,Step>();
-  for(const spec of specs){
-    const waiting=spec.requirements.filter(id=>!terminal(byId.get(id)?.state??"blocked"));
-    // Parent change tokens include the actual recorded outcome, so a revised upstream review invalidates downstream review.
-    const rev=signature([spec.revision,spec.requirements.map(id=>{const p=byId.get(id);return p?.automatic?[p.id,p.state]:[p?.marker,p?.state,p?.task?.id,p?.task?.result];})]);
-    const prefix=`[ARX-PIPELINE:v1:${spec.key}:`;
-    const marker=`${prefix}${rev}]`;
-    const tasks=(tasksByHost.get(spec.hostId)??[]).filter(i=>i.notes.startsWith(prefix));
-    const latest=tasks[0];
-    const task=latest?.notes.split("\n",1)[0]===marker?latest:undefined;
-    const previousTask=latest&&!task?latest:undefined;
-    const state:StepState=spec.observed?"observed":waiting.length?"blocked":task?(["completed","skipped"].includes(task.status)&&!task.result.trim()?"inconclusive":(["planned","in_progress","completed","inconclusive","skipped"].includes(task.status)?task.status as StepState:"inconclusive")):tasks.length?"stale":"ready";
-    const step:Step={...spec,marker,state,waiting,task,previousTask};out.push(step);byId.set(step.id,step);
-  }
+  // Rust owns lifecycle, prerequisite validation, legacy markers and ordering. The UI supplies documentary node descriptions only.
+  type NativeStep={id:string;marker:string;state:StepState;waiting:string[];task_id:number|null;previous_task_id:number|null;rank:QueueRank};
+  const nodes=specs.map(s=>({id:s.id,key:s.key,host_id:s.hostId,requirements:s.requirements,revision_json:JSON.stringify(s.revision)??"null",observed:!!s.observed,priority:s.advice?.priority??(s.key==="inventory"?100:40)}));
+  const history=graph.investigations.filter(i=>i.notes.startsWith("[ARX-PIPELINE:v1:")).map(i=>({id:i.id,host_id:i.host_id,marker:i.notes.split("\n",1)[0],status:i.status,result:i.result}));
+  const response=await invoke<{schema_version:1;steps:NativeStep[]}>("review_workflow",{nodes,history});
+  if(response?.schema_version!==1||!Array.isArray(response.steps)||response.steps.length!==specs.length)throw new Error("Unsupported native workflow projection");
+  const tasks=new Map(graph.investigations.map(t=>[t.id,t]));
+  const states=new Set<StepState>(["observed","ready","in_progress","blocked","completed","inconclusive","skipped","planned","stale"]);
+  const orders=new Set<number>();
+  const out:Step[]=specs.map((spec,i)=>{
+    const n=response.steps[i];
+    if(!n||n.id!==spec.id||!states.has(n.state)||typeof n.marker!=="string"||!Array.isArray(n.waiting)||n.waiting.some(id=>!spec.requirements.includes(id))||!n.rank||!Number.isInteger(n.rank.order)||n.rank.order<0||n.rank.order>=specs.length||orders.has(n.rank.order)||!Number.isInteger(n.rank.score)||typeof n.rank.reason!=="string")throw new Error("Invalid native workflow step");
+    orders.add(n.rank.order);
+    const task=n.task_id===null?undefined:tasks.get(n.task_id),previousTask=n.previous_task_id===null?undefined:tasks.get(n.previous_task_id);
+    if((n.task_id!==null&&!task)||(n.previous_task_id!==null&&!previousTask)||(task&&task.host_id!==spec.hostId)||(previousTask&&previousTask.host_id!==spec.hostId))throw new Error("Invalid native review history reference");
+    return {...spec,marker:n.marker,state:n.state,waiting:n.waiting,task,previousTask,rank:n.rank};
+  });
   return out;
 }
 export function planNotes(s:Step):string {const text=`${s.marker}\n${s.description}\n\nRecorded context:\n${s.facts.join("\n")}\n\nReview plan:\n${s.guide.join("\n")}\n\nReference: ${s.reference}${s.advice?`\nRule: ${s.advice.ruleId} @ ${s.advice.revision}\nExpected evidence: ${s.advice.expected.join("; ")}\nRelated ATT&CK: ${s.advice.mitre.join(", ") || "None"}`:""}`;const bytes=new TextEncoder().encode(text);return bytes.length<=8192?text:new TextDecoder("utf-8",{fatal:false}).decode(bytes.slice(0,8188)).replace(/\uFFFD$/,"" );}

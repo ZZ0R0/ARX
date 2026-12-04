@@ -674,6 +674,21 @@ async fn review_context(
 }
 
 #[tauri::command]
+async fn review_workflow(
+    nodes: Vec<arx_storage::WorkflowNode>,
+    history: Vec<arx_storage::WorkflowHistory>,
+) -> Result<arx_storage::WorkflowProjection, AppError> {
+    tauri::async_runtime::spawn_blocking(move || arx_storage::evaluate_workflow(nodes, history))
+        .await
+        .map_err(|_| {
+            AppError::new(
+                arx_contracts::ErrorCode::Internal,
+                "Review workflow worker failed",
+            )
+        })?
+}
+
+#[tauri::command]
 async fn review_catalog(
     state: tauri::State<'_, RuntimeState>,
 ) -> Result<arx_storage::ReviewCatalog, AppError> {
@@ -945,6 +960,7 @@ pub fn run() {
             report_draft_save,
             report_export,
             review_context,
+            review_workflow,
             review_catalog,
             review_pack_files,
             review_pack_set_enabled,

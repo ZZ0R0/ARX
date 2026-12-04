@@ -18,8 +18,10 @@ mod report_drafts;
 mod review;
 mod review_registry;
 mod review_templates;
-mod service_history;
+mod review_workflow;
 mod studio;
+pub use review_workflow::{WorkflowHistory, WorkflowNode, WorkflowProjection, evaluate_workflow};
+mod service_history;
 use arx_contracts::{
     AppError, ErrorCode, Event, Finding, Host, HostId, ImportSummary, Observation, Service,
     WORKBENCH_SCHEMA_VERSION, Workspace, WorkspaceId, WorkspaceSnapshot,
