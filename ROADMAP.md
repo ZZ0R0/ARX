@@ -1,4 +1,4 @@
-# ARX — Roadmap métier révisée (WORKBENCH-34)
+# ARX — Roadmap métier révisée (WORKBENCH-35)
 
 Objectif: alpha exploitable sur un laboratoire autorisé, puis V1 réceptionnée. Priorité P0: coeur métier. Aucun engagement de date de livraison sans compilation et réception réelles. Le 4 décembre est la cible souhaitée pour une première utilisation, pas une certification de disponibilité. Les lots WB-34 à WB-37 sont des regroupements de travail, non des délais garantis.
 
@@ -29,6 +29,14 @@ Objectif: alpha exploitable sur un laboratoire autorisé, puis V1 réceptionnée
 - Registre documentaire des outils, dont Metasploit, et inventaire générique de wordlists locales. Pas de recommandations d'attaque à partir des cibles, comptes ou secrets observés.
 - Critère: documents et règles importables, provenance claire, recherche et revue cohérentes. Le corpus entier de chaque plateforme ne constitue pas un objectif réaliste dans la journée.
 
+### Etat source après WB-35
+
+- Import transactionnel des bulletins normalisés dans le catalogue SQLite, recherche et revue documentaire par ID. Conversion hors ligne de pages NVD 2.0 CVE et CPE en packs de références séparés; pas de jointure automatique avec les cibles ni d'évaluation des expressions d'applicabilité.
+- Sélection des versions STIX les plus récentes avant exclusion des objets dépréciés/révoqués. La revision du pack représente le dernier `modified` actif, pas nécessairement la version officielle ATT&CK.
+- Index pédagogique thématique local: 12 domaines, 55 sujets mappés, 10 guides indépendants, 8 références d'outils. Les domaines sans cours spécialisés restent affichés. Pas de couverture officielle des objectifs ou des labs.
+- Inventaire de métadonnées des listes locales en CLI seulement. Pas de sélection de dictionnaires. Metasploit reste un lien documentaire et un contrôle de présence; aucun lancement de module.
+- Restent ouverts: corrélation d'applicabilité CVE/CPE, enrichissement des recommandations natives, collecteurs supplémentaires et réception fonctionnelle. Les données publiques complètes ne sont pas distribuées avec ce lot.
+
 ## P0 — WB-36 : Acquisition et productivité
 
 - Registre d'adaptateurs déclarant formats, capacités, limites, provenance, échecs et méthodes de revue.
@@ -46,4 +54,4 @@ Objectif: alpha exploitable sur un laboratoire autorisé, puis V1 réceptionnée
 
 ## Limites présentes
 
-55 règles, 110 cours/cheatsheets et 6 guides, 12 scénarios. Le classement reste TypeScript. Les règles ne constituent pas une couverture complète des techniques. La résolution native couvre les diagnostics existants et ne les exécute pas. L'unique nouvelle exécution intégrée lit un certificat public local; pas de scanner intégré ou de Metasploit. Pas de corrélation automatique CVE/CPE, ni sélection de wordlists. Compilation Rust/Tauri non effectuée dans l'environnement de livraison. Historique de la roadmap précédente: `docs/development/roadmap-through-wb33.md`.
+55 règles, 110 cours/cheatsheets et 10 guides, 12 scénarios. Le classement reste TypeScript. Les règles ne constituent pas une couverture complète des techniques. La résolution native couvre les diagnostics existants et ne les exécute pas. L'unique nouvelle exécution intégrée lit un certificat public local; pas de scanner intégré ou de Metasploit. Référentiels CVE/CPE documentaires persistants; pas de corrélation automatique CVE/CPE, ni sélection de wordlists. Compilation Rust/Tauri non effectuée dans l'environnement de livraison. Historique de la roadmap précédente: `docs/development/roadmap-through-wb33.md`.

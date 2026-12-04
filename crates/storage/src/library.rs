@@ -7,7 +7,10 @@ use arx_contracts::{
 use rusqlite::{OptionalExtension, TransactionBehavior, params};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
-use std::{collections::BTreeSet, fmt::Write};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    fmt::Write,
+};
 
 const MAX_PACK: usize = 64 * 1024 * 1024;
 fn hash(data: &[u8]) -> String {
@@ -38,7 +41,30 @@ fn stix_pack(raw: &str) -> Result<KnowledgePack> {
     let mut entries = Vec::new();
     let mut seen = BTreeSet::new();
     let mut revision = String::new();
+    let mut latest: BTreeMap<&str, &Value> = BTreeMap::new();
     for item in objects {
+        if str_at(item, "type") != "attack-pattern" {
+            continue;
+        }
+        let key = str_at(item, "id");
+        if key.is_empty() {
+            return Err(invalid("ATT&CK technique missing STIX identifier"));
+        }
+        if let Some(old) = latest.get(key) {
+            match str_at(item, "modified").cmp(str_at(old, "modified")) {
+                std::cmp::Ordering::Less => continue,
+                std::cmp::Ordering::Equal => {
+                    if *old != item {
+                        return Err(invalid("Conflicting STIX object revisions"));
+                    }
+                    continue;
+                }
+                std::cmp::Ordering::Greater => {}
+            }
+        }
+        latest.insert(key, item);
+    }
+    for item in latest.into_values() {
         if str_at(item, "type") != "attack-pattern"
             || item.get("revoked").and_then(Value::as_bool) == Some(true)
             || item.get("x_mitre_deprecated").and_then(Value::as_bool) == Some(true)
@@ -61,8 +87,11 @@ fn stix_pack(raw: &str) -> Result<KnowledgePack> {
             continue;
         };
         let id = str_at(reference, "external_id");
-        if id.is_empty() || !seen.insert(id.to_owned()) {
+        if id.is_empty() {
             continue;
+        }
+        if !seen.insert(id.to_owned()) {
+            return Err(invalid("Duplicate active ATT&CK external identifier"));
         }
         let modified = str_at(item, "modified");
         if modified > revision.as_str() {
@@ -112,6 +141,81 @@ fn stix_pack(raw: &str) -> Result<KnowledgePack> {
         entries,
     })
 }
+
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct AdvisoryBundle {
+    schema_version: u32,
+    advisories: Vec<AdvisoryRow>,
+}
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct AdvisoryRow {
+    id: String,
+    title: String,
+    description: String,
+    source: String,
+    remediation: String,
+    revision: String,
+}
+fn cve_id(s: &str) -> bool {
+    let mut parts = s.split('-');
+    if parts.next() != Some("CVE") {
+        return false;
+    }
+    let Some(year) = parts.next() else {
+        return false;
+    };
+    let Some(seq) = parts.next() else {
+        return false;
+    };
+    parts.next().is_none()
+        && year.len() == 4
+        && year.bytes().all(|b| b.is_ascii_digit())
+        && (4..=19).contains(&seq.len())
+        && seq.bytes().all(|b| b.is_ascii_digit())
+}
+fn advisory_pack(raw: &str) -> Result<KnowledgePack> {
+    let bundle: AdvisoryBundle =
+        serde_json::from_str(raw).map_err(|_| invalid("Invalid advisory bundle"))?;
+    if bundle.schema_version != 1 || bundle.advisories.is_empty() || bundle.advisories.len() > 20000
+    {
+        return Err(invalid("Unsupported, empty or oversized advisory bundle"));
+    }
+    let mut entries = Vec::with_capacity(bundle.advisories.len());
+    let mut seen = BTreeSet::new();
+    for a in bundle.advisories {
+        if !cve_id(&a.id) || !seen.insert(a.id.clone()) {
+            return Err(invalid("Invalid or duplicate CVE identifier"));
+        }
+        let title = field(&a.title, 256, true)?;
+        let description = field(&a.description, 8192, true)?;
+        let source = field(&a.source, 2048, true)?;
+        let remediation = field(&a.remediation, 8192, true)?;
+        let revision = field(&a.revision, 128, true)?;
+        let body = format!(
+            "# Imported advisory\n\n{}\n\n## Remediation reference\n\n{}\n\nSource revision: {}\n\nImported reference only. Confirm authoritative source, configuration and patch status independently; not an observed finding.",
+            description, remediation, revision
+        );
+        entries.push(KnowledgeEntry {
+            id: a.id,
+            title,
+            body,
+            reference: source,
+            category: "advisory".into(),
+            tags: vec!["CVE".into()],
+        });
+    }
+    entries.sort_by(|a, b| a.id.cmp(&b.id));
+    Ok(KnowledgePack {
+        schema_version: 1,
+        id: "local-cve-advisories".into(),
+        revision: hash(raw.as_bytes()),
+        title: "Local CVE advisory references".into(),
+        entries,
+    })
+}
+
 impl Store {
     pub fn attach_evidence(&self, w: WorkspaceId, input: EvidenceInput) -> Result<EvidenceRecord> {
         if input.content.is_empty() || input.content.len() > 4 * 1024 * 1024 {
@@ -221,6 +325,7 @@ impl Store {
         }
         let pack: KnowledgePack = match format {
             "stix" => stix_pack(raw)?,
+            "advisory" => advisory_pack(raw)?,
             "arx" => {
                 serde_json::from_str(raw).map_err(|_| invalid("Invalid ARX knowledge pack"))?
             }

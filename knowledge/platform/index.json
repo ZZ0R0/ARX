@@ -1,0 +1,221 @@
+{
+  "schema_version": 1,
+  "providers": [
+    {
+      "name": "HTB Academy / CPTS",
+      "reference": "https://academy.hackthebox.com/path/preview/penetration-tester"
+    },
+    {
+      "name": "HTB Labs",
+      "reference": "https://www.hackthebox.com/"
+    },
+    {
+      "name": "OffSec PEN-200 / OSCP / OSCP+",
+      "reference": "https://help.offsec.com/hc/en-us/articles/360040158452-Where-can-I-find-the-syllabus-for-each-of-the-courses-provided-by-OffSec"
+    },
+    {
+      "name": "Root-Me",
+      "reference": "https://www.root-me.org/"
+    }
+  ],
+  "tracks": [
+    {
+      "id": "inventory",
+      "title": "Network inventory & fingerprinting",
+      "rule_ids": [
+        "fingerprint",
+        "version-source-gap",
+        "dns-role",
+        "dhcp-lease-provenance",
+        "ntp-role"
+      ],
+      "scope": "Host discovery evidence, transport endpoints, version ambiguity",
+      "gap": "No integrated network collector"
+    },
+    {
+      "id": "web",
+      "title": "Web architecture & HTTP metadata",
+      "rule_ids": [
+        "http-headers",
+        "http-record-gap",
+        "http-record-review",
+        "certificate-record-gap",
+        "certificate-record-review",
+        "web-app-configuration",
+        "web-application-gap"
+      ],
+      "scope": "HTTP semantics, TLS observations, applications",
+      "gap": "No comprehensive web security curriculum"
+    },
+    {
+      "id": "directory",
+      "title": "Directory services & identity",
+      "rule_ids": [
+        "ldap-directory-model",
+        "ldap-observed-domain",
+        "kerberos-trust-model",
+        "directory-membership-evidence",
+        "directory-policy"
+      ],
+      "scope": "Domains, identity, membership and trust boundaries",
+      "gap": "No complete directory laboratory curriculum"
+    },
+    {
+      "id": "files",
+      "title": "File services & resources",
+      "rule_ids": [
+        "file-transfer-policy",
+        "smb-resource-boundary",
+        "smb-observed-share",
+        "smb-file-relation",
+        "nfs-boundary",
+        "nfs-observed-share",
+        "nfs-share-metadata-gap",
+        "rsync-transfer-boundary"
+      ],
+      "scope": "Resource ownership and recorded permissions",
+      "gap": "Limited structured acquisition"
+    },
+    {
+      "id": "remote",
+      "title": "Remote administration & access",
+      "rule_ids": [
+        "ssh-policy",
+        "ssh-configuration-review",
+        "rdp-boundary",
+        "winrm-boundary",
+        "vnc-display-boundary"
+      ],
+      "scope": "Session context, administration interfaces",
+      "gap": "No complete host access curriculum"
+    },
+    {
+      "id": "mail",
+      "title": "Messaging & naming",
+      "rule_ids": [
+        "smtp-tls",
+        "smtp-identity",
+        "mail-namespace-review",
+        "mailbox-boundary",
+        "dns-domain-gap",
+        "dns-domain-label-review"
+      ],
+      "scope": "Mail roles, transport and namespace evidence",
+      "gap": "No full mail lab coverage"
+    },
+    {
+      "id": "database",
+      "title": "Data services",
+      "rule_ids": [
+        "database-role-model",
+        "database-policy",
+        "database-config-review",
+        "database-observed-application",
+        "redis-data-boundary"
+      ],
+      "scope": "Database roles, permissions and application dependencies",
+      "gap": "Limited structured acquisition"
+    },
+    {
+      "id": "infra",
+      "title": "Infrastructure & management",
+      "rule_ids": [
+        "snmp-boundary",
+        "rpc-service-boundary",
+        "container-management-boundary",
+        "container-config-review",
+        "radius-policy-provenance",
+        "tacacs-administration-policy",
+        "syslog-evidence-boundary",
+        "bgp-routing-policy"
+      ],
+      "scope": "Management boundaries and evidence",
+      "gap": "No full multi-network lab coverage"
+    },
+    {
+      "id": "host",
+      "title": "Host security & permissions",
+      "rule_ids": [],
+      "scope": "OS access-control models and local security context",
+      "gap": "Dedicated rule-backed course series missing"
+    },
+    {
+      "id": "appsec",
+      "title": "Application security concepts",
+      "rule_ids": [],
+      "scope": "Input validation, authentication and authorization concepts",
+      "gap": "Dedicated rule-backed course series missing"
+    },
+    {
+      "id": "report",
+      "title": "Evidence & reporting",
+      "rule_ids": [],
+      "scope": "Observation, finding, evidence quality and remediation",
+      "gap": "Methodology guides available; no rule-backed course series"
+    },
+    {
+      "id": "specialized",
+      "title": "Specialized messaging and device services",
+      "rule_ids": [
+        "amqp-message-boundary",
+        "coap-resource-policy",
+        "ipp-printer-boundary",
+        "mqtt-message-boundary",
+        "sip-signaling-boundary",
+        "tftp-configuration-ownership"
+      ],
+      "scope": "Messaging, device interfaces and ownership evidence",
+      "gap": "Limited protocol-specific acquisition"
+    }
+  ],
+  "tools": [
+    {
+      "name": "nmap",
+      "purpose": "Inventory / XML",
+      "reference": "https://nmap.org/book/output-formats-xml-output.html",
+      "integration": "Inventory XML / console import"
+    },
+    {
+      "name": "openssl",
+      "purpose": "Certificate inspection",
+      "reference": "https://docs.openssl.org/",
+      "integration": "Local certificate inspection"
+    },
+    {
+      "name": "curl",
+      "purpose": "HTTP metadata",
+      "reference": "https://curl.se/docs/",
+      "integration": "Reviewed header import"
+    },
+    {
+      "name": "dig",
+      "purpose": "DNS documentation",
+      "reference": "https://www.isc.org/bind/",
+      "integration": "Diagnostic template only"
+    },
+    {
+      "name": "wireshark",
+      "purpose": "Packet analysis",
+      "reference": "https://www.wireshark.org/docs/",
+      "integration": "External reference only"
+    },
+    {
+      "name": "msfconsole",
+      "purpose": "Metasploit framework documentation",
+      "reference": "https://docs.rapid7.com/metasploit/",
+      "integration": "External reference only; no module execution"
+    },
+    {
+      "name": "tshark",
+      "purpose": "Packet analysis",
+      "reference": "https://www.wireshark.org/docs/",
+      "integration": "External reference only"
+    },
+    {
+      "name": "jq",
+      "purpose": "JSON transformation",
+      "reference": "https://jqlang.org/manual/",
+      "integration": "External reference only"
+    }
+  ]
+}

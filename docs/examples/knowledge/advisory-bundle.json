@@ -1,1 +1,13 @@
-{"schema_version":1,"advisories":[]}
+{
+  "schema_version": 1,
+  "advisories": [
+    {
+      "id": "CVE-2099-900001",
+      "title": "SYNTHETIC \u2014 Example component maintenance notice",
+      "description": "Fabricated training record. No actual vulnerability or product is asserted.",
+      "source": "https://example.test/advisory/900001",
+      "remediation": "Synthetic: review the documented vendor maintenance state.",
+      "revision": "synthetic-v1"
+    }
+  ]
+}
