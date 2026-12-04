@@ -1,6 +1,6 @@
 {
   "id": "database-config-review",
-  "revision": "2026-12-03.3",
+  "revision": "2026-12-04.50",
   "protocols": [
     "mysql",
     "mssql",

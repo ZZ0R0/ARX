@@ -1,4 +1,4 @@
-# ARX — Roadmap métier révisée (WORKBENCH-49)
+# ARX — Roadmap métier révisée (WORKBENCH-50)
 
 Objectif: alpha exploitable sur un laboratoire autorisé, puis V1 réceptionnée. Priorité P0: coeur métier. Aucun engagement de date de livraison sans compilation et réception réelles. Le 4 décembre est la cible souhaitée pour une première utilisation, pas une certification de disponibilité. Les lots WB-34 à WB-37 sont des regroupements de travail, non des délais garantis.
 
@@ -206,3 +206,11 @@ Stop adding lots when the agreed safe scope is implemented and received; do not 
 - Four existing completeness predicates now reject duplicate clauses and malformed values, including out-of-range DNS serials and timers, invalid UTC dates and inverted intervals, malformed public fingerprint strings, unsupported HTTP status and header summary values. These are checks on documentary shape, not verification of the underlying service. Existing native rule revisions incremented. The existing synthetic completeness scenario includes a third host with invalid values.
 - From the selected Next Step or typed entity, explicitly load earlier observed/confirmed revisions of the same record, choose one, and confirm comparable capture context. Compare recognized fields as equal, different or unresolved, with both sources visible. Never mix records or infer a finding. No automatic write.
 - Remaining realizable business gaps: diagnostic and collector breadth, depth of knowledge and recommendations, reference review productivity, functional reception. The excluded offensive automation remains undelivered. No automatic launch or peripheral work. The native changes are not compiled in the delivery environment.
+
+
+## WB-50 — Contextual offline policy and release-order review
+
+- Existing SSH, web, database and management-plane configuration reviews expose a bounded two-extract policy comparison. Exact documentary equality, difference, missing observation and not-covered values are separate; duplicate keys are rejected. Compare only explicitly reviewed non-sensitive extracts from the same layer and scope. No automatic finding or compliance verdict. Copy a minimized summary for the investigation; raw values are not persisted by the comparator.
+- Manual release-order helper in published condition worksheets: SemVer 2.0 precedence and explicitly selected decimal dotted ordering, inclusive/exclusive boundaries, invalid/empty ranges rejected. No automatic advisory selection, target correlation, patch inference or worksheet verdict.
+- Four existing courses and quick references revised, one independent guide extended. No new rule count, dependency, migration, IPC or network collector.
+- Remaining realizable business gaps: diagnostic and collector breadth, depth of knowledge and recommendations, reference review productivity, functional reception. The excluded offensive automation remains undelivered. No peripheral work or automatic launch; do not close remaining realizable business gaps.

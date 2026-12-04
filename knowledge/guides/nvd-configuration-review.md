@@ -31,3 +31,11 @@ Import `docs/examples/knowledge/nvd-configuration-example.json` as an original N
 - What is the distinction between an environmental criterion and an affected component?
 
 Sources: NVD Vulnerability APIs (https://nvd.nist.gov/developers/vulnerabilities), NVD Product APIs (https://nvd.nist.gov/developers/products), and NVD Vulnerability Detail Pages (https://nvd.nist.gov/vuln/Vulnerability-Detail-Pages).
+
+## Release ordering is not patch evidence
+
+The offline release-order calculator accepts manually supplied boundaries and release strings. Select a documented comparison convention first. Semantic Versioning 2.0 requires three numeric components; prereleases sort before the corresponding final release. Numeric prerelease identifiers sort numerically and before nonnumeric identifiers; build metadata does not affect precedence. For example, 1.2.0-rc.2 precedes 1.2.0-rc.10, and both precede 1.2.0.
+
+Decimal dotted ordering compares nonnegative integer components and treats missing components as zero. Under this explicitly selected convention, 2.10 is greater than 2.9 and 2.1 equals 2.1.0. It is not a universal rule for vendor strings. Neither comparator understands distribution epochs, revisions, vendor suffixes or backported patches. Do not strip such information to force a result.
+
+An inclusive boundary includes an equal release; an exclusive boundary does not. An inverted or empty interval is rejected. Compare only releases belonging to the same independently established product and scheme. The calculator does not identify a component, search for advisories or modify a condition verdict. Record vendor evidence and explain any uncertainty separately.
