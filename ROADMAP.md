@@ -154,3 +154,9 @@ WB-40 compilation and push confirmed by the user's terminal log (commit `1fdf0a3
 | V1 reception | Open | Compile locally, then perform controlled functional acceptance |
 
 Stop adding lots when the agreed safe scope is implemented and received; do not mark the original requested exploit automation as delivered. No reporting, packaging, database migration or design work in this lot. The métier remains incomplete; the next decision should follow actual build and reception results, not an arbitrary sequence of versions.
+
+## WB-42 — Publication condition worksheet
+
+- Per-reference worksheet for explicitly selected original NVD CVE pages; verify the page digest against the installed revision, display nested conditions and version bounds, require independent evidence for determinate human assertions. Three-valued AND/OR/NOT aggregation per published group; no overall applicability verdict, automatic asset matching or version comparison. Save a review snapshot as an evidence attachment, explicitly anchored to the publication revision.
+- No new Rust module, dependency, SQLite migration or peripheral screen. The reference catalog uses existing evidence persistence. Source must be retained locally; WebCrypto and actual desktop behavior must be qualified. The existing pack revision check and attachment write are not a single transaction.
+- 59 rules, 15 scenarios, 11 guides. No expansion of the diagnostic catalog in this lot. WB-41/42 local compilation and functional reception remain unconfirmed. Stop extending peripheral infrastructure; use controlled functional acceptance to identify actual remaining safe business needs. Original requested exploit automation and target-adapted attack dictionary selection are outside this scope and must not be declared delivered.
