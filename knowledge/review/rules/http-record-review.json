@@ -1,0 +1,38 @@
+{
+  "id": "http-record-review",
+  "revision": "2026-12-04.1",
+  "protocols": [
+    "http",
+    "https",
+    "http-alt",
+    "https-alt",
+    "http-proxy"
+  ],
+  "condition": "open",
+  "metadataEvidence": "http",
+  "priority": 65,
+  "title": "Review recorded HTTP metadata",
+  "reason": "A descriptive metadata record exists for this exact recorded endpoint; review its meaning and provenance.",
+  "expected": [
+    "Recorded capture source and endpoint",
+    "Documented interpretation and limitations"
+  ],
+  "course": {
+    "title": "Review recorded HTTP metadata",
+    "concept": "A captured response describes one transaction. A policy header can be supplied by an intermediary and does not prove a policy works.",
+    "method": [
+      "Confirm capture provenance and endpoint association.",
+      "Compare only the recorded fields with the intended service behavior.",
+      "Document gaps and conclusions independently."
+    ],
+    "interpretation": [
+      "A status code is not an authorization proof.",
+      "An absent field in one response is not a global property.",
+      "A media type describes the representation, not the application implementation."
+    ],
+    "limits": "This review does not generate network traffic, assess exploitable weaknesses or infer policy effectiveness.",
+    "source": "https://www.rfc-editor.org/rfc/rfc9110",
+    "htb": "https://academy.hackthebox.com/"
+  },
+  "mitre": []
+}

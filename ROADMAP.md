@@ -231,3 +231,10 @@ Independent native course registry, searchable course and cheatsheet reading sur
 - ING14: offline preparation of manually collected HTTP response metadata into the existing observation notebook. Only selected metadata, not arbitrary header values or bodies, is retained in the generated draft; user reviews and provides provenance before saving. No network request, new fact inference or tool execution.
 - RC: optional local executable availability view on Home and standalone Linux preflight for basic build dependencies and Debian package versions. No automatic installation or new build gate. Full compilation, packaging, security review and actual reception remain open.
 - No new dependency, database migration or rule. Integrated collection, broader training coverage and advanced contextual evaluation remain incomplete.
+
+### WB-33 — Reviewed metadata evidence (sources delivered; native reception pending)
+
+- ING14: shared offline HTTP and certificate metadata adapter, preparation of reviewed note or structured fact drafts; native preview, conflict review, explicit source and transaction remain mandatory.
+- CTX15: bundled `metadataEvidence` predicate binds observed descriptive metadata to the exact recorded host and endpoint label. Two documentary reviews, with provenance and revision-sensitive review status. Endpoint linkage is label-based, not a schema-level foreign key.
+- K16: two original course/cheatsheet pairs and an eleventh synthetic scenario covering endpoint isolation and hypothetical observations. 53 rules, 106 course/cheatsheet documents and six independent guides.
+- RC: local compilation and real reception remain required. No migration, dependency or network collector; certificate trust is not evaluated and local packs do not support the new predicate.

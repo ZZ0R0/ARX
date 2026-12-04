@@ -64,6 +64,8 @@ struct Rule {
     multiple_domain_labels: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     relation: Option<RelationPredicate>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    metadata_evidence: Option<String>,
 }
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -223,9 +225,16 @@ fn validate(e: &Entry, local: bool) -> Result<(), AppError> {
     }) {
         return Err(invalid("Unknown bundled diagnostic template"));
     }
+    if r.metadata_evidence
+        .as_ref()
+        .is_some_and(|v| !matches!(v.as_str(), "http" | "certificate"))
+    {
+        return Err(invalid("Invalid metadata evidence type"));
+    }
     if local
         && ((!r.id.starts_with("local-") || r.id.len() <= 6)
             || r.command.is_some()
+            || r.metadata_evidence.is_some()
             || r.entity_kinds.is_some()
             || !r.all_entity_kinds.is_empty()
             || !r.any_missing_entity_kinds.is_empty()
@@ -815,6 +824,28 @@ fn match_rule(
         }
         selected_kinds.insert("domain");
         reasons.push("Multiple distinct recorded domain labels; review their roles, not an asserted contradiction".into());
+    }
+    if let Some(kind) = &r.metadata_evidence {
+        let title = match kind.as_str() {
+            "http" => "HTTP response metadata",
+            "certificate" => "Certificate metadata",
+            _ => return None,
+        };
+        let label = format!("{} ({}:{})", title, s.transport, s.port);
+        let mut found = false;
+        for e in &f.entities {
+            if e.data.kind == "other" && e.data.label == label && !e.data.notes.trim().is_empty() {
+                selected.insert(e.id.as_str());
+                found = true;
+            }
+        }
+        if !found {
+            return None;
+        }
+        reasons.push(format!(
+            "Reviewed descriptive metadata recorded for {}:{}; interpretation remains unverified",
+            s.transport, s.port
+        ));
     }
     let mut relation_ids = Vec::new();
     if let Some(p) = &r.relation {

@@ -56,7 +56,7 @@ export function deriveAdvice(snapshot:Snapshot,g:GraphSnapshot,hostId:string,rev
    // The native projection supplies the evidence. Never substitute other hosts' facts.
    if(scoped.length!==evidenceIds.size||relations.length!==relationIds.size)continue;
    const bindings:Binding[]=[{name:"address",value:h.address,source:`Host ${h.id}`},{name:"port",value:String(s.port),source:`Service ${endpoint(s)} · ${s.source}`},{name:"protocol",value:s.name||"unknown",source:`Service ${endpoint(s)} · ${s.source}`},{name:"product",value:s.product||"unknown",source:s.source},{name:"version",value:s.version||"unknown",source:s.source},...scoped.map(e=>entityBinding(e,e.data.kind))];
-   const facts=[...match.reasons,`${s.name||"unknown"} ${s.port}/${s.transport} · ${s.state} · ${s.source}`,`${s.product||"unknown product"} / ${s.version||"unknown version"}`,...scoped.map(e=>`${e.data.kind}: ${e.data.label} (${e.data.confidence}) — ${e.data.provenance}`),...relations.map(x=>`Recorded relation #${x.id}: ${x.data.kind} · ${x.data.provenance}`)];
+   const facts=[...match.reasons,`${s.name||"unknown"} ${s.port}/${s.transport} · ${s.state} · ${s.source}`,`${s.product||"unknown product"} / ${s.version||"unknown version"}`,...scoped.map(e=>`${e.data.kind}: ${e.data.label} (${e.data.confidence}) — ${e.data.provenance}${r.metadataEvidence?` · ${e.data.notes}`:""}`),...relations.map(x=>`Recorded relation #${x.id}: ${x.data.kind} · ${x.data.provenance}`)];
    const cmd=template(r.command,h,s,domains);
    const penalty=cmd?.missing.length?15:0;
    const revision=r.revision;

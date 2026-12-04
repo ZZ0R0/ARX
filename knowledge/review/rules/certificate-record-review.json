@@ -1,0 +1,32 @@
+{
+  "id": "certificate-record-review",
+  "revision": "2026-12-04.1",
+  "protocols": [],
+  "condition": "open",
+  "metadataEvidence": "certificate",
+  "priority": 65,
+  "title": "Review recorded certificate metadata",
+  "reason": "A descriptive metadata record exists for this exact recorded endpoint; review its meaning and provenance.",
+  "expected": [
+    "Recorded capture source and endpoint",
+    "Documented interpretation and limitations"
+  ],
+  "course": {
+    "title": "Review recorded certificate metadata",
+    "concept": "A certificate validity interval and fingerprint describe a certificate, not the complete trust decision. Dates alone cannot establish identity or chain validation.",
+    "method": [
+      "Confirm source and endpoint association.",
+      "Record capture time and reported validity dates.",
+      "Compare the recorded fingerprint with the authorized inventory if available."
+    ],
+    "interpretation": [
+      "A fingerprint identifies certificate bytes only if independently calculated from those bytes.",
+      "A reported date is not a verified current validity state.",
+      "A changed fingerprint can reflect legitimate rotation."
+    ],
+    "limits": "No trust, chain, name or live endpoint validation is performed. This review is documentary only.",
+    "source": "https://www.rfc-editor.org/rfc/rfc5280",
+    "htb": "https://academy.hackthebox.com/"
+  },
+  "mitre": []
+}

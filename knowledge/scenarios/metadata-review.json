@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "id": "metadata-review",
+  "title": "Endpoint metadata review",
+  "description": "Two synthetic machines demonstrate exact endpoint-scoped evidence matching and exclusion of hypothetical records.",
+  "hosts": [
+    {
+      "key": "demo-meta-a",
+      "label": "DEMO-META-A",
+      "address": "192.0.2.91",
+      "os": "Synthetic",
+      "services": [
+        {
+          "port": 443,
+          "transport": "tcp",
+          "name": "https",
+          "product": "Example Gateway",
+          "version": "1.0",
+          "state": "open"
+        },
+        {
+          "port": 8443,
+          "transport": "tcp",
+          "name": "https",
+          "product": "Example Gateway",
+          "version": "1.0",
+          "state": "open"
+        }
+      ],
+      "entities": [
+        {
+          "key": "http",
+          "kind": "other",
+          "label": "HTTP response metadata (tcp:443)",
+          "confidence": "observed",
+          "notes": "HTTP response observed: HTTP/1.1 status 200.",
+          "provenance": "SIMULATED: reviewed local excerpt"
+        },
+        {
+          "key": "cert",
+          "kind": "other",
+          "label": "Certificate metadata (tcp:443)",
+          "confidence": "observed",
+          "notes": "Certificate notAfter reported: 2027-03-01T00:00:00.000Z.",
+          "provenance": "SIMULATED: reviewed local excerpt"
+        }
+      ],
+      "observations": [
+        "SIMULATED: Offline metadata review example."
+      ]
+    },
+    {
+      "key": "demo-meta-b",
+      "label": "DEMO-META-B",
+      "address": "192.0.2.92",
+      "os": "Synthetic",
+      "services": [
+        {
+          "port": 443,
+          "transport": "tcp",
+          "name": "https",
+          "product": "Example Gateway",
+          "version": "1.0",
+          "state": "open"
+        },
+        {
+          "port": 8443,
+          "transport": "tcp",
+          "name": "https",
+          "product": "Example Gateway",
+          "version": "1.0",
+          "state": "open"
+        }
+      ],
+      "entities": [
+        {
+          "key": "cert",
+          "kind": "other",
+          "label": "Certificate metadata (tcp:443)",
+          "confidence": "hypothesis",
+          "notes": "Unconfirmed example record.",
+          "provenance": "SIMULATED: reviewed local excerpt"
+        }
+      ],
+      "observations": [
+        "SIMULATED: Offline metadata review example."
+      ]
+    }
+  ]
+}
