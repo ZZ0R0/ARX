@@ -1,0 +1,33 @@
+{
+  "id": "tftp-configuration-ownership",
+  "revision": "2026-12-04.1",
+  "protocols": [
+    "tftp"
+  ],
+  "condition": "open",
+  "priority": 56,
+  "title": "TFTP configuration ownership",
+  "reason": "An open endpoint has this explicitly recorded protocol label; review existing policy and ownership evidence.",
+  "expected": [
+    "Approved transfer use case",
+    "Resource owner and network boundary",
+    "Documented data handling policy"
+  ],
+  "mitre": [],
+  "course": {
+    "title": "TFTP configuration ownership",
+    "concept": "TFTP is a minimal file transfer protocol without a built-in account authentication mechanism. Its deployment boundary and the configuration of surrounding systems determine the intended use.",
+    "method": [
+      "Review the approved transfer-service inventory.",
+      "Record the owner and intended purpose of the transfer service.",
+      "Compare existing configuration evidence to the documented data handling policy."
+    ],
+    "interpretation": [
+      "A protocol label alone does not establish that a specific file exists or is accessible.",
+      "A historic transfer record does not establish current permissions."
+    ],
+    "limits": "Offline review of already available authorized records only; no command or access inference.",
+    "source": "https://www.rfc-editor.org/info/rfc1350/",
+    "htb": "https://academy.hackthebox.com/course/preview/footprinting"
+  }
+}

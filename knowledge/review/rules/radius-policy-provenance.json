@@ -1,0 +1,35 @@
+{
+  "id": "radius-policy-provenance",
+  "revision": "2026-12-04.1",
+  "protocols": [
+    "radius",
+    "radius-acct",
+    "radsec"
+  ],
+  "condition": "open",
+  "priority": 56,
+  "title": "RADIUS policy and accounting context",
+  "reason": "An open endpoint has this explicitly recorded protocol label; review existing policy and ownership evidence.",
+  "expected": [
+    "Policy owner and approved device role",
+    "Redacted policy decision reference",
+    "Accounting provenance or unknown"
+  ],
+  "mitre": [],
+  "course": {
+    "title": "RADIUS policy and accounting context",
+    "concept": "RADIUS supports centralized access authentication and authorization. A network access device and the policy server have separate roles; accounting evidence must be interpreted within the recorded service context.",
+    "method": [
+      "Compare an approved access policy to an existing redacted decision record.",
+      "Record the originating network device separately from the policy service.",
+      "Retain the decision timestamp and applicable policy revision."
+    ],
+    "interpretation": [
+      "A recorded access decision is scoped to its original context.",
+      "A server inventory entry does not prove that a particular identity was authenticated."
+    ],
+    "limits": "Offline review of already available authorized records only; no command or access inference.",
+    "source": "https://www.rfc-editor.org/info/rfc2865/",
+    "htb": "https://academy.hackthebox.com/course/preview/footprinting"
+  }
+}

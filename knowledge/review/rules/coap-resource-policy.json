@@ -1,0 +1,34 @@
+{
+  "id": "coap-resource-policy",
+  "revision": "2026-12-04.1",
+  "protocols": [
+    "coap",
+    "coaps"
+  ],
+  "condition": "open",
+  "priority": 56,
+  "title": "CoAP resource policy documentation",
+  "reason": "An open endpoint has this explicitly recorded protocol label; review existing policy and ownership evidence.",
+  "expected": [
+    "Device or gateway role",
+    "Resource policy reference",
+    "Documented transport protection"
+  ],
+  "mitre": [],
+  "course": {
+    "title": "CoAP resource policy documentation",
+    "concept": "CoAP is an application protocol designed for constrained devices. Resource identifiers, transport protection and the authorization policy are distinct parts of a deployment.",
+    "method": [
+      "Compare a redacted device inventory to the application architecture.",
+      "Document the gateway or device role from approved records.",
+      "Record the policy and protection model without inferring access from the endpoint."
+    ],
+    "interpretation": [
+      "A service name does not prove the protection mode.",
+      "A resource identifier is not evidence of permission to read or change it."
+    ],
+    "limits": "Offline review of already available authorized records only; no command or access inference.",
+    "source": "https://www.rfc-editor.org/info/rfc7252/",
+    "htb": "https://academy.hackthebox.com/course/preview/footprinting"
+  }
+}

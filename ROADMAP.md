@@ -197,3 +197,10 @@ Independent native course registry, searchable course and cheatsheet reading sur
 - UX / ING14: add a machine observation notebook inside the existing fact inspector, with a single-note or reviewed batch mode (100 items max), common source and transactional persistence, plus search and pagination over the coherent snapshot. Plain-text notes are not inferred facts.
 - RC17: add direct binary launch in a separate XDG profile and unsigned build manifest generation. No compiled package is delivered here. Complete actual local build and reception before V1.
 - No new migration, dependency or rule. Remain at 45 topics and nine scenarios. Integrated collectors, certification coverage, runtime verification and native packaging remain open.
+
+### WORKBENCH-28 — Explainable review and coverage
+
+- CTX15: review queue score incorporates direct last-prerequisite dependencies, with bounded bonus and explicit rationale. Resume-first ordering and stable tie breaks retained. This is workflow review ranking, not a risk or access calculation.
+- K16: coverage audit for open recorded endpoints, distinguishing specialized native matches, available but unmatched specialized rules and generic-only endpoints. Six original infrastructure policy courses and matching rules; 51 rules, 102 documents, ten scenarios. No assertion of exhaustive certification coverage.
+- ING14: bounded UTF-8 file intake into the existing observation notebook, explicit human review and source required before atomic save. No automatic fact extraction or live collector.
+- RC: synthetic coverage walkthrough and documented expected results. No migration or dependency; full local native build, functional reception, distribution and security review remain open.

@@ -1,0 +1,33 @@
+{
+  "id": "bgp-routing-policy",
+  "revision": "2026-12-04.1",
+  "protocols": [
+    "bgp"
+  ],
+  "condition": "open",
+  "priority": 56,
+  "title": "BGP routing policy documentation",
+  "reason": "An open endpoint has this explicitly recorded protocol label; review existing policy and ownership evidence.",
+  "expected": [
+    "Documented routing role",
+    "Approved peer inventory reference",
+    "Routing policy owner"
+  ],
+  "mitre": [],
+  "course": {
+    "title": "BGP routing policy documentation",
+    "concept": "BGP exchanges network reachability information between routing peers. A routing advertisement describes a path claim, not an authorization decision.",
+    "method": [
+      "Compare an existing redacted routing policy with its approved baseline.",
+      "Record whether the peer role is documented or unknown.",
+      "Record exceptions separately from ordinary routing changes."
+    ],
+    "interpretation": [
+      "A route is not evidence that an application is accessible.",
+      "A change in a route record is not by itself proof of a security incident."
+    ],
+    "limits": "Offline review of already available authorized records only; no command or access inference.",
+    "source": "https://www.rfc-editor.org/info/rfc4271/",
+    "htb": "https://academy.hackthebox.com/course/preview/footprinting"
+  }
+}

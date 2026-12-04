@@ -1,0 +1,35 @@
+{
+  "id": "dhcp-lease-provenance",
+  "revision": "2026-12-04.1",
+  "protocols": [
+    "dhcp",
+    "dhcps",
+    "bootps"
+  ],
+  "condition": "open",
+  "priority": 56,
+  "title": "DHCP lease provenance",
+  "reason": "An open endpoint has this explicitly recorded protocol label; review existing policy and ownership evidence.",
+  "expected": [
+    "Lease validity interval and address allocation source",
+    "Documented server or relay role",
+    "Network owner and uncertainty"
+  ],
+  "mitre": [],
+  "course": {
+    "title": "DHCP lease provenance",
+    "concept": "DHCP distributes network configuration through leases. An address lease, a client identifier and a relay record refer to different parts of the allocation process.",
+    "method": [
+      "Compare a redacted lease record to the approved address inventory.",
+      "Distinguish the allocation server from the relay and the client.",
+      "Record lease start and expiration rather than treating an address as permanent."
+    ],
+    "interpretation": [
+      "A lease does not establish a permanent device identity.",
+      "A server label does not establish ownership of every allocated address."
+    ],
+    "limits": "Offline review of already available authorized records only; no command or access inference.",
+    "source": "https://www.rfc-editor.org/info/rfc2131/",
+    "htb": "https://academy.hackthebox.com/course/preview/footprinting"
+  }
+}

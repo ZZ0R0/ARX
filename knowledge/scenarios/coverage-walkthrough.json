@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "id": "coverage-walkthrough",
+  "title": "Knowledge coverage walkthrough",
+  "description": "Two synthetic infrastructure machines. Six specialized reviews, one unknown open endpoint and one closed endpoint demonstrate coverage distinctions.",
+  "hosts": [
+    {
+      "key": "network",
+      "address": "192.0.2.111",
+      "label": "DEMO-NETWORK",
+      "os": "Synthetic",
+      "services": [
+        {
+          "name": "dhcp",
+          "port": 67,
+          "transport": "udp",
+          "state": "open",
+          "product": "Synthetic inventory",
+          "version": "1.0"
+        },
+        {
+          "name": "bgp",
+          "port": 179,
+          "transport": "tcp",
+          "state": "open",
+          "product": "Synthetic inventory",
+          "version": "1.0"
+        },
+        {
+          "name": "radius",
+          "port": 1812,
+          "transport": "udp",
+          "state": "open",
+          "product": "Synthetic inventory",
+          "version": "1.0"
+        },
+        {
+          "name": "unclassified-demo",
+          "port": 10000,
+          "transport": "tcp",
+          "state": "open",
+          "product": "Synthetic inventory",
+          "version": "1.0"
+        }
+      ],
+      "entities": [],
+      "observations": [
+        "SIMULATED: Offline policy records only; no network activity or access."
+      ]
+    },
+    {
+      "key": "devices",
+      "address": "192.0.2.112",
+      "label": "DEMO-DEVICES",
+      "os": "Synthetic",
+      "services": [
+        {
+          "name": "tacacs",
+          "port": 49,
+          "transport": "tcp",
+          "state": "open",
+          "product": "Synthetic inventory",
+          "version": "1.0"
+        },
+        {
+          "name": "tftp",
+          "port": 69,
+          "transport": "udp",
+          "state": "open",
+          "product": "Synthetic inventory",
+          "version": "1.0"
+        },
+        {
+          "name": "coap",
+          "port": 5683,
+          "transport": "udp",
+          "state": "open",
+          "product": "Synthetic inventory",
+          "version": "1.0"
+        },
+        {
+          "name": "coaps",
+          "port": 5684,
+          "transport": "udp",
+          "state": "closed",
+          "product": "Synthetic inventory",
+          "version": "1.0"
+        }
+      ],
+      "entities": [],
+      "observations": [
+        "SIMULATED: Offline policy records only; no network activity or access."
+      ]
+    }
+  ]
+}

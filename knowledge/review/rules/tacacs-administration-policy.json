@@ -1,0 +1,34 @@
+{
+  "id": "tacacs-administration-policy",
+  "revision": "2026-12-04.1",
+  "protocols": [
+    "tacacs",
+    "tacacs+"
+  ],
+  "condition": "open",
+  "priority": 56,
+  "title": "TACACS+ device administration policy",
+  "reason": "An open endpoint has this explicitly recorded protocol label; review existing policy and ownership evidence.",
+  "expected": [
+    "Approved administrative policy reference",
+    "Device owner and administration role",
+    "Accounting evidence reference"
+  ],
+  "mitre": [],
+  "course": {
+    "title": "TACACS+ device administration policy",
+    "concept": "TACACS+ supports centralized device administration with distinct authentication, authorization and accounting concepts. Transport and policy controls must be evaluated separately.",
+    "method": [
+      "Review an existing redacted administrative policy and its owner.",
+      "Separate identity verification, authorization decisions and accounting records.",
+      "Document the transport policy as recorded, not inferred from a service label."
+    ],
+    "interpretation": [
+      "An authentication record does not establish permission for all administrative actions.",
+      "An accounting entry is historical evidence, not an active session."
+    ],
+    "limits": "Offline review of already available authorized records only; no command or access inference.",
+    "source": "https://www.rfc-editor.org/info/rfc8907/",
+    "htb": "https://academy.hackthebox.com/course/preview/footprinting"
+  }
+}
