@@ -211,3 +211,9 @@ Independent native course registry, searchable course and cheatsheet reading sur
 - CTX15: stronger bundled-source validation before application, aligned with native field and byte bounds. Memoized course search index; no change to rule selection or ranking.
 - RC: independent unsigned artifact verification and optional lockfile comparison; update reception documentation. Full native compile and functional reception still required. 51 rules, 102 documents, ten scenarios; integrated collectors and complete curriculum remain open.
 - Native review evaluation now indexes candidates by canonical protocol and deduplicates aliases. Existing limits and match semantics remain; benchmark and native compilation outstanding.
+
+### WB-30 — Structured fact intake (sources delivered; native reception pending)
+
+- DATA14-03 / ING14-04: host-scoped TSV batch intake with native preview, exact duplicate detection, conflict rejection, revision-checked atomic commit, common provenance and human confirmation.
+- UI14-02: expose entity revision history directly in the existing fact inspector.
+- Remaining: canonical identity reconciliation, typed service links, broader acquisition adapters, native integration verification, and V1 reception. This does not increase the contextual rule count or certification coverage.

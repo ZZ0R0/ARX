@@ -1,0 +1,183 @@
+//! Explicitly reviewed, host-scoped structured observations. No collection or execution.
+use super::{Result, Store, db, event, field, host_exists, invalid, workspace};
+use arx_contracts::{HostId, ObservationId, WorkspaceId};
+use rusqlite::{TransactionBehavior, params};
+use serde::Serialize;
+use std::collections::BTreeMap;
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+struct FactRow {
+    kind: String,
+    label: String,
+    confidence: String,
+    notes: String,
+}
+#[derive(Serialize)]
+struct RowReview {
+    line: usize,
+    fact: FactRow,
+    status: &'static str,
+    existing_ids: Vec<String>,
+}
+fn parse(raw: &str) -> Result<Vec<(usize, FactRow)>> {
+    if raw.len() > 256 * 1024 || raw.contains('\0') {
+        return Err(invalid("Fact input exceeds 256 KiB or contains NUL"));
+    }
+    let mut result = Vec::new();
+    for (i, line) in raw.lines().enumerate() {
+        if line.trim().is_empty() {
+            continue;
+        }
+        if result.len() >= 100 {
+            return Err(invalid("At most 100 fact rows per import"));
+        }
+        let cols: Vec<_> = line.split('\t').collect();
+        if cols.len() != 4 {
+            return Err(invalid(&format!(
+                "Line {}: expected kind, label, confidence and notes (4 TSV columns)",
+                i + 1
+            )));
+        }
+        let kind = cols[0].trim();
+        let confidence = cols[2].trim();
+        if !matches!(
+            kind,
+            "identity"
+                | "group"
+                | "domain"
+                | "application"
+                | "share"
+                | "file"
+                | "configuration"
+                | "network"
+                | "other"
+        ) || !matches!(confidence, "observed" | "confirmed" | "hypothesis")
+        {
+            return Err(invalid(&format!(
+                "Line {}: invalid descriptive fact kind or confidence",
+                i + 1
+            )));
+        }
+        result.push((
+            i + 1,
+            FactRow {
+                kind: kind.into(),
+                label: field(cols[1], 200, true)?,
+                confidence: confidence.into(),
+                notes: field(cols[3], 2048, false)?,
+            },
+        ));
+    }
+    if result.is_empty() {
+        return Err(invalid("Enter at least one fact row"));
+    }
+    Ok(result)
+}
+impl Store {
+    /// A preview has no side effects; commit checks the exact workspace event revision.
+    /// Exact repetitions are skipped. Same-kind/label disagreements require human revision.
+    pub fn review_fact_batch(
+        &self,
+        w: WorkspaceId,
+        h: HostId,
+        source: &str,
+        raw: &str,
+        expected_event: Option<i64>,
+    ) -> Result<serde_json::Value> {
+        let source = field(source, 2048, true)?;
+        let parsed = parse(raw)?;
+        let mut c = self.connection()?;
+        let tx = c
+            .transaction_with_behavior(if expected_event.is_some() {
+                TransactionBehavior::Immediate
+            } else {
+                TransactionBehavior::Deferred
+            })
+            .map_err(db)?;
+        workspace(&tx, w)?;
+        host_exists(&tx, w, h)?;
+        let rev: i64 = tx
+            .query_row(
+                "SELECT COALESCE(MAX(id),0) FROM events WHERE workspace_id=?1",
+                [w.to_string()],
+                |r| r.get(0),
+            )
+            .map_err(db)?;
+        if expected_event.is_some_and(|expected| expected != rev) {
+            return Err(invalid(
+                "Assessment changed since fact preview; preview again",
+            ));
+        }
+        let mut existing: BTreeMap<(String, String), Vec<(String, String, String, String)>> =
+            BTreeMap::new();
+        {
+            let mut stmt=tx.prepare("SELECT id,kind,label,confidence,notes,provenance FROM graph_entities WHERE workspace_id=?1 AND host_id=?2 AND archived=0 ORDER BY id").map_err(db)?;
+            let mut rows = stmt
+                .query(params![w.to_string(), h.to_string()])
+                .map_err(db)?;
+            while let Some(r) = rows.next().map_err(db)? {
+                let key = (
+                    r.get::<_, String>(1).map_err(db)?,
+                    r.get::<_, String>(2).map_err(db)?,
+                );
+                existing.entry(key).or_default().push((
+                    r.get(0).map_err(db)?,
+                    r.get(3).map_err(db)?,
+                    r.get(4).map_err(db)?,
+                    r.get(5).map_err(db)?,
+                ));
+            }
+        }
+        let mut seen: BTreeMap<(String, String), FactRow> = BTreeMap::new();
+        let mut reviews = Vec::new();
+        for (line, fact) in parsed {
+            let key = (fact.kind.clone(), fact.label.clone());
+            let prior = seen.get(&key);
+            let current = existing.get(&key);
+            let status = if prior.is_some_and(|v| v != &fact) {
+                "conflict"
+            } else if let Some(items) = current {
+                if items.iter().all(|(_, confidence, notes, provenance)| {
+                    confidence == &fact.confidence && notes == &fact.notes && provenance == &source
+                }) {
+                    "duplicate"
+                } else {
+                    "conflict"
+                }
+            } else if prior.is_some() {
+                "duplicate"
+            } else {
+                "new"
+            };
+            seen.entry(key).or_insert_with(|| fact.clone());
+            let existing_ids = current
+                .map(|items| items.iter().map(|x| x.0.clone()).collect())
+                .unwrap_or_default();
+            reviews.push(RowReview {
+                line,
+                fact,
+                status,
+                existing_ids,
+            });
+        }
+        let conflicts = reviews.iter().filter(|r| r.status == "conflict").count();
+        let new_count = reviews.iter().filter(|r| r.status == "new").count();
+        let duplicates = reviews.len() - conflicts - new_count;
+        let mut inserted = 0;
+        if expected_event.is_some() {
+            if conflicts > 0 {
+                return Err(invalid("Resolve conflicting facts before importing"));
+            }
+            for row in reviews.iter().filter(|r| r.status == "new") {
+                let f = &row.fact;
+                let id = ObservationId::new().to_string();
+                tx.execute("INSERT INTO graph_entities(workspace_id,id,host_id,kind,label,notes,provenance,confidence) VALUES(?1,?2,?3,?4,?5,?6,?7,?8)",params![w.to_string(),id,h.to_string(),f.kind,f.label,f.notes,source,f.confidence]).map_err(db)?;
+                event(&tx, w, "entity_recorded", &id)?;
+                inserted += 1;
+            }
+        }
+        let output = serde_json::json!({"schema_version":1,"expected_event":rev,"rows":reviews,"new_count":new_count,"duplicates":duplicates,"conflicts":conflicts,"inserted":inserted});
+        tx.commit().map_err(db)?;
+        Ok(output)
+    }
+}

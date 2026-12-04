@@ -2,3 +2,4 @@
 
 /* Original input is plain text, never rendered as HTML. */
 .artifact-review,.artifact-source{min-width:0}.artifact-content{max-height:300px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;padding:12px;border:1px solid var(--border,#34363c);border-radius:8px}.artifact-source .digest{overflow-wrap:anywhere;font-size:11px}.artifact-review .fact-history-entry{padding:10px 0}.artifact-review .fact-history-entry small{display:block}
+.fact-batch-rows{max-height:300px;overflow:auto;overflow-wrap:anywhere;margin:8px 0}.fact-batch-preview .fact-history-entry strong{display:block;margin:4px 0}.fact-batch-preview .fact-history-entry p{white-space:pre-wrap}

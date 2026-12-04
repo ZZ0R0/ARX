@@ -4,6 +4,7 @@ mod artifact_review;
 mod backup;
 mod catalog;
 mod context;
+mod fact_intake;
 mod graph;
 mod graph_edit;
 mod inventory_formats;
