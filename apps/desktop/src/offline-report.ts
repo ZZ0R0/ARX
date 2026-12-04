@@ -1,7 +1,7 @@
 /** Offline review of explicitly supplied report summaries, not a vulnerability scanner. */
 export const MAX_REPORT_BYTES=8*1024*1024;
 const MAX_ROWS=10000;
-export type ReportKind='sarif'|'cyclonedx';
+export type ReportKind='sarif'|'cyclonedx'|'spdx';
 export type ReportRow={id:string;name:string;category:string;detail:string;source:string};
 export type OfflineReport={kind:ReportKind;version:string;rows:ReportRow[]};
 const object=(v:unknown):Record<string,unknown>=>{if(!v||typeof v!=='object'||Array.isArray(v))throw new Error('Expected report object');return v as Record<string,unknown>;};
@@ -41,7 +41,27 @@ export function readOfflineReport(raw:string):OfflineReport{
   for(const [i,c] of list(root.components).entries())component(c,`component${i+1}`,0);
   return {kind:'cyclonedx',version:root.specVersion,rows};
  }
- throw new Error('Expected SARIF 2.1.0 or CycloneDX JSON 1.4–1.7');
+ if(root.spdxVersion==='SPDX-2.2'||root.spdxVersion==='SPDX-2.3'){
+  const seen=new Set<string>();
+  for(const [i,entry] of list(root.packages).entries()){
+   const pkg=object(entry),id=text(pkg.SPDXID,512,true),name=text(pkg.name,512,true);
+   if(!/^SPDXRef-[A-Za-z0-9.-]+$/.test(id)||seen.has(id))throw new Error('Invalid or duplicate SPDX package identifier');
+   seen.add(id);
+   const purls=new Set<string>();
+   for(const ext of list(pkg.externalRefs)){
+    const ref=object(ext);
+    if(ref.referenceCategory==='PACKAGE-MANAGER'&&ref.referenceType==='purl'){
+     const locator=text(ref.referenceLocator,2048,true);
+     if(!locator.startsWith('pkg:'))throw new Error('Invalid SPDX package URL prefix');
+     purls.add(locator);
+    }
+   }
+   if(purls.size>1)throw new Error('Ambiguous SPDX package URL declarations');
+   add({id:`package${i+1}`,name,category:'package',detail:text(pkg.versionInfo,512)||'Version unspecified',source:[...purls][0]||id});
+  }
+  return {kind:'spdx',version:root.spdxVersion,rows};
+ }
+ throw new Error('Expected SARIF 2.1.0, CycloneDX JSON 1.4–1.7 or SPDX JSON 2.2/2.3');
 }
 export function filterReport(rows:readonly ReportRow[],query:string,category:string):ReportRow[]{
  const words=query.trim().toLowerCase().split(/\s+/).filter(Boolean);

@@ -32,3 +32,13 @@ A fictional library is listed twice: once with a package coordinate and once wit
 Imported reports reads root and nested component identities, declared versions, types and package references. It does not resolve dependencies, verify package identity, evaluate licenses or correlate components with CVEs. It deliberately omits embedded vulnerability statements. The selected summary is partial evidence and must not be used as a complete SBOM export. Keep the original file.
 
 Reference: CycloneDX JSON specification; Package URL specification; relevant package manager and vendor security documentation.
+
+## SPDX package declarations
+
+An SPDX 2.2/2.3 JSON document identifies packages with document-local `SPDXID` values. Those identifiers are not globally stable. For example, two documents can both use `SPDXRef-Package-A` for unrelated software. Treat `name`, `versionInfo` and package-manager external references as separate claims. A PURL is a structured identifier, not evidence that the package is installed or loaded. `NOASSERTION` and missing values express uncertainty; they should not be converted into a guessed version.
+
+When comparing independently produced inventories, first establish their generation scope: build inputs, resolved dependencies, installed packages, image filesystem or runtime observation. A missing row can reflect a different collection scope rather than removal. Record producer and timestamp from the original source, preserve the original document, and explain which independently verified information supports the review. ARX's subset reader does not interpret relationship graphs, file-level declarations, license expressions or download locations. It refuses duplicate package IDs and multiple distinct PURL claims within one package rather than picking one arbitrarily.
+
+## Linking a review to an investigation
+
+Open the existing investigation and choose **Review an imported security report**. Load the original local report, inspect selected rows and describe the scope and limitations. Save a summary as evidence linked to that investigation. This is a review attachment, not a confirmed finding, an automatic change of investigation status, or a full inventory. Review confidential text before saving. Keep the original file independently and compare its SHA-256 with the recorded digest if provenance is later questioned. Close the investigation only when the separate outcome is supported.

@@ -1,0 +1,12 @@
+{
+  "spdxVersion": "SPDX-2.3",
+  "dataLicense": "CC0-1.0",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "Synthetic inventory",
+  "documentNamespace": "https://example.test/spdx/demo",
+  "creationInfo": {"created": "2026-01-01T00:00:00Z", "creators": ["Tool: Synthetic"]},
+  "packages": [
+    {"SPDXID":"SPDXRef-Demo-A","name":"demo-library","versionInfo":"1.2.3","downloadLocation":"NOASSERTION","filesAnalyzed":false,"externalRefs":[{"referenceCategory":"PACKAGE-MANAGER","referenceType":"purl","referenceLocator":"pkg:generic/demo-library@1.2.3"}]},
+    {"SPDXID":"SPDXRef-Demo-B","name":"demo-helper","downloadLocation":"NOASSERTION","filesAnalyzed":false}
+  ]
+}
