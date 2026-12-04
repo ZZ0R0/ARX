@@ -1,4 +1,4 @@
-# ARX — Roadmap métier révisée (WORKBENCH-43)
+# ARX — Roadmap métier révisée (WORKBENCH-44)
 
 Objectif: alpha exploitable sur un laboratoire autorisé, puis V1 réceptionnée. Priorité P0: coeur métier. Aucun engagement de date de livraison sans compilation et réception réelles. Le 4 décembre est la cible souhaitée pour une première utilisation, pas une certification de disponibilité. Les lots WB-34 à WB-37 sont des regroupements de travail, non des délais garantis.
 
@@ -166,3 +166,9 @@ Stop adding lots when the agreed safe scope is implemented and received; do not 
 - Typed metadata preview now includes current revision and source. Explicit transactional replacement of one unambiguous conflicting record checks the assessment event, endpoint/type, selected ID and revision. Historical record and immutable scope preserved. Generic batches and ambiguous conflicts remain non-overwriting.
 - Both gap and evidence-review recommendations expose acquisition; source is reset for each new measurement; discard draft supported. Four existing courses and quick references expanded with repeat-measurement and interpretation guidance. No new dependencies, migrations, rule IDs or diagnostic renderers.
 - Remaining safe scope: further useful diagnostic/analysis capabilities where justified by actual workflow, stronger knowledge coverage and controlled functional reception. The original automated exploitation, target-adapted attack dictionary and exploit-oriented matching requests remain outside the delivered scope. No peripheral increments; no automatic launch. No claim of V1 readiness without reception. See `docs/development/workbench-43.md` for concrete acceptance criteria.
+
+## WB-44 — Reopen reviewed evidence; feature freeze for reception
+
+- Read-only plain UTF-8 preview of stored evidence, with native checksum verification, strict byte validation, 64 Ki-character display bound and rejection of binary/control characters. Historical condition worksheets can be located from the exact selected reference/shard/host scope; distinguish same publication digest from historical digests. The lookup follows existing attachment name/note conventions, not authenticated typed metadata. No automatic findings or target matching.
+- Next gate is compilation and controlled functional reception of the existing safe scope. The latest actual local build confirmed in the conversation is WB-40; WB-41 through WB-44 remain unconfirmed. Stop adding speculative features before reviewing the existing workflow in use. Do not equate this freeze with completion of the original broader pentest specification.
+- No automatic launch, new migration, dependency or native command. See `docs/development/workbench-44.md`.
