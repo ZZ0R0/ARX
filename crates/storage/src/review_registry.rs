@@ -833,21 +833,157 @@ fn metadata_fields(kind: &str) -> &'static [(&'static str, &'static str)] {
         _ => &[],
     }
 }
-fn missing_summary_fields(kind: &str, notes: &str) -> Vec<&'static str> {
-    // Adapter summaries are space-separated sentences. A field must begin a clause
-    // and have a nonempty value. This is a completeness check, not a value validator.
-    let clauses: Vec<_> = notes.trim().split(". ").collect();
-    metadata_fields(kind)
-        .iter()
-        .filter_map(|(prefix, label)| {
-            let present = clauses.iter().any(|part| {
-                part.strip_prefix(*prefix)
-                    .is_some_and(|v| !v.trim().trim_end_matches('.').trim().is_empty())
-            });
-            if present { None } else { Some(*label) }
-        })
-        .collect()
+// Validate the exact documentary vocabulary emitted by the existing adapters.
+// This does not authenticate a capture or infer security posture.
+fn decimal(value: &str, max: u32) -> bool {
+    !value.is_empty()
+        && value.len() <= 10
+        && value.bytes().all(|b| b.is_ascii_digit())
+        && value.parse::<u32>().is_ok_and(|n| n <= max)
 }
+fn utc_summary(value: &str) -> bool {
+    let b = value.as_bytes();
+    if !(b.len() == 20 || b.len() == 24)
+        || !value.is_ascii()
+        || b[4] != b'-'
+        || b[7] != b'-'
+        || b[10] != b'T'
+        || b[13] != b':'
+        || b[16] != b':'
+        || b[b.len() - 1] != b'Z'
+    {
+        return false;
+    }
+    if b.len() == 24 && (b[19] != b'.' || !b[20..23].iter().all(u8::is_ascii_digit)) {
+        return false;
+    }
+    let part = |a: usize, z: usize| -> Option<u32> {
+        let v = &value[a..z];
+        if !v.bytes().all(|c| c.is_ascii_digit()) {
+            return None;
+        }
+        v.parse().ok()
+    };
+    let (Some(y), Some(m), Some(d), Some(h), Some(mi), Some(se)) = (
+        part(0, 4),
+        part(5, 7),
+        part(8, 10),
+        part(11, 13),
+        part(14, 16),
+        part(17, 19),
+    ) else {
+        return false;
+    };
+    let leap = y % 4 == 0 && (y % 100 != 0 || y % 400 == 0);
+    let days = match m {
+        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+        4 | 6 | 9 | 11 => 30,
+        2 if leap => 29,
+        2 => 28,
+        _ => 0,
+    };
+    y >= 1000 && d >= 1 && d <= days && h < 24 && mi < 60 && se < 60
+}
+fn summary_value_valid(prefix: &str, v: &str) -> bool {
+    match prefix {
+        "HTTP response observed: " => {
+            let mut p = v.split(' ');
+            let (Some(version), Some("status"), Some(code), None) =
+                (p.next(), p.next(), p.next(), p.next())
+            else {
+                return false;
+            };
+            matches!(
+                version,
+                "HTTP/1.0" | "HTTP/1.1" | "HTTP/2" | "HTTP/2.0" | "HTTP/3" | "HTTP/3.0"
+            ) && code.len() == 3
+                && decimal(code, 599)
+                && code.as_bytes()[0] >= b'1'
+        }
+        "Certificate notBefore reported: " | "Certificate notAfter reported: " => utc_summary(v),
+        "Certificate SHA-256 fingerprint reported: " => {
+            v.split(':').count() == 32
+                && v.split(':')
+                    .all(|x| x.len() == 2 && x.bytes().all(|b| b.is_ascii_hexdigit()))
+        }
+        "DNS response status reported: " => v == "NOERROR",
+        "DNS authoritative answer bit reported: " => matches!(v, "set" | "not set"),
+        "SOA record TTL reported: " => v
+            .strip_suffix(" seconds")
+            .is_some_and(|x| decimal(x, u32::MAX)),
+        "SOA serial reported: " => decimal(v, u32::MAX),
+        "SOA timers reported: " => {
+            let Some(t) = v.strip_suffix(" seconds") else {
+                return false;
+            };
+            let mut parts = t.split(", ");
+            ["refresh ", "retry ", "expire ", "minimum "]
+                .iter()
+                .all(|prefix| {
+                    parts
+                        .next()
+                        .and_then(|x| x.strip_prefix(*prefix))
+                        .is_some_and(|x| decimal(x, u32::MAX))
+                })
+                && parts.next().is_none()
+        }
+        "SSH public key algorithm reported: " => matches!(
+            v,
+            "RSA" | "DSA" | "ECDSA" | "ED25519" | "ED25519-SK" | "ECDSA-SK"
+        ),
+        "SSH public key length reported: " => v
+            .strip_suffix(" bits")
+            .is_some_and(|x| decimal(x, 16384) && x.parse::<u32>().is_ok_and(|n| n > 0)),
+        "SSH public key SHA-256 fingerprint reported: " => {
+            v.strip_prefix("SHA256:").is_some_and(|x| {
+                x.len() == 43
+                    && x.bytes()
+                        .all(|b| b.is_ascii_alphanumeric() || b == b'+' || b == b'/')
+                    && b"AEIMQUYcgkosw048".contains(&x.as_bytes()[42])
+            })
+        }
+        p if p.starts_with("HTTP ") => matches!(
+            v,
+            "present in this response; effectiveness not assessed"
+                | "not present in this response; effectiveness not assessed"
+        ),
+        _ => false,
+    }
+}
+fn missing_summary_fields(kind: &str, notes: &str) -> Vec<&'static str> {
+    let clauses: Vec<_> = notes.trim().trim_end_matches('.').split(". ").collect();
+    let mut missing = Vec::new();
+    let mut dates = [None, None];
+    for (prefix, label) in metadata_fields(kind) {
+        let mut values = clauses.iter().filter_map(|part| part.strip_prefix(*prefix));
+        let value = values.next();
+        if values.next().is_some() || !value.is_some_and(|v| summary_value_valid(prefix, v)) {
+            missing.push(*label);
+            continue;
+        }
+        if *prefix == "Certificate notBefore reported: " {
+            dates[0] = value;
+        }
+        if *prefix == "Certificate notAfter reported: " {
+            dates[1] = value;
+        }
+    }
+    if let [Some(a), Some(b)] = dates {
+        // Normalize optional milliseconds before comparing equal-format UTC strings.
+        let normalize = |v: &str| {
+            if v.len() == 20 {
+                format!("{}.000Z", &v[..19])
+            } else {
+                v.to_owned()
+            }
+        };
+        if normalize(a) > normalize(b) {
+            missing.push("consistent validity interval");
+        }
+    }
+    missing
+}
+
 fn match_rule(
     r: &Rule,
     s: &Service,
@@ -986,10 +1122,7 @@ fn match_rule(
         if missing.is_empty() {
             return None;
         }
-        reasons.push(format!(
-            "Recorded {kind} summary lacks recognizable fields: {}; documentary completeness only",
-            missing.into_iter().collect::<Vec<_>>().join(", ")
-        ));
+        reasons.push(format!("Recorded {kind} summary has missing, ambiguous or invalid documentary fields: {}; documentary completeness only",missing.into_iter().collect::<Vec<_>>().join(", ")));
     }
     let mut relation_ids = Vec::new();
     if let Some(p) = &r.relation {

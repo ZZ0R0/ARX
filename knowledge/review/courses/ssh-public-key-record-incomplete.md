@@ -16,3 +16,6 @@ This workflow does not contact an SSH service, infer authentication capability o
 
 ## Reference
 https://www.rfc-editor.org/rfc/rfc4251
+
+## Documentary value validation
+A repeated clause, an unsupported value or an invalid numeric/date format is unresolved, even if its label is present. Compare with the original capture. A structurally valid summary is not evidence that the underlying measurement was accurate.

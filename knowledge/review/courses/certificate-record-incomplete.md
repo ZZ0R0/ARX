@@ -15,3 +15,6 @@ Hostname matching, purpose constraints, chain construction, trust anchors, revoc
 
 ## Reference
 https://www.rfc-editor.org/rfc/rfc5280
+
+## Documentary value validation
+A repeated clause, an unsupported value or an invalid numeric/date format is unresolved, even if its label is present. Compare with the original capture. A structurally valid summary is not evidence that the underlying measurement was accurate.

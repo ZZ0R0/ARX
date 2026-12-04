@@ -1,4 +1,4 @@
-# ARX — Roadmap métier révisée (WORKBENCH-48)
+# ARX — Roadmap métier révisée (WORKBENCH-49)
 
 Objectif: alpha exploitable sur un laboratoire autorisé, puis V1 réceptionnée. Priorité P0: coeur métier. Aucun engagement de date de livraison sans compilation et réception réelles. Le 4 décembre est la cible souhaitée pour une première utilisation, pas une certification de disponibilité. Les lots WB-34 à WB-37 sont des regroupements de travail, non des délais garantis.
 
@@ -199,3 +199,10 @@ Stop adding lots when the agreed safe scope is implemented and received; do not 
 - Compare two explicitly provided CycloneDX/SPDX snapshots with exact plain versioned PURL coordinates and consistent declared versions. Distinguish later-only, earlier-only, changed strings, equal declarations, ambiguous duplicates and unresolved identities. No automatic asset matching, vulnerability inference, version ordering or inferred installation/removal. Save only reviewed groups with both original byte digests and context, including from the existing investigation attachment path.
 - Existing TLS/DNS/SSH calculators can reuse explicitly selected current typed observations included in the native rule match, with record ID, revision and provenance. Manual comparison values remain necessary; nothing is written automatically.
 - Open: richer diagnostic execution and contextual recommendations, meaningful knowledge depth and reference review, functional reception. The excluded offensive automation remains undelivered. No peripheral work or automatic launch; do not close remaining realizable business gaps. Latest confirmed full local build remains WB-40.
+
+
+## WB-49 — Documentary value validation and historical comparison
+
+- Four existing completeness predicates now reject duplicate clauses and malformed values, including out-of-range DNS serials and timers, invalid UTC dates and inverted intervals, malformed public fingerprint strings, unsupported HTTP status and header summary values. These are checks on documentary shape, not verification of the underlying service. Existing native rule revisions incremented. The existing synthetic completeness scenario includes a third host with invalid values.
+- From the selected Next Step or typed entity, explicitly load earlier observed/confirmed revisions of the same record, choose one, and confirm comparable capture context. Compare recognized fields as equal, different or unresolved, with both sources visible. Never mix records or infer a finding. No automatic write.
+- Remaining realizable business gaps: diagnostic and collector breadth, depth of knowledge and recommendations, reference review productivity, functional reception. The excluded offensive automation remains undelivered. No automatic launch or peripheral work. The native changes are not compiled in the delivery environment.

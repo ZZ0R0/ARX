@@ -1,6 +1,6 @@
 {
   "id": "certificate-record-incomplete",
-  "revision": "2026-12-04.1",
+  "revision": "2026-12-04.2",
   "protocols": [
     "https",
     "https-alt",
@@ -13,7 +13,7 @@
   "condition": "open",
   "priority": 70,
   "title": "Certificate evidence completeness",
-  "reason": "A recorded typed metadata summary is missing recognizable documentary fields; distinguish incomplete evidence from absence of a control.",
+  "reason": "A typed metadata summary has missing, ambiguous or invalid documentary values; review the original source before interpreting it.",
   "expected": [
     "Complete summary from the same source, or explicit limitations",
     "Reviewed provenance and interpretation"

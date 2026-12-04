@@ -8,3 +8,6 @@
 - A valid interval does not establish trust, identity or revocation status.
 
 Completeness is not correctness or a finding.
+
+## Documentary value validation
+A repeated clause, an unsupported value or an invalid numeric/date format is unresolved, even if its label is present. Compare with the original capture. A structurally valid summary is not evidence that the underlying measurement was accurate.

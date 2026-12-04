@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "metadata-completeness",
   "title": "Metadata completeness review",
-  "description": "Compare incomplete and complete documentary records, with a hypothetical record and a closed endpoint.",
+  "description": "Compare incomplete, complete and invalid documentary records, with a hypothetical record and a closed endpoint.",
   "hosts": [
     {
       "key": "partial",
@@ -208,6 +208,99 @@
       ],
       "observations": [
         "SIMULATED: complete summary shapes are not security findings."
+      ]
+    },
+    {
+      "key": "invalid-values",
+      "label": "DEMO INVALID VALUES",
+      "address": "192.0.2.113",
+      "os": "Synthetic",
+      "services": [
+        {
+          "port": 443,
+          "transport": "tcp",
+          "name": "https",
+          "product": "Example service",
+          "version": "1.0",
+          "state": "open"
+        },
+        {
+          "port": 8443,
+          "transport": "tcp",
+          "name": "https",
+          "product": "Example service",
+          "version": "1.0",
+          "state": "open"
+        },
+        {
+          "port": 53,
+          "transport": "udp",
+          "name": "dns",
+          "product": "Example service",
+          "version": "1.0",
+          "state": "open"
+        },
+        {
+          "port": 22,
+          "transport": "tcp",
+          "name": "ssh",
+          "product": "Example service",
+          "version": "1.0",
+          "state": "open"
+        },
+        {
+          "port": 2222,
+          "transport": "tcp",
+          "name": "ssh",
+          "product": "Example service",
+          "version": "1.0",
+          "state": "closed"
+        }
+      ],
+      "entities": [
+        {
+          "key": "http",
+          "kind": "other",
+          "label": "http evidence",
+          "confidence": "observed",
+          "notes": "HTTP response observed: HTTP/1.1 status 999. HTTP Strict-Transport-Security: not present in this response; effectiveness not assessed. HTTP Content-Security-Policy: not present in this response; effectiveness not assessed. HTTP X-Content-Type-Options: not present in this response; effectiveness not assessed. HTTP Referrer-Policy: not present in this response; effectiveness not assessed. HTTP Cache-Control: not present in this response; effectiveness not assessed.",
+          "provenance": "SIMULATED: source excerpt",
+          "endpoint": "tcp:443",
+          "metadata_kind": "http"
+        },
+        {
+          "key": "cert",
+          "kind": "other",
+          "label": "cert evidence",
+          "confidence": "observed",
+          "notes": "Certificate notBefore reported: 2028-01-01T00:00:00.000Z. Certificate notAfter reported: 2027-01-01T00:00:00.000Z. Certificate SHA-256 fingerprint reported: AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB.",
+          "provenance": "SIMULATED: source excerpt",
+          "endpoint": "tcp:443",
+          "metadata_kind": "certificate"
+        },
+        {
+          "key": "dns",
+          "kind": "other",
+          "label": "dns evidence",
+          "confidence": "observed",
+          "notes": "DNS response status reported: NOERROR. DNS authoritative answer bit reported: set. SOA record TTL reported: 3600 seconds. SOA serial reported: 4294967296. SOA timers reported: refresh 3600, retry 600, expire 86400, minimum 300 seconds.",
+          "provenance": "SIMULATED: source excerpt",
+          "endpoint": "udp:53",
+          "metadata_kind": "dns-soa"
+        },
+        {
+          "key": "ssh",
+          "kind": "other",
+          "label": "ssh evidence",
+          "confidence": "observed",
+          "notes": "SSH public key algorithm reported: ED25519. SSH public key length reported: 256 bits. SSH public key SHA-256 fingerprint reported: SHA256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA. SSH public key algorithm reported: RSA.",
+          "provenance": "SIMULATED: source excerpt",
+          "endpoint": "tcp:22",
+          "metadata_kind": "ssh-fingerprint"
+        }
+      ],
+      "observations": [
+        "SIMULATED: labels present but duplicate or malformed values remain unresolved."
       ]
     }
   ]
