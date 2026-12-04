@@ -232,8 +232,12 @@ fn validate(e: &Entry, local: bool) -> Result<(), AppError> {
         return Err(invalid("Unknown bundled diagnostic template"));
     }
     if [&r.metadata_evidence, &r.metadata_missing].iter().any(|v| {
-        v.as_ref()
-            .is_some_and(|v| !matches!(v.as_str(), "http" | "certificate"))
+        v.as_ref().is_some_and(|v| {
+            !matches!(
+                v.as_str(),
+                "http" | "certificate" | "dns-soa" | "ssh-fingerprint"
+            )
+        })
     }) || (r.metadata_evidence.is_some() && r.metadata_missing.is_some())
     {
         return Err(invalid(
@@ -837,6 +841,8 @@ fn match_rule(
         let title = match kind.as_str() {
             "http" => "HTTP response metadata",
             "certificate" => "Certificate metadata",
+            "dns-soa" => "DNS SOA metadata",
+            "ssh-fingerprint" => "SSH public key metadata",
             _ => return None,
         };
         let label = format!("{} ({}:{})", title, s.transport, s.port);
@@ -882,7 +888,10 @@ fn match_rule(
             p.source_kind, p.target_kind, p.kind
         ));
     }
-    if matches!(r.id.as_str(), "dns-role" | "smtp-tls") || r.condition == "identity-observed" {
+    if r.command.as_deref() == Some("dns-soa")
+        || r.id == "smtp-tls"
+        || r.condition == "identity-observed"
+    {
         selected_kinds.insert("domain");
     }
     for e in &f.entities {

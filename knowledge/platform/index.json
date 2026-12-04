@@ -84,7 +84,9 @@
         "ssh-configuration-review",
         "rdp-boundary",
         "winrm-boundary",
-        "vnc-display-boundary"
+        "vnc-display-boundary",
+        "ssh-public-key-record-gap",
+        "ssh-public-key-record-review"
       ],
       "scope": "Session context, administration interfaces",
       "gap": "No complete host access curriculum"
@@ -98,7 +100,9 @@
         "mail-namespace-review",
         "mailbox-boundary",
         "dns-domain-gap",
-        "dns-domain-label-review"
+        "dns-domain-label-review",
+        "dns-soa-record-gap",
+        "dns-soa-record-review"
       ],
       "scope": "Mail roles, transport and namespace evidence",
       "gap": "No full mail lab coverage"

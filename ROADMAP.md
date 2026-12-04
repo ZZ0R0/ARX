@@ -1,4 +1,4 @@
-# ARX — Roadmap métier révisée (WORKBENCH-35)
+# ARX — Roadmap métier révisée (WORKBENCH-36)
 
 Objectif: alpha exploitable sur un laboratoire autorisé, puis V1 réceptionnée. Priorité P0: coeur métier. Aucun engagement de date de livraison sans compilation et réception réelles. Le 4 décembre est la cible souhaitée pour une première utilisation, pas une certification de disponibilité. Les lots WB-34 à WB-37 sont des regroupements de travail, non des délais garantis.
 
@@ -45,6 +45,14 @@ Objectif: alpha exploitable sur un laboratoire autorisé, puis V1 réceptionnée
 - Templates diagnostiques contrôlés, liaison à l'endpoint exact, refus des ambiguïtés et paramètres invalides. Pas de génération de commandes de compromission, brute force ou sélection de wordlists ciblées.
 - Critère: un parcours continu depuis l'inventaire jusqu'à l'observation, la revue et la prochaine suggestion sans navigation superflue.
 
+### Etat source après WB-36
+
+- Registre de quatre adaptateurs de métadonnées (HTTP, certificat, DNS SOA, empreinte publique SSH), import UTF-8 ou collage, aperçu de faits et provenance. Le DNS accepte une ligne SOA ou une réponse dig unique contenant exactement une réponse SOA. Les autres résultats restent des notes manuelles.
+- Quatre nouvelles règles natives, par paire lacune/revue, ciblées sur le service enregistré. Réutilisation des diagnostics HTTP et DNS depuis les règles de lacune; aucune exécution réseau automatique. Les packs locaux peuvent utiliser les deux nouveaux types de métadonnées.
+- Depuis une suggestion de lacune, accès direct à l'adaptateur correspondant et validation transactionnelle. Un fait enregistré fait disparaître la lacune au prochain recalcul et peut déclencher une revue. La liaison à l'endpoint utilise toujours une convention de libellé et non une clé étrangère.
+- Nouveau scénario synthétique à deux machines, 59 règles, 118 cours/cheatsheets, 10 guides et 13 scénarios. Vérification stricte des parseurs TypeScript et assertions synthétiques; moteur Rust et interface complète non exécutés.
+- Ouvert: collecteurs réseau intégrés, corrélation automatique CVE/CPE, classement/pipeline natifs, vraie association des faits aux endpoints, couverture pédagogique et réception. Les templates existants restent des diagnostics bornés et le collecteur natif reste la lecture locale de certificat public.
+
 ## P0 — WB-37 : Réception fonctionnelle
 
 - Compilation frontend + Rust release, puis profil isolé. Vérifier création, import, modifications, disparition/apparition des suggestions, réouverture et erreurs. Vérifier sauvegarde/restauration et séparation des missions.
@@ -54,4 +62,4 @@ Objectif: alpha exploitable sur un laboratoire autorisé, puis V1 réceptionnée
 
 ## Limites présentes
 
-55 règles, 110 cours/cheatsheets et 10 guides, 12 scénarios. Le classement reste TypeScript. Les règles ne constituent pas une couverture complète des techniques. La résolution native couvre les diagnostics existants et ne les exécute pas. L'unique nouvelle exécution intégrée lit un certificat public local; pas de scanner intégré ou de Metasploit. Référentiels CVE/CPE documentaires persistants; pas de corrélation automatique CVE/CPE, ni sélection de wordlists. Compilation Rust/Tauri non effectuée dans l'environnement de livraison. Historique de la roadmap précédente: `docs/development/roadmap-through-wb33.md`.
+59 règles, 118 cours/cheatsheets et 10 guides, 13 scénarios. Le classement reste TypeScript. Les règles ne constituent pas une couverture complète des techniques. La résolution native couvre les diagnostics existants et ne les exécute pas. L'unique nouvelle exécution intégrée lit un certificat public local; pas de scanner intégré ou de Metasploit. Référentiels CVE/CPE documentaires persistants; pas de corrélation automatique CVE/CPE, ni sélection de wordlists. Compilation Rust/Tauri non effectuée dans l'environnement de livraison. Historique de la roadmap précédente: `docs/development/roadmap-through-wb33.md`.

@@ -1,3 +1,4 @@
+import type {MetadataFormat} from "./metadata-facts";
 import {MetadataIntake} from "./MetadataIntake";
 import {useRef,useState} from "react";
 import {invoke} from "@tauri-apps/api/core";
@@ -6,7 +7,7 @@ import {runtimeError} from "./runtime";
 type FactRow={line:number;fact:{kind:string;label:string;confidence:string;notes:string};status:"new"|"duplicate"|"conflict";existing_ids:string[]};
 type Preview={schema_version:1;expected_event:number;rows:FactRow[];new_count:number;duplicates:number;conflicts:number;inserted:number};
 const example="application\tExample portal\tobserved\tOwner documented\nconfiguration\tTransport policy\tconfirmed\tTLS required\n";
-export function FactIntake({workspaceId,hostId,endpoint,revision,disabled,onSave}:{workspaceId:string;hostId:string;endpoint?:string;revision:number;disabled:boolean;onSave:(fn:()=>Promise<void>)=>void}){
+export function FactIntake({workspaceId,hostId,endpoint,revision,disabled,onSave,initialFormat}:{workspaceId:string;hostId:string;endpoint?:string;revision:number;disabled:boolean;onSave:(fn:()=>Promise<void>)=>void;initialFormat?:MetadataFormat}){
  const [raw,setRaw]=useState(""),[source,setSource]=useState(""),[preview,setPreview]=useState<Preview|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
  const request=useRef(0);
  const prefix=endpoint?`Service ${endpoint} · `:"";
@@ -17,8 +18,8 @@ export function FactIntake({workspaceId,hostId,endpoint,revision,disabled,onSave
  const inspect=async()=>{if(!valid||disabled||busy)return;const id=++request.current;setBusy(true);setError("");setNotice("");setPreview(null);try{const p=await invoke<Preview>("preview_fact_batch",{workspaceId,hostId,source:fullSource,raw});if(id===request.current){if(p.schema_version!==1||!Array.isArray(p.rows))throw new Error("Unsupported fact intake contract");setPreview(p);}}catch(e){if(id===request.current)setError(runtimeError(e));}finally{if(id===request.current)setBusy(false);}};
  const read=async(file:File)=>{clear();const id=request.current;setBusy(true);try{if(!file.size||file.size>256*1024)throw new Error("Choose a nonempty TSV file up to 256 KiB");const text=new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer());if(text.includes("\0"))throw new Error("NUL in fact file");if(id===request.current)setRaw(text);}catch(e){if(id===request.current)setError(runtimeError(e));}finally{if(id===request.current)setBusy(false);}};
  const save=()=>{if(!preview||preview.conflicts||!preview.new_count||stale||disabled||busy)return;const expectedEvent=preview.expected_event;onSave(async()=>{try{const result=await invoke<Preview>("import_fact_batch",{workspaceId,hostId,source:fullSource,raw,expectedEvent});setRaw("");setPreview(null);setNotice(`${result.inserted} facts recorded; ${result.duplicates} exact repetitions skipped.`);}catch(e){setPreview(null);throw e;}});};
- return <details className="pipe-detail"><summary>Import structured discoveries</summary><p className="subtle">Review a local TSV file or paste descriptive facts for this machine. Nothing is saved until confirmation. Sessions and permissions use their own recording forms.</p>
- {endpoint&&<MetadataIntake endpoint={endpoint} disabled={disabled||busy||!!raw} onFacts={tsv=>{clear();setRaw(tsv);}}/>}
+ return <details className="pipe-detail" open={initialFormat?true:undefined}><summary>Import structured discoveries</summary><p className="subtle">Review a local TSV file or paste descriptive facts for this machine. Nothing is saved until confirmation. Sessions and permissions use their own recording forms.</p>
+ {endpoint&&<MetadataIntake initialFormat={initialFormat} endpoint={endpoint} disabled={disabled||busy||!!raw} onFacts={tsv=>{clear();setRaw(tsv);}}/>}
  <div className="pipe-form"><label>Common provenance<input value={source} disabled={disabled||busy} onChange={e=>{clear();setSource(e.target.value);}} maxLength={1024} placeholder="Document or reviewed observation"/></label>
  <label>Local TSV file<input type="file" accept=".tsv,.txt,text/plain,text/tab-separated-values" disabled={disabled||busy||!!raw} onChange={e=>{const f=e.currentTarget.files?.[0];e.currentTarget.value="";if(f)void read(f);}}/></label>
  <label>Rows (kind, label, confidence, notes — tab-separated)<textarea rows={5} value={raw} disabled={disabled||busy} onChange={e=>{clear();setRaw(e.target.value);}} spellCheck={false} placeholder={example}/></label>

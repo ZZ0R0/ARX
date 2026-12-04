@@ -61,7 +61,7 @@ def validate_rule(rule, path):
     for key in ('allPresent','anyMissing'):
         value = rule.get(key, [])
         require(strings(value,32,count=4) and set(value) <= FIELDS, f'{path}: invalid {key}')
-    require(not ('metadataEvidence' in rule and 'metadataMissing' in rule) and all(rule.get(k) in ('http','certificate') for k in ('metadataEvidence','metadataMissing') if k in rule), f'{path}: invalid metadata evidence predicates')
+    require(not ('metadataEvidence' in rule and 'metadataMissing' in rule) and all(rule.get(k) in ('http','certificate','dns-soa','ssh-fingerprint') for k in ('metadataEvidence','metadataMissing') if k in rule), f'{path}: invalid metadata evidence predicates')
     course = rule['course']
     require(isinstance(course,dict) and set(course) == COURSE, f'{path}: invalid course structure')
     require(all(text(course[k],8192) for k in ('title','concept','limits','source','htb')) and all(strings(course[k],2048,True) for k in ('method','interpretation')), f'{path}: invalid course metadata')

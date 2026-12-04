@@ -1,0 +1,32 @@
+{
+  "id": "ssh-public-key-record-review",
+  "revision": "2026-12-04.1",
+  "protocols": [
+    "ssh"
+  ],
+  "condition": "open",
+  "priority": 65,
+  "title": "Interpret recorded SSH public key metadata",
+  "reason": "A descriptive metadata record is associated with this endpoint.",
+  "expected": [
+    "Reviewed endpoint metadata and recorded provenance",
+    "Interpretation and limitations, or documented unavailable evidence"
+  ],
+  "course": {
+    "title": "Interpret recorded SSH public key metadata",
+    "concept": "A public-key fingerprint summarizes key material. A host key authenticates a server only in the context of an independently trusted identity. A user public key is a different role.",
+    "method": [
+      "Select the recorded service and check the evidence source.",
+      "Prepare a local excerpt with the metadata adapter and review the resulting fact.",
+      "Document interpretation and limitations; verify the source independently."
+    ],
+    "interpretation": [
+      "An algorithm and reported key size describe the source key, not whether a connection is secure. Key rotation and multiple algorithms can produce different legitimate fingerprints. A copied fingerprint is not independently verified. Do not equate public-key metadata with access or a private credential."
+    ],
+    "limits": "Offline evidence review only. No network request, automatic finding or scope expansion.",
+    "source": "https://www.rfc-editor.org/rfc/rfc4251",
+    "htb": "https://academy.hackthebox.com/course/preview/footprinting"
+  },
+  "mitre": [],
+  "metadataEvidence": "ssh-fingerprint"
+}

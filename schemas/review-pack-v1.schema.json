@@ -196,13 +196,17 @@
               "metadataEvidence": {
                 "enum": [
                   "http",
-                  "certificate"
+                  "certificate",
+                  "dns-soa",
+                  "ssh-fingerprint"
                 ]
               },
               "metadataMissing": {
                 "enum": [
                   "http",
-                  "certificate"
+                  "certificate",
+                  "dns-soa",
+                  "ssh-fingerprint"
                 ]
               }
             },

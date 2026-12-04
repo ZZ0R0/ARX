@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "id": "adapter-review",
+  "title": "Adapter evidence lifecycle",
+  "description": "Synthetic endpoint-scoped DNS and SSH evidence, observed versus hypothetical and closed endpoints.",
+  "hosts": [
+    {
+      "key": "adapter-1",
+      "label": "DEMO-ADAPTER-1",
+      "address": "192.0.2.101",
+      "os": "Synthetic",
+      "services": [
+        {
+          "port": 53,
+          "transport": "udp",
+          "name": "dns",
+          "product": "Example service",
+          "version": "1.0",
+          "state": "open"
+        },
+        {
+          "port": 53,
+          "transport": "tcp",
+          "name": "dns",
+          "product": "Example service",
+          "version": "1.0",
+          "state": "open"
+        },
+        {
+          "port": 22,
+          "transport": "tcp",
+          "name": "ssh",
+          "product": "Example service",
+          "version": "1.0",
+          "state": "open"
+        },
+        {
+          "port": 2222,
+          "transport": "tcp",
+          "name": "ssh",
+          "product": "Example service",
+          "version": "1.0",
+          "state": "closed"
+        }
+      ],
+      "entities": [
+        {
+          "key": "soa",
+          "kind": "other",
+          "label": "DNS SOA metadata (udp:53)",
+          "confidence": "observed",
+          "notes": "Synthetic SOA serial and timers reported.",
+          "provenance": "SIMULATED: reviewed excerpt"
+        },
+        {
+          "key": "ssh",
+          "kind": "other",
+          "label": "SSH public key metadata (tcp:22)",
+          "confidence": "confirmed",
+          "notes": "Synthetic public fingerprint summary.",
+          "provenance": "SIMULATED: reviewed excerpt"
+        }
+      ],
+      "observations": [
+        "SIMULATED: Adapter lifecycle example."
+      ]
+    },
+    {
+      "key": "adapter-2",
+      "label": "DEMO-ADAPTER-2",
+      "address": "192.0.2.102",
+      "os": "Synthetic",
+      "services": [
+        {
+          "port": 53,
+          "transport": "udp",
+          "name": "dns",
+          "product": "Example service",
+          "version": "1.0",
+          "state": "open"
+        },
+        {
+          "port": 53,
+          "transport": "tcp",
+          "name": "dns",
+          "product": "Example service",
+          "version": "1.0",
+          "state": "open"
+        },
+        {
+          "port": 22,
+          "transport": "tcp",
+          "name": "ssh",
+          "product": "Example service",
+          "version": "1.0",
+          "state": "open"
+        },
+        {
+          "port": 2222,
+          "transport": "tcp",
+          "name": "ssh",
+          "product": "Example service",
+          "version": "1.0",
+          "state": "closed"
+        }
+      ],
+      "entities": [
+        {
+          "key": "soa",
+          "kind": "other",
+          "label": "DNS SOA metadata (udp:53)",
+          "confidence": "hypothesis",
+          "notes": "Synthetic SOA serial and timers reported.",
+          "provenance": "SIMULATED: reviewed excerpt"
+        },
+        {
+          "key": "ssh",
+          "kind": "other",
+          "label": "SSH public key metadata (tcp:22)",
+          "confidence": "hypothesis",
+          "notes": "Synthetic public fingerprint summary.",
+          "provenance": "SIMULATED: reviewed excerpt"
+        }
+      ],
+      "observations": [
+        "SIMULATED: Adapter lifecycle example."
+      ]
+    }
+  ]
+}

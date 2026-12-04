@@ -1,0 +1,33 @@
+{
+  "id": "dns-soa-record-review",
+  "revision": "2026-12-04.1",
+  "protocols": [
+    "dns",
+    "domain"
+  ],
+  "condition": "open",
+  "priority": 65,
+  "title": "Interpret recorded DNS SOA metadata",
+  "reason": "A descriptive metadata record is associated with this endpoint.",
+  "expected": [
+    "Reviewed endpoint metadata and recorded provenance",
+    "Interpretation and limitations, or documented unavailable evidence"
+  ],
+  "course": {
+    "title": "Interpret recorded DNS SOA metadata",
+    "concept": "An SOA record describes zone administration and timer values. A captured answer is not proof of authoritative service behavior, scope or freshness.",
+    "method": [
+      "Select the recorded service and check the evidence source.",
+      "Prepare a local excerpt with the metadata adapter and review the resulting fact.",
+      "Document interpretation and limitations; verify the source independently."
+    ],
+    "interpretation": [
+      "Serial numbers are unsigned 32-bit values; serial arithmetic and rollover mean a larger decimal value is not always newer. Refresh, retry and expiry relate to secondary zone maintenance. Minimum TTL has negative caching semantics under RFC 2308. A single excerpt cannot establish the response flags or server role."
+    ],
+    "limits": "Offline evidence review only. No network request, automatic finding or scope expansion.",
+    "source": "https://www.rfc-editor.org/rfc/rfc1035",
+    "htb": "https://academy.hackthebox.com/course/preview/footprinting"
+  },
+  "mitre": [],
+  "metadataEvidence": "dns-soa"
+}
