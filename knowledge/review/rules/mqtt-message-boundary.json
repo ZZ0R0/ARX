@@ -1,0 +1,35 @@
+{
+  "id": "mqtt-message-boundary",
+  "revision": "2026-12-03.1",
+  "protocols": [
+    "mqtt",
+    "mqtts",
+    "secure-mqtt"
+  ],
+  "condition": "open",
+  "priority": 54,
+  "title": "MQTT broker and topic model",
+  "reason": "The inventory records a messaging endpoint; its intended role and policy remain to be documented.",
+  "expected": [
+    "Broker role and ownership",
+    "Documented topic namespace",
+    "Recorded transport and authorization policy"
+  ],
+  "mitre": [],
+  "course": {
+    "title": "MQTT broker and topic model",
+    "concept": "A broker decouples publishers and subscribers. Topics route messages; the broker decides which identities may publish or subscribe. QoS describes delivery semantics, not authorization or data integrity.",
+    "method": [
+      "Distinguish broker from client and from upstream applications.",
+      "Compare the recorded transport to the approved architecture and classify the source of each fact.",
+      "Use existing policy evidence to document topic ownership, without sending or subscribing to messages."
+    ],
+    "interpretation": [
+      "A topic label is not proof of permission to read it.",
+      "QoS 0, 1 and 2 have different delivery guarantees; none gives a permission guarantee."
+    ],
+    "limits": "Documentation and review of existing authorized evidence only; no traffic or access is inferred.",
+    "source": "https://docs.oasis-open.org/mqtt/mqtt/v5.0/mqtt-v5.0.html",
+    "htb": "https://academy.hackthebox.com/course/preview/footprinting"
+  }
+}

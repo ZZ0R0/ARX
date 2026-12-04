@@ -1,0 +1,35 @@
+{
+  "id": "ipp-printer-boundary",
+  "revision": "2026-12-03.1",
+  "protocols": [
+    "ipp",
+    "ipps",
+    "printer"
+  ],
+  "condition": "open",
+  "priority": 54,
+  "title": "Internet Printing Protocol and device roles",
+  "reason": "A printing endpoint is recorded; distinguish the service role from the device management boundary.",
+  "expected": [
+    "Device ownership",
+    "Printing and administration separation",
+    "Documented privacy policy"
+  ],
+  "mitre": [],
+  "course": {
+    "title": "Internet Printing Protocol and device roles",
+    "concept": "IPP describes printers, jobs and operations. A device can expose printing, discovery and administration interfaces independently. Job metadata can contain personal or confidential information.",
+    "method": [
+      "Record the device owner and intended printing network.",
+      "Separate job submission from administration and monitoring in the evidence record.",
+      "Review existing policy evidence for retention and authorization."
+    ],
+    "interpretation": [
+      "An IPP endpoint does not identify a particular physical device without supporting evidence.",
+      "Job visibility is not evidence of administrative access."
+    ],
+    "limits": "Documentation and review of existing authorized evidence only; no traffic or access is inferred.",
+    "source": "https://www.rfc-editor.org/rfc/rfc8011",
+    "htb": "https://academy.hackthebox.com/course/preview/footprinting"
+  }
+}

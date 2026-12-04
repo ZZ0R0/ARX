@@ -1,0 +1,33 @@
+{
+  "id": "rsync-transfer-boundary",
+  "revision": "2026-12-03.1",
+  "protocols": [
+    "rsync"
+  ],
+  "condition": "open",
+  "priority": 54,
+  "title": "Rsync synchronization and trust boundaries",
+  "reason": "An rsync service is recorded; clarify whether the endpoint is an approved synchronization service and how ownership is documented.",
+  "expected": [
+    "Transport and service role",
+    "Source and destination ownership",
+    "Documented access and retention policy"
+  ],
+  "mitre": [],
+  "course": {
+    "title": "Rsync synchronization and trust boundaries",
+    "concept": "Rsync transfers file differences between endpoints. A daemon protocol and an SSH-transported invocation have different configuration and authentication boundaries. Synchronization direction and file ownership matter for data integrity.",
+    "method": [
+      "Distinguish the recorded daemon service from SSH-based transfer workflows.",
+      "Record the intended synchronization direction from architecture evidence.",
+      "Review owner-provided configuration records and retain only necessary metadata."
+    ],
+    "interpretation": [
+      "A module name does not prove access to its contents.",
+      "A replication service does not imply that every synchronized file belongs in the report."
+    ],
+    "limits": "Documentation and review of existing authorized evidence only; no traffic or access is inferred.",
+    "source": "https://rsync.samba.org/documentation.html",
+    "htb": "https://academy.hackthebox.com/course/preview/footprinting"
+  }
+}

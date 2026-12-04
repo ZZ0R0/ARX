@@ -9,6 +9,7 @@ use std::{
     path::Path,
 };
 
+static PACK_WRITES: std::sync::Mutex<()> = std::sync::Mutex::new(());
 const MAX_PACK: usize = 1024 * 1024;
 const MAX_RULES: usize = 128;
 const MAX_MATCHES: usize = 4096;
@@ -283,7 +284,7 @@ fn builtin() -> Result<BTreeMap<String, Registered>, AppError> {
     }
     Ok(out)
 }
-fn load_pack(path: &Path) -> Result<Pack, AppError> {
+fn read_pack_bytes(path: &Path) -> Result<Vec<u8>, AppError> {
     let meta = fs::symlink_metadata(path).map_err(|_| invalid("Cannot inspect pack"))?;
     if !meta.is_file() || meta.len() > MAX_PACK as u64 {
         return Err(invalid("Pack is not a bounded regular file"));
@@ -296,7 +297,10 @@ fn load_pack(path: &Path) -> Result<Pack, AppError> {
     if raw.len() > MAX_PACK {
         return Err(invalid("Pack exceeds size limit"));
     }
-    parse_pack(&raw)
+    Ok(raw)
+}
+fn load_pack(path: &Path) -> Result<Pack, AppError> {
+    parse_pack(&read_pack_bytes(path)?)
 }
 fn parse_pack(raw: &[u8]) -> Result<Pack, AppError> {
     if raw.len() > MAX_PACK {
@@ -378,6 +382,11 @@ fn registry(dir: &Path) -> Result<(BTreeMap<String, Registered>, Vec<String>), A
 pub fn preview_review_pack(dir: &Path, raw: &str) -> Result<serde_json::Value, AppError> {
     let pack = parse_pack(raw.as_bytes())?;
     let (registry, warnings) = registry(dir)?;
+    if fs::symlink_metadata(dir.join(format!("{}.disabled", pack.id))).is_ok() {
+        return Err(invalid(
+            "A disabled pack with this ID already exists; enable it from the library",
+        ));
+    }
     let prefix = format!("{} @ ", pack.id);
     if registry.len() + pack.entries.len() > MAX_RULES
         || registry
@@ -412,6 +421,9 @@ pub fn install_review_pack_checked(
 }
 /// Install an explicitly selected local documentation pack. No replacement or execution.
 pub fn install_review_pack(dir: &Path, raw: &str) -> Result<String, AppError> {
+    let _guard = PACK_WRITES
+        .lock()
+        .map_err(|_| invalid("Pack writer unavailable"))?;
     let pack = parse_pack(raw.as_bytes())?;
     if !dir.exists() {
         let mut builder = fs::DirBuilder::new();
@@ -446,8 +458,13 @@ pub fn install_review_pack(dir: &Path, raw: &str) -> Result<String, AppError> {
         .filter_map(|e| e.ok())
         .filter(|e| e.path().extension().and_then(|s| s.to_str()) == Some("json"))
         .count();
-    if count >= 32 {
+    if count >= 32 || pack_directory(dir)?.len() >= 64 {
         return Err(invalid("Local pack file limit reached"));
+    }
+    if fs::symlink_metadata(dir.join(format!("{}.disabled", pack.id))).is_ok() {
+        return Err(invalid(
+            "A disabled pack with this ID already exists; enable it from the library",
+        ));
     }
     let destination = dir.join(format!("{}.json", pack.id));
     let temporary = dir.join(format!(".{}.tmp", arx_contracts::ObservationId::new()));
@@ -473,6 +490,159 @@ pub fn install_review_pack(dir: &Path, raw: &str) -> Result<String, AppError> {
     let _ = fs::remove_file(&temporary);
     result?;
     Ok(format!("{} @ {}", pack.id, pack.revision))
+}
+/// Inspect local pack files without changing the active registry. Invalid files remain visible.
+#[derive(Serialize)]
+struct PackFile {
+    filename: String,
+    id: Option<String>,
+    revision: Option<String>,
+    digest: Option<String>,
+    rule_count: usize,
+    enabled: bool,
+    manageable: bool,
+    issue: Option<String>,
+}
+fn pack_directory(dir: &Path) -> Result<Vec<std::path::PathBuf>, AppError> {
+    match fs::symlink_metadata(dir) {
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
+        Ok(m) if m.is_dir() && !m.file_type().is_symlink() => {}
+        _ => {
+            return Err(invalid(
+                "Local review pack directory must be a regular directory",
+            ));
+        }
+    }
+    let mut files = Vec::new();
+    for item in fs::read_dir(dir).map_err(|_| invalid("Cannot read review pack directory"))? {
+        let path = item
+            .map_err(|_| invalid("Cannot enumerate review packs"))?
+            .path();
+        if matches!(
+            path.extension().and_then(|s| s.to_str()),
+            Some("json" | "disabled")
+        ) {
+            files.push(path);
+            if files.len() > 64 {
+                return Err(invalid(
+                    "Too many local pack files; inspect the configuration directory",
+                ));
+            }
+        }
+    }
+    files.sort();
+    Ok(files)
+}
+pub fn review_pack_files(dir: &Path) -> Result<serde_json::Value, AppError> {
+    let mut files = Vec::new();
+    for path in pack_directory(dir)? {
+        let filename = path
+            .file_name()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .into_owned();
+        let enabled = path.extension().and_then(|s| s.to_str()) == Some("json");
+        let parsed = read_pack_bytes(&path).and_then(|raw| {
+            let pack = parse_pack(&raw)?;
+            Ok((pack, format!("{:x}", Sha256::digest(&raw))))
+        });
+        match parsed {
+            Ok((pack, digest)) => {
+                let expected = format!("{}.{}", pack.id, if enabled { "json" } else { "disabled" });
+                let manageable = filename == expected;
+                files.push(PackFile {
+                    filename,
+                    id: Some(pack.id),
+                    revision: Some(pack.revision),
+                    digest: Some(digest),
+                    rule_count: pack.entries.len(),
+                    enabled,
+                    manageable,
+                    issue: if manageable {
+                        None
+                    } else {
+                        Some("Noncanonical filename; manage this file manually".into())
+                    },
+                });
+            }
+            Err(e) => files.push(PackFile {
+                filename,
+                id: None,
+                revision: None,
+                digest: None,
+                rule_count: 0,
+                enabled,
+                manageable: false,
+                issue: Some(e.message),
+            }),
+        }
+    }
+    let warnings = match registry(dir) {
+        Ok((_, w)) => w,
+        Err(e) => vec![e.message],
+    };
+    Ok(serde_json::json!({"schema_version":1,"files":files,"warnings":warnings}))
+}
+/// Reversible enable/disable, with exact content confirmation and conflict revalidation.
+pub fn set_review_pack_enabled(
+    dir: &Path,
+    pack_id: &str,
+    digest: &str,
+    enabled: bool,
+) -> Result<(), AppError> {
+    let _guard = PACK_WRITES
+        .lock()
+        .map_err(|_| invalid("Pack writer unavailable"))?;
+    if !id(pack_id) {
+        return Err(invalid("Invalid pack ID"));
+    }
+    let files = pack_directory(dir)?;
+    let source = dir.join(format!(
+        "{}.{}",
+        pack_id,
+        if enabled { "disabled" } else { "json" }
+    ));
+    let target = dir.join(format!(
+        "{}.{}",
+        pack_id,
+        if enabled { "json" } else { "disabled" }
+    ));
+    if !files.contains(&source) {
+        return Err(invalid("Pack state changed; refresh the list"));
+    }
+    match fs::symlink_metadata(&target) {
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+        _ => return Err(invalid("Destination already exists or cannot be inspected")),
+    }
+    let raw = read_pack_bytes(&source)?;
+    let pack = parse_pack(&raw)?;
+    if pack.id != pack_id || digest != format!("{:x}", Sha256::digest(&raw)) {
+        return Err(invalid("Pack content changed; refresh the list"));
+    }
+    if enabled {
+        let (current, _) = registry(dir)?;
+        let prefix = format!("{} @ ", pack.id);
+        if files
+            .iter()
+            .filter(|p| p.extension().and_then(|s| s.to_str()) == Some("json"))
+            .count()
+            >= 32
+            || current.len() + pack.entries.len() > MAX_RULES
+            || current
+                .values()
+                .any(|r| r.origin.starts_with(prefix.as_str()))
+            || pack
+                .entries
+                .iter()
+                .any(|e| current.contains_key(&e.rule.id))
+        {
+            return Err(invalid(
+                "Pack or rule conflicts with active registry, or capacity exceeded",
+            ));
+        }
+    }
+    fs::rename(&source, &target).map_err(|_| invalid("Cannot change pack state"))?;
+    Ok(())
 }
 fn canonical(s: &str) -> String {
     let s = s.trim().to_ascii_lowercase();

@@ -78,3 +78,7 @@ For built-in documentation reviews, the new fields `allEntityKinds`, `anyMissing
 ## WB24 — Build and review a local source pack
 
 Use `docs/examples/knowledge/source-pack/` as an editable starting point. Assemble a fresh output using `python3 scripts/build_review_pack.py SOURCE_DIR OUTPUT.json`. Keep the JSON rule and Markdown course/cheatsheet as separate source files. The builder checks metadata-only local rules against the existing contract; Rust performs authoritative validation during preview and installation. See `docs/development/workbench-24.md` for the preview/confirmation workflow and limits. No compilation or external network access is needed to assemble or install such a pack in an already running ARX build.
+
+## WB25: gérer le cycle de vie
+
+Dans Library → Manage local course packs, choisir Install another pack, puis prévisualiser et installer. La liste présente le nom, la révision, le nombre de règles, l'état du fichier et les avertissements. Disable désactive sans supprimer le fichier ; Enable le réactive après validation. Les règles embarquées ne peuvent pas être désactivées. Un pack désactivé conserve son identifiant ; ne pas essayer de le réinstaller. Voir `native-review-registry.md` pour les limites de concurrence, de capacité et de sauvegarde.

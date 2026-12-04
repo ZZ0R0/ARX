@@ -1,0 +1,34 @@
+{
+  "id": "vnc-display-boundary",
+  "revision": "2026-12-03.1",
+  "protocols": [
+    "vnc",
+    "rfb"
+  ],
+  "condition": "open",
+  "priority": 54,
+  "title": "RFB remote display and session boundaries",
+  "reason": "A remote-display endpoint is recorded; clarify the administrative boundary and evidence requirements.",
+  "expected": [
+    "Intended display role",
+    "Transport and authentication policy",
+    "Recorded session ownership"
+  ],
+  "mitre": [],
+  "course": {
+    "title": "RFB remote display and session boundaries",
+    "concept": "The Remote Framebuffer protocol carries display updates and input events. Display access and operating-system privileges are separate concepts. Implementations may use different transport and security negotiation mechanisms.",
+    "method": [
+      "Identify the intended service from the owner-approved inventory.",
+      "Separate a remote display session from the principal logged into the host.",
+      "Review existing session metadata and record any uncertainty."
+    ],
+    "interpretation": [
+      "A port commonly associated with VNC is not proof of an RFB implementation.",
+      "A recorded display session is not proof of administrative privileges."
+    ],
+    "limits": "Documentation and review of existing authorized evidence only; no traffic or access is inferred.",
+    "source": "https://www.rfc-editor.org/rfc/rfc6143",
+    "htb": "https://academy.hackthebox.com/course/preview/footprinting"
+  }
+}

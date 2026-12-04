@@ -587,6 +587,57 @@ async fn review_catalog(
         })?
 }
 #[tauri::command]
+async fn review_pack_files(
+    state: tauri::State<'_, RuntimeState>,
+) -> Result<serde_json::Value, AppError> {
+    let dir = std::path::PathBuf::from(
+        state
+            .0
+            .as_ref()
+            .map_err(Clone::clone)?
+            .diagnostics()
+            .paths
+            .config_dir,
+    )
+    .join("review-packs");
+    tauri::async_runtime::spawn_blocking(move || arx_storage::review_pack_files(&dir))
+        .await
+        .map_err(|_| {
+            AppError::new(
+                arx_contracts::ErrorCode::Internal,
+                "Review pack listing worker failed",
+            )
+        })?
+}
+#[tauri::command]
+async fn review_pack_set_enabled(
+    state: tauri::State<'_, RuntimeState>,
+    pack_id: String,
+    digest: String,
+    enabled: bool,
+) -> Result<(), AppError> {
+    let dir = std::path::PathBuf::from(
+        state
+            .0
+            .as_ref()
+            .map_err(Clone::clone)?
+            .diagnostics()
+            .paths
+            .config_dir,
+    )
+    .join("review-packs");
+    tauri::async_runtime::spawn_blocking(move || {
+        arx_storage::set_review_pack_enabled(&dir, &pack_id, &digest, enabled)
+    })
+    .await
+    .map_err(|_| {
+        AppError::new(
+            arx_contracts::ErrorCode::Internal,
+            "Review pack state worker failed",
+        )
+    })?
+}
+#[tauri::command]
 async fn review_pack_install(
     state: tauri::State<'_, RuntimeState>,
     raw: String,
@@ -779,6 +830,8 @@ pub fn run() {
             report_export,
             review_context,
             review_catalog,
+            review_pack_files,
+            review_pack_set_enabled,
             review_pack_install,
             review_pack_preview,
             review_pack_install_checked,

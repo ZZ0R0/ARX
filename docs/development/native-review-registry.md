@@ -49,3 +49,9 @@ These are bounded built-in review predicates, not a general expression language.
 ## WB24 — Reviewed pack installation
 
 Both desktop entry points use a common preview-confirm workflow. `review_pack_preview` returns bounded metadata and original Markdown for human inspection, plus the digest of the submitted JSON. `review_pack_install_checked` verifies the digest and reruns the original validation and publication checks. The old metadata-only contract and limits are unchanged; no automatic execution or additional predicates are enabled for local packs. See `workbench-24.md` for source authoring and acceptance.
+
+## WB25 — Local pack lifecycle
+
+The shared manager in Library and Investigation lists `.json` (enabled files) and `.disabled` (disabled files), including invalid manifests. A disabled pack does not participate in the active registry. Canonical filename `<pack-id>.<extension>` and valid JSON are required for an enable/disable action. No content is deleted. A SHA-256 of exact file bytes is checked before change; enable additionally verifies the currently active rule IDs and capacity. The installation refuses reuse of a disabled pack ID.
+
+A pack marked as an enabled file may be ignored by the registry due to conflict; the warnings identify these cases. Invalid or noncanonical files are visible but require manual correction. The manager does not provide in-place update or deletion. One process serializes pack writers; external edits and multiple app instances are not covered by that mutex. Close other instances before managing files. Existing investigations are not removed when the rule disappears. The content of the pack is global configuration, not part of mission SQLite backups. Keep original authored packs separately.

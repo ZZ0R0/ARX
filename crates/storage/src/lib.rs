@@ -25,7 +25,8 @@ use arx_contracts::{
 pub use report::{graph_markdown, markdown};
 pub use review_registry::{
     ReviewCatalog, ReviewProjection, evaluate_review, install_review_pack,
-    install_review_pack_checked, preview_review_pack, review_catalog,
+    install_review_pack_checked, preview_review_pack, review_catalog, review_pack_files,
+    set_review_pack_enabled,
 };
 use rusqlite::{Connection, OptionalExtension, TransactionBehavior, params};
 use std::{

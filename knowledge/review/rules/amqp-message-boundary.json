@@ -1,0 +1,34 @@
+{
+  "id": "amqp-message-boundary",
+  "revision": "2026-12-03.1",
+  "protocols": [
+    "amqp",
+    "amqps"
+  ],
+  "condition": "open",
+  "priority": 54,
+  "title": "AMQP messaging boundaries",
+  "reason": "A messaging endpoint is recorded; identify the product, version and administrative ownership.",
+  "expected": [
+    "Broker or peer role",
+    "Version and evidence source",
+    "Documented message access policy"
+  ],
+  "mitre": [],
+  "course": {
+    "title": "AMQP messaging boundaries",
+    "concept": "AMQP defines a messaging protocol with links, transfers and settlement. Brokers and application clients can have distinct roles. Implementations and versions differ in their terminology and policy models.",
+    "method": [
+      "Identify the version using already collected inventory.",
+      "Separate messaging endpoints from management interfaces in the asset record.",
+      "Document the access policy from approved configuration or owner-provided evidence."
+    ],
+    "interpretation": [
+      "A successful TCP connection is not an authenticated AMQP session.",
+      "Delivery settlement and permissions are independent."
+    ],
+    "limits": "Documentation and review of existing authorized evidence only; no traffic or access is inferred.",
+    "source": "https://docs.oasis-open.org/amqp/core/v1.0/amqp-core-overview-v1.0.html",
+    "htb": "https://academy.hackthebox.com/course/preview/footprinting"
+  }
+}

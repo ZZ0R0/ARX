@@ -177,3 +177,9 @@ Independent native course registry, searchable course and cheatsheet reading sur
 - ING14: selected-host import, native match classifications, manual atomic batch registration, and full-paste format detection. Existing digest and revision protections apply. Source artifact remains unfiltered.
 - CTX15 / K16: author a local source pack from JSON rules and Markdown using a standalone builder; preview and confirm native installation from both UI entry points. Local metadata-only rule policy unchanged. No new bundled rules or scenarios.
 - RC: add explicit synthetic acceptance procedures for scope selection, registration, cancellation and repeated pack installation. No schema migration or new dependency. Native compile, real UI validation, full packaging and further curriculum work remain open. No live collector or automatic command execution added.
+
+### WORKBENCH-25 — Knowledge lifecycle and infrastructure curriculum
+
+- CTX15 / K16: list local pack files, expose invalid files and registry warnings, and enable/disable canonical packs with a raw SHA-256 confirmation and conflict checks. No change to the pack schema or local rule policy. Installed content is not deleted. Writer serialization is process-local; use one desktop instance for pack management.
+- K16: 45 bundled review topics, 90 Markdown documents, nine synthetic scenarios. New infrastructure protocols: MQTT, AMQP, IPP, rsync, VNC/RFB, SIP, syslog and RPC. The new courses cover service roles, observation interpretation and evidence handling, not full certification labs.
+- RC: extend the isolated reception workflow with pack state transitions and a closed-service negative control. No migration or dependency. Remaining: Rust/Tauri compilation, local end-to-end reception, native packaging, complete certification curriculum, and further context evaluation.

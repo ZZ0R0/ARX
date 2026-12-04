@@ -1,0 +1,35 @@
+{
+  "id": "rpc-service-boundary",
+  "revision": "2026-12-03.1",
+  "protocols": [
+    "rpcbind",
+    "sunrpc",
+    "msrpc"
+  ],
+  "condition": "open",
+  "priority": 54,
+  "title": "RPC service discovery and role boundaries",
+  "reason": "An RPC mapping or interface service is recorded; clarify its actual role and provenance.",
+  "expected": [
+    "Recorded RPC family",
+    "Mapping versus application role",
+    "Documented authorization boundary"
+  ],
+  "mitre": [],
+  "course": {
+    "title": "RPC service discovery and role boundaries",
+    "concept": "Remote procedure call frameworks describe interfaces through which clients invoke remote services. Endpoint mapping helps locate interfaces; a mapping service is not the same as the application service or its authorization policy.",
+    "method": [
+      "Distinguish ONC RPC and Microsoft RPC using recorded service metadata.",
+      "Record an explicit interface relationship only when supported by evidence.",
+      "Separate inventory confidence from access confidence in the report."
+    ],
+    "interpretation": [
+      "A mapping service does not establish permission to invoke an interface.",
+      "Port numbers alone are insufficient to infer the RPC family."
+    ],
+    "limits": "Documentation and review of existing authorized evidence only; no traffic or access is inferred.",
+    "source": "https://www.rfc-editor.org/rfc/rfc5531",
+    "htb": "https://academy.hackthebox.com/course/preview/footprinting"
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "id": "infrastructure-services",
+  "title": "Infrastructure service review",
+  "description": "Two synthetic hosts with messaging, printing and logging endpoints. A closed VNC endpoint must not trigger a VNC review.",
+  "hosts": [
+    {
+      "key": "broker",
+      "address": "192.0.2.91",
+      "label": "DEMO-BROKER",
+      "os": "Synthetic",
+      "services": [
+        {
+          "port": 8883,
+          "name": "mqtts",
+          "product": "Example service",
+          "version": "",
+          "transport": "tcp",
+          "state": "open"
+        },
+        {
+          "port": 5672,
+          "name": "amqp",
+          "product": "Example service",
+          "version": "",
+          "transport": "tcp",
+          "state": "open"
+        },
+        {
+          "port": 514,
+          "name": "syslog",
+          "product": "Example service",
+          "version": "",
+          "transport": "udp",
+          "state": "open"
+        }
+      ],
+      "entities": [],
+      "observations": [
+        "SIMULATED: service metadata only; no connection or access occurred."
+      ]
+    },
+    {
+      "key": "office",
+      "address": "192.0.2.92",
+      "label": "DEMO-OFFICE",
+      "os": "Synthetic",
+      "services": [
+        {
+          "port": 631,
+          "name": "ipp",
+          "product": "Example service",
+          "version": "",
+          "transport": "tcp",
+          "state": "open"
+        },
+        {
+          "port": 873,
+          "name": "rsync",
+          "product": "Example service",
+          "version": "",
+          "transport": "tcp",
+          "state": "open"
+        },
+        {
+          "port": 5900,
+          "name": "vnc",
+          "product": "Example service",
+          "version": "",
+          "transport": "tcp",
+          "state": "closed"
+        },
+        {
+          "port": 5060,
+          "name": "sip",
+          "product": "Example service",
+          "version": "",
+          "transport": "udp",
+          "state": "open"
+        },
+        {
+          "port": 111,
+          "name": "rpcbind",
+          "product": "Example service",
+          "version": "",
+          "transport": "tcp",
+          "state": "open"
+        }
+      ],
+      "entities": [],
+      "observations": [
+        "SIMULATED: service metadata only; no connection or access occurred."
+      ]
+    }
+  ]
+}
