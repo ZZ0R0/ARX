@@ -107,4 +107,4 @@ export function buildPipeline(snapshot: Snapshot, graph: GraphSnapshot, review?:
   }
   return out;
 }
-export function planNotes(s:Step):string {return `${s.marker}\n${s.description}\n\nRecorded context:\n${s.facts.join("\n")}\n\nReview plan:\n${s.guide.join("\n")}\n\nReference: ${s.reference}${s.advice?`\nRule: ${s.advice.ruleId} @ ${s.advice.revision}\nExpected evidence: ${s.advice.expected.join("; ")}\nRelated ATT&CK: ${s.advice.mitre.join(", ") || "None"}`:""}`.slice(0,8192);}
+export function planNotes(s:Step):string {const text=`${s.marker}\n${s.description}\n\nRecorded context:\n${s.facts.join("\n")}\n\nReview plan:\n${s.guide.join("\n")}\n\nReference: ${s.reference}${s.advice?`\nRule: ${s.advice.ruleId} @ ${s.advice.revision}\nExpected evidence: ${s.advice.expected.join("; ")}\nRelated ATT&CK: ${s.advice.mitre.join(", ") || "None"}`:""}`;const bytes=new TextEncoder().encode(text);return bytes.length<=8192?text:new TextDecoder("utf-8",{fatal:false}).decode(bytes.slice(0,8188)).replace(/\uFFFD$/,"" );}

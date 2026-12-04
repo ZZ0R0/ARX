@@ -305,6 +305,28 @@ async fn add_investigation(
     store(&state)?.add_investigation(workspace_id, input)
 }
 #[tauri::command]
+async fn save_review_checked(
+    state: tauri::State<'_, StoreState>,
+    workspace_id: WorkspaceId,
+    expected_event: i64,
+    id: Option<i64>,
+    input: InvestigationInput,
+    status: String,
+    result: String,
+) -> Result<i64, AppError> {
+    store(&state)?.save_review_checked(workspace_id, expected_event, id, input, &status, &result)
+}
+#[tauri::command]
+async fn observe_batch(
+    state: tauri::State<'_, StoreState>,
+    workspace_id: WorkspaceId,
+    host_id: HostId,
+    source: String,
+    entries: Vec<String>,
+) -> Result<usize, AppError> {
+    store(&state)?.observe_batch(workspace_id, host_id, &source, entries)
+}
+#[tauri::command]
 async fn update_investigation(
     state: tauri::State<'_, StoreState>,
     workspace_id: WorkspaceId,
@@ -788,6 +810,7 @@ pub fn run() {
             update_host,
             add_service,
             add_observation,
+            observe_batch,
             add_finding,
             import_nmap,
             preview_scan,
@@ -803,6 +826,7 @@ pub fn run() {
             add_graph_entity,
             add_graph_relation,
             add_investigation,
+            save_review_checked,
             update_investigation,
             evidence_attach,
             evidence_list,

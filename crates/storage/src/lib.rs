@@ -379,6 +379,45 @@ impl Store {
         event(&tx, w, "observation_recorded", &h.to_string())?;
         tx.commit().map_err(db)
     }
+    /// Append a reviewed batch of plain-text observations, or none on any error.
+    pub fn observe_batch(
+        &self,
+        w: WorkspaceId,
+        h: HostId,
+        source: &str,
+        entries: Vec<String>,
+    ) -> Result<usize> {
+        if entries.is_empty() || entries.len() > 100 {
+            return Err(invalid("Provide 1 to 100 observations"));
+        }
+        let source = field(source, 512, true)?;
+        let entries = entries
+            .iter()
+            .map(|text| field(text, 4096, true))
+            .collect::<Result<Vec<_>>>()?;
+        let count = entries.len();
+        let mut c = self.connection()?;
+        let tx = c
+            .transaction_with_behavior(TransactionBehavior::Immediate)
+            .map_err(db)?;
+        host_exists(&tx, w, h)?;
+        for entry in entries {
+            let text = format!("Source: {}\n{}", source, entry);
+            tx.execute(
+                "INSERT INTO observations(workspace_id,host_id,text) VALUES(?1,?2,?3)",
+                params![w.to_string(), h.to_string(), text],
+            )
+            .map_err(db)?;
+        }
+        event(
+            &tx,
+            w,
+            "observations_recorded",
+            &format!("{}: {} observations", h, count),
+        )?;
+        tx.commit().map_err(db)?;
+        Ok(count)
+    }
     pub fn finding(
         &self,
         w: WorkspaceId,

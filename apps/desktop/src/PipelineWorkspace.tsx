@@ -63,16 +63,21 @@ export function PipelineWorkspace({snapshot,graph,access,stale,onChanged,onHost,
  const refreshEvidence=async()=>{try{setEvidence(await invoke<Evidence[]>("evidence_list",{workspaceId:w}));setEvidenceError("");}catch(e){setEvidenceError(runtimeError(e));}};
  useEffect(()=>{void refreshEvidence();},[w,graph]);
  const run=async(fn:()=>Promise<void>)=>{if(lock.current||parentBusy||stale)return;lock.current=true;setBusy(true);setError("");setNotice("");try{await fn();await onChanged();await refreshEvidence();}catch(e){setError(runtimeError(e));await onChanged().catch(()=>{});}finally{lock.current=false;setBusy(false);}};
- const getTask=async(s:Step)=>{
+ const checkReview=async(s:Step)=>{
    if(s.state==="blocked"||s.automatic)throw new Error("Step is not actionable");
-   const {inventory:current,graph:g,access:currentAccess}=await loadAssessment(w), currentReview=await nativeReview(current,g),fresh=buildPipeline(current,g,currentReview,currentAccess).find(x=>x.id===s.id);
-   if(!fresh||fresh.marker!==s.marker||fresh.state==="blocked"||fresh.automatic)throw new Error("Context changed. Refresh and review prerequisites again.");
-   if(fresh.task)return fresh.task;
-   await graphApi.investigation(w,{host_id:s.hostId,title:s.title.slice(0,200),notes:planNotes(s)});
-   const updated=await graphApi.snapshot(w),task=updated.investigations.filter(i=>i.host_id===s.hostId&&i.notes.startsWith(s.marker+"\n")).sort((a,b)=>b.id-a.id)[0];
-   if(!task)throw new Error("Investigation could not be located after saving");return task;
+   const {inventory:current,graph:g,access:currentAccess}=await loadAssessment(w),currentReview=await nativeReview(current,g),fresh=buildPipeline(current,g,currentReview,currentAccess).find(x=>x.id===s.id);
+   const sameTask=(a:Step["task"],b:Step["task"])=>a?.id===b?.id&&a?.status===b?.status&&a?.result===b?.result&&a?.notes===b?.notes;
+   if(!fresh||fresh.marker!==s.marker||fresh.state!==s.state||fresh.automatic||!sameTask(fresh.task,s.task)||!sameTask(fresh.previousTask,s.previousTask))throw new Error("Context or outcome changed. Refresh and review before saving.");
+   return {fresh,expectedEvent:current.events[0]?.id??0};
  };
- const save=(e:FormEvent<HTMLFormElement>)=>{e.preventDefault();if(!selected)return;const f=new FormData(e.currentTarget),status=String(f.get("status")),result=String(f.get("result")??"").trim();if(["completed","inconclusive","skipped"].includes(status)&&!result){setError("Record an outcome or explicit reason before closing the step.");return;}const s=selected;void run(async()=>{const t=await getTask(s);await graphApi.update(w,t.id,status,result);setNotice("Outcome saved. Pipeline recalculated from the recorded facts.");});};
+ const writeReview=(fresh:Step,expectedEvent:number,status:string,result:string)=>invoke<number>("save_review_checked",{workspaceId:w,expectedEvent,id:fresh.task?.id??null,input:{host_id:fresh.hostId,title:fresh.title.slice(0,200),notes:planNotes(fresh)},status,result});
+ const getTask=async(s:Step)=>{
+   const {fresh,expectedEvent}=await checkReview(s);
+   if(fresh.task)return fresh.task;
+   const id=await writeReview(fresh,expectedEvent,"planned","");
+   return {id};
+ };
+ const save=(e:FormEvent<HTMLFormElement>)=>{e.preventDefault();if(!selected)return;const f=new FormData(e.currentTarget),status=String(f.get("status")),result=String(f.get("result")??"").trim();if(["completed","inconclusive","skipped"].includes(status)&&!result){setError("Record an outcome or explicit reason before closing the step.");return;}const s=selected;void run(async()=>{const {fresh,expectedEvent}=await checkReview(s);await writeReview(fresh,expectedEvent,status,result);setNotice("Outcome saved. Pipeline recalculated from the recorded facts.");});};
  const attach=(e:FormEvent<HTMLFormElement>)=>{e.preventDefault();if(!selected)return;const f=new FormData(e.currentTarget),file=f.get("file"),s=selected;if(!(file instanceof File)||!file.size||file.size>4*1024*1024){setError("Select a nonempty file up to 4 MiB.");return;}void run(async()=>{const t=await getTask(s);await invoke("evidence_attach",{workspaceId:w,input:{host_id:s.hostId,investigation_id:t.id,name:file.name,note:String(f.get("note")??""),content:Array.from(new Uint8Array(await file.arrayBuffer()))}});setNotice("Evidence linked to the investigation.");});};
  const recordEntity=(e:FormEvent<HTMLFormElement>)=>{e.preventDefault();if(!selected?.hostId)return;const f=new FormData(e.currentTarget),host=selected.hostId;void run(async()=>{await graphApi.entity(w,{host_id:host,kind:String(f.get("kind")),label:String(f.get("label")).trim(),notes:(String(f.get("notes")??"").trim()+"\nRecorded from pipeline step: "+selected.title).trim(),confidence:String(f.get("confidence")),provenance:String(f.get("source")).trim()});setNotice("Structured observation recorded. Applicable branches have been recalculated; no access is inferred.");});};
  const recordObservation=(e:FormEvent<HTMLFormElement>)=>{e.preventDefault();if(!selected?.hostId)return;const f=new FormData(e.currentTarget),host=selected.hostId;void run(async()=>{await api.observe(w,host,String(f.get("observation")).trim());setNotice("Observation recorded in the machine history.");});};

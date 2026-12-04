@@ -6,6 +6,7 @@ import argparse
 import os
 from pathlib import Path
 import stat
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -21,7 +22,10 @@ def check_directory(path):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--resume',type=Path,help='Resume a profile created by this script')
+    parser.add_argument('--binary',type=Path,help='Launch an explicitly selected compiled desktop instead of Vite')
     args=parser.parse_args()
+    binary=args.binary.resolve(strict=True) if args.binary else None
+    if binary and (not binary.is_file() or not os.access(binary,os.X_OK)): raise ValueError('Select an executable desktop binary')
     if sys.platform!='linux': raise ValueError('Linux only')
     if args.resume:
         profile=args.resume.absolute()
@@ -40,9 +44,11 @@ def main():
         check_directory(path)
         env[key]=str(path)
     print(f'Isolated ARX profile: {profile}',flush=True)
-    print(f'Resume: python3 scripts/acceptance_preview.py --resume {profile}',flush=True)
+    resume=["python3","scripts/acceptance_preview.py","--resume",str(profile)]
+    if binary: resume.extend(["--binary",str(binary)])
+    print("Resume: "+shlex.join(resume),flush=True)
     print('Use synthetic data only. The profile is retained for restart and backup checks.',flush=True)
-    subprocess.run(['npm','run','dev'],cwd=ROOT,env=env,check=True)
+    subprocess.run([str(binary)] if binary else ['npm','run','dev'],cwd=ROOT,env=env,check=True)
 
 if __name__=='__main__':
     try: main()

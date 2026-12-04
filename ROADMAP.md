@@ -189,3 +189,11 @@ Independent native course registry, searchable course and cheatsheet reading sur
 - CTX15 / UX: scoped Available/Blocked/Reviewed queue with search, resume-first ordering, counts and historical outcome display. No new navigation surface.
 - CTX15: newest investigation is authoritative; prevent reactivation of older outcomes after an intervening review. Blank skipped/completed outcomes are inconclusive. Machine triage includes full finding content in its change token. Existing triage/report reviews may need a new validation. Frontend freshness checks remain non-atomic with backend writes.
 - RC: document synthetic reception and prioritize actual desktop compilation and packaging. No new rule or dependency, no database migration. Catalog remains 45 topics; no integrated collector execution.
+
+
+### WORKBENCH-27 — Transactional review outcomes and reception workflow
+
+- CTX15: re-evaluate the selected review against the latest coherent snapshot and compare displayed outcome/state. Commit an outcome in one SQLite transaction with a workspace event watermark; concurrent recorded changes reject the write. New review creation and outcome use the same transaction. The native store checks workspace and host identity. This is optimistic consistency, not a native authorization gate for rule semantics. Knowledge pack edits, external database changes and evidence attachment are not fully covered.
+- UX / ING14: add a machine observation notebook inside the existing fact inspector, with a single-note or reviewed batch mode (100 items max), common source and transactional persistence, plus search and pagination over the coherent snapshot. Plain-text notes are not inferred facts.
+- RC17: add direct binary launch in a separate XDG profile and unsigned build manifest generation. No compiled package is delivered here. Complete actual local build and reception before V1.
+- No new migration, dependency or rule. Remain at 45 topics and nine scenarios. Integrated collectors, certification coverage, runtime verification and native packaging remain open.

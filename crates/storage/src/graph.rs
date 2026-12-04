@@ -219,6 +219,74 @@ impl Store {
         )?;
         tx.commit().map_err(db)
     }
+    /// Store a manually reviewed outcome only if no workspace event has occurred
+    /// since the caller's coherent assessment snapshot. Creation and outcome are atomic.
+    pub fn save_review_checked(
+        &self,
+        w: WorkspaceId,
+        expected_event: i64,
+        id: Option<i64>,
+        input: InvestigationInput,
+        status: &str,
+        result: &str,
+    ) -> Result<i64> {
+        if !matches!(
+            status,
+            "planned" | "in_progress" | "completed" | "inconclusive" | "skipped"
+        ) {
+            return Err(invalid("Invalid investigation status"));
+        }
+        let title = field(&input.title, 200, true)?;
+        let notes = field(&input.notes, 8192, true)?;
+        let result = field(
+            result,
+            32768,
+            matches!(status, "completed" | "inconclusive" | "skipped"),
+        )?;
+        let mut c = self.connection()?;
+        let tx = c
+            .transaction_with_behavior(TransactionBehavior::Immediate)
+            .map_err(db)?;
+        workspace(&tx, w)?;
+        let current: i64 = tx
+            .query_row(
+                "SELECT COALESCE(MAX(id),0) FROM events WHERE workspace_id=?1",
+                [w.to_string()],
+                |r| r.get(0),
+            )
+            .map_err(db)?;
+        if current != expected_event {
+            return Err(invalid(
+                "Assessment changed during review; refresh before saving",
+            ));
+        }
+        if let Some(h) = input.host_id {
+            host_exists(&tx, w, h)?;
+        }
+        let host = input.host_id.map(|h| h.to_string());
+        let saved = if let Some(id) = id {
+            let count=tx.execute("UPDATE investigations SET status=?1,result=?2 WHERE workspace_id=?3 AND id=?4 AND host_id IS ?5",params![status,result,w.to_string(),id,host]).map_err(db)?;
+            if count != 1 {
+                return Err(invalid("Investigation not found in this context"));
+            }
+            id
+        } else {
+            tx.execute("INSERT INTO investigations(workspace_id,host_id,title,notes,status,result) VALUES(?1,?2,?3,?4,?5,?6)",params![w.to_string(),host,title,notes,status,result]).map_err(db)?;
+            tx.last_insert_rowid()
+        };
+        event(
+            &tx,
+            w,
+            if id.is_some() {
+                "investigation_updated"
+            } else {
+                "investigation_created"
+            },
+            &saved.to_string(),
+        )?;
+        tx.commit().map_err(db)?;
+        Ok(saved)
+    }
     pub fn update_investigation(
         &self,
         w: WorkspaceId,
