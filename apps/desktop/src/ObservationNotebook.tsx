@@ -1,3 +1,4 @@
+import {HttpObservationImport} from "./HttpObservationImport";
 import {useMemo,useRef,useState} from "react";
 import {invoke} from "@tauri-apps/api/core";
 import type {Observation} from "./workbench";
@@ -14,6 +15,7 @@ export function ObservationNotebook({workspaceId,hostId,endpoint,observations,di
  const results=useMemo(()=>observations.filter(o=>o.host_id===hostId&&o.text.toLowerCase().includes(query.trim().toLowerCase())),[observations,hostId,query]);
  const currentPage=Math.min(page,Math.max(0,Math.ceil(results.length/20)-1));
  return <details className="pipe-detail"><summary>Observation notebook</summary><p className="subtle">Record manually reviewed notes in one transaction. Notes are not automatically promoted to structured facts.</p>
+ {endpoint&&<HttpObservationImport disabled={disabled||!!draft} onReview={notes=>{fileGeneration.current++;setDraft(notes.join("\n"));setBatch(true);setFileError("");}}/>}
  <form className="pipe-form" onSubmit={e=>{e.preventDefault();if(!valid||disabled)return;onSave(async()=>{await invoke<number>("observe_batch",{workspaceId,hostId,source:fullSource,entries});setDraft("");setPage(0);});}}>
  <label>Load local UTF-8 notes (review before saving)<input type="file" accept=".txt,.md,text/plain,text/markdown" disabled={disabled||!!draft} onChange={e=>{const f=e.currentTarget.files?.[0];e.currentTarget.value="";if(f)void readNotes(f);}}/></label>{fileError&&<p role="alert" className="pipe-warning">{fileError}</p>}
  <label>Common source<input value={source} maxLength={512} required disabled={disabled} onChange={e=>setSource(e.target.value)} placeholder="Document, manual review, or evidence reference"/></label>

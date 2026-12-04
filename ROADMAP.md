@@ -224,3 +224,10 @@ Independent native course registry, searchable course and cheatsheet reading sur
 - K16: searchable independent methodology guides accessible before creating a mission; six original guides with synthetic examples and questions/answers. Extend static catalog audit. Guides are bundled at build time.
 - K16: filter coverage by machine, status, protocol and rule identifier; consult corresponding documentation and copy aggregated JSON counts without host identifiers or raw evidence. Custom labels may still contain sensitive information. Coverage is not certification or technique coverage.
 - RC: remove an unintentionally nested archive from the delivery. No new rule, dependency or migration. Native build and real application acceptance remain outstanding.
+
+### WB-32 — Unified search and local intake readiness (sources delivered; native reception pending)
+
+- UX: redirect active host, service and fact search results into the primary discoveries canvas, selecting the matching inspector and machine filter. Reuse the coherent graph snapshot; evidence remains fetched separately. Archived facts stay accessible in the secondary graph.
+- ING14: offline preparation of manually collected HTTP response metadata into the existing observation notebook. Only selected metadata, not arbitrary header values or bodies, is retained in the generated draft; user reviews and provides provenance before saving. No network request, new fact inference or tool execution.
+- RC: optional local executable availability view on Home and standalone Linux preflight for basic build dependencies and Debian package versions. No automatic installation or new build gate. Full compilation, packaging, security review and actual reception remain open.
+- No new dependency, database migration or rule. Integrated collection, broader training coverage and advanced contextual evaluation remain incomplete.

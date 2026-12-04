@@ -42,3 +42,4 @@ All preceding checks plus compilation, packaging, security review and observed U
 
 - [ ] Follow the catalog audit walkthrough in `docs/development/workbench-29.md`; verify the intentionally unclassified endpoint remains visible. Compare the library's active counts with the bundled source report when no local packs are enabled.
 - [ ] Verify the actual packaged artifacts against the recorded unsigned manifest using `scripts/verify_release.py`; compare the checkout lockfiles when appropriate. Record native compilation and UI reception separately.
+- [ ] Follow the WB32 reception procedure: search into the primary canvas, offline HTTP note preparation (including omitted cookie values), and local tool availability. Check actual native compilation separately from optional preflight results.

@@ -1,20 +1,19 @@
 import {useEffect,useMemo,useRef,useState} from "react";
 import {invoke} from "@tauri-apps/api/core";
 import type {Snapshot} from "./workbench";
-import {graphApi} from "./graph-api";
 import type {GraphSnapshot} from "./graph-api";
 import {runtimeError} from "./runtime";
 
-export type SearchDestination={view:"Inventory"|"Topology"|"Investigations"|"Findings"|"Evidence"|"Sessions";host:string;node?:string;investigation?:number;record?:string};
+export type SearchDestination={view:"Overview"|"Inventory"|"Topology"|"Investigations"|"Findings"|"Evidence"|"Sessions";host:string;node?:string;investigation?:number;record?:string};
 type Hit={id:string;kind:string;title:string;subtitle:string;search:string;destination:SearchDestination};
 type Evidence={id:string;host_id:string|null;name:string;note:string;sha256:string};
-export function WorkspaceSearch({snapshot,onClose,onSelect}:{snapshot:Snapshot;onClose:()=>void;onSelect:(destination:SearchDestination)=>void}){
- const [query,setQuery]=useState("");const [graph,setGraph]=useState<GraphSnapshot|null>(null);const [evidence,setEvidence]=useState<Evidence[]>([]);const [error,setError]=useState("");const [loading,setLoading]=useState(true);const [cursor,setCursor]=useState(0);const input=useRef<HTMLInputElement>(null);
- useEffect(()=>{input.current?.focus();let active=true;Promise.allSettled([graphApi.snapshot(snapshot.workspace.id),invoke<Evidence[]>("evidence_list",{workspaceId:snapshot.workspace.id})]).then(([g,e])=>{if(!active)return;if(g.status==="fulfilled")setGraph(g.value);else setError(runtimeError(g.reason));if(e.status==="fulfilled")setEvidence(e.value);else setError(runtimeError(e.reason));setLoading(false);});return()=>{active=false;};},[snapshot.workspace.id]);
+export function WorkspaceSearch({snapshot,graph,onClose,onSelect}:{snapshot:Snapshot;graph:GraphSnapshot|null;onClose:()=>void;onSelect:(destination:SearchDestination)=>void}){
+ const [query,setQuery]=useState("");const [evidence,setEvidence]=useState<Evidence[]>([]);const [error,setError]=useState("");const [loading,setLoading]=useState(true);const [cursor,setCursor]=useState(0);const input=useRef<HTMLInputElement>(null);
+ useEffect(()=>{input.current?.focus();let active=true;invoke<Evidence[]>("evidence_list",{workspaceId:snapshot.workspace.id}).then(e=>{if(active)setEvidence(e);}).catch(e=>{if(active)setError(runtimeError(e));}).finally(()=>{if(active)setLoading(false);});return()=>{active=false;};},[snapshot.workspace.id]);
  const index=useMemo(()=>{const items:Hit[]=[];const add=(id:string,kind:string,title:string,subtitle:string,search:string,destination:SearchDestination)=>items.push({id,kind,title,subtitle,search:`${kind} ${title} ${subtitle} ${search}`.toLowerCase(),destination});const hostName=(id:string)=>snapshot.hosts.find(h=>h.id===id)?.address??"Workspace-wide";
- for(const h of snapshot.hosts)add(`h:${h.id}`,"Host",h.label||h.address,h.address,h.os,{view:"Topology",host:h.id,node:`h:${h.id}`});
- for(const s of snapshot.services){const node=`s:${s.host_id}:${s.transport}:${s.port}`;add(node,"Service",`${s.name||"Unknown"} · ${s.port}/${s.transport}`,hostName(s.host_id),`${s.product} ${s.version} ${s.state}`,{view:"Topology",host:s.host_id,node});}
- for(const e of graph?.entities??[]){const node=`e:${e.id}`;add(node,e.data.kind,e.data.label,`${hostName(e.data.host_id??"")} · ${e.archived?"Archived":e.data.confidence}`,`${e.data.notes} ${e.data.provenance}`,{view:"Topology",host:e.data.host_id??"",node});}
+ for(const h of snapshot.hosts)add(`h:${h.id}`,"Host",h.label||h.address,h.address,h.os,{view:"Overview",host:h.id,node:`h:${h.id}`});
+ for(const s of snapshot.services){const node=`s:${s.host_id}:${s.transport}:${s.port}`;add(node,"Service",`${s.name||"Unknown"} · ${s.port}/${s.transport}`,hostName(s.host_id),`${s.product} ${s.version} ${s.state}`,{view:"Overview",host:s.host_id,node});}
+ for(const e of graph?.entities??[]){const node=`e:${e.id}`;add(node,e.data.kind,e.data.label,`${hostName(e.data.host_id??"")} · ${e.archived?"Archived":e.data.confidence}`,`${e.data.notes} ${e.data.provenance}`,{view:e.archived?"Topology":"Overview",host:e.data.host_id??"",node});}
  for(const i of graph?.investigations??[])add(`i:${i.id}`,"Investigation",i.title,`${hostName(i.host_id??"")} · ${i.status}`,`${i.notes} ${i.result}`,{view:"Investigations",host:i.host_id??"",investigation:i.id});
  for(const o of snapshot.observations)add(`o:${o.id}`,"Observation",o.text.slice(0,120),hostName(o.host_id),o.text,{view:"Inventory",host:o.host_id,record:`observation-${o.id}`});
  for(const f of snapshot.findings)add(`f:${f.id}`,"Finding",f.title,`${hostName(f.host_id)} · ${f.severity}`,`${f.evidence} ${f.remediation}`,{view:"Findings",host:f.host_id,record:`finding-${f.id}`});

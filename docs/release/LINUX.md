@@ -39,3 +39,7 @@ python3 scripts/verify_release.py /tmp/arx-build-record.json /path/to/artifacts 
 ```
 
 Both lockfiles must match for this optional check to pass. Artifacts must have the recorded filenames and must be regular files. This is a local integrity check, not an authenticated signature or reproducible-build attestation. Do not execute packages on the strength of this record alone.
+
+## Optional WB32 preflight
+
+Before building, `python3 scripts/preflight_linux.py --json` reports basic source-build tool presence, pkg-config library versions and selected Debian package metadata. This is a read-only diagnostic, not an installer or a complete dependency check. It is not a routine installer gate. Add `--strict` only when you want a nonzero exit code for a missing basic prerequisite.

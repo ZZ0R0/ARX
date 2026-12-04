@@ -17,6 +17,20 @@ fn store(state: &StoreState) -> Result<&Store, AppError> {
     state.0.as_ref().map_err(Clone::clone)
 }
 
+mod environment;
+
+#[tauri::command]
+async fn local_environment() -> Result<serde_json::Value, AppError> {
+    tauri::async_runtime::spawn_blocking(environment::inspect)
+        .await
+        .map_err(|_| {
+            AppError::new(
+                arx_contracts::ErrorCode::Internal,
+                "Environment inspection worker failed",
+            )
+        })
+}
+
 #[tauri::command]
 fn app_diagnostics() -> AppDiagnostics {
     arx_core::diagnostics()
@@ -840,6 +854,7 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            local_environment,
             app_diagnostics,
             runtime_diagnostics,
             list_workspaces,

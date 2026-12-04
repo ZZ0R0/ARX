@@ -31,11 +31,11 @@ import {CoverageReview} from "./CoverageReview";
 import type {QueueView,QueueKind} from "./review-queue";
 
 type Evidence={id:string;name:string;investigation_id:number|null;sha256:string};
-type Props={snapshot:Snapshot;graph:GraphSnapshot|null;access:AccessSnapshot;stale:boolean;onChanged:()=>Promise<void>;onHost:(id:string)=>void;onAddHost:()=>void;onReport:()=>void;onSessions:()=>void;onDemo:(kind:DemoKind)=>void;parentBusy:boolean};
+type Props={focus?:{node?:string;host:string}|null;snapshot:Snapshot;graph:GraphSnapshot|null;access:AccessSnapshot;stale:boolean;onChanged:()=>Promise<void>;onHost:(id:string)=>void;onAddHost:()=>void;onReport:()=>void;onSessions:()=>void;onDemo:(kind:DemoKind)=>void;parentBusy:boolean};
 const labels:Record<StepState,string>={observed:"Observed",ready:"Ready",in_progress:"In progress",blocked:"Blocked",completed:"Reviewed",inconclusive:"Inconclusive",skipped:"Skipped",planned:"Planned",stale:"Re-review"};
 const colors:Record<StepState,string>={observed:"#56b4a0",ready:"#edac71",in_progress:"#75a8ee",blocked:"#606975",completed:"#64c493",inconclusive:"#e1b45e",skipped:"#89939f",planned:"#b7a0e3",stale:"#f0a26e"};
 function State({state}:{state:StepState}){return <span className="pipe-state" style={{color:colors[state]}}><i style={{background:colors[state]}}/>{labels[state]}</span>}
-export function PipelineWorkspace({snapshot,graph,access,stale,onChanged,onHost,onAddHost,onReport,onSessions,onDemo,parentBusy}:Props){
+export function PipelineWorkspace({snapshot,graph,access,focus,stale,onChanged,onHost,onAddHost,onReport,onSessions,onDemo,parentBusy}:Props){
  const w=snapshot.workspace.id;
  const [canvasMode,setCanvasMode]=useState<"facts"|"progress">("facts");
  const [fact,setFact]=useState<FactSelection|null>(null),[intake,setIntake]=useState(false);
@@ -48,6 +48,17 @@ export function PipelineWorkspace({snapshot,graph,access,stale,onChanged,onHost,
  const resetQueue=()=>{setShowAll(false);setQueueMode("all");setQueueView("next");setQueueQuery("");};
  const [filter,setFilter]=useState("");const [selection,setSelection]=useState("");const [error,setError]=useState("");const [busy,setBusy]=useState(false);const [notice,setNotice]=useState("");const [evidence,setEvidence]=useState<Evidence[]>([]);const [evidenceError,setEvidenceError]=useState("");const lock=useRef(false);
  useEffect(()=>{if(fact?.entityId&&graph&&!graph.entities.some(e=>e.id===fact.entityId&&!e.archived))setFact(null);},[fact,graph]);
+ // Search opens the primary discoveries canvas, rather than the legacy graph.
+ useEffect(()=>{
+   if(!focus?.node)return;
+   const id=focus.node;
+   const h=snapshot.hosts.find(h=>`h:${h.id}`===id);
+   const s=snapshot.services.find(s=>`s:${s.host_id}:${s.transport}:${s.port}`===id);
+   const e=graph?.entities.find(e=>`e:${e.id}`===id&&!e.archived);
+   const next:FactSelection|null=h?{id,hostId:h.id}:s?{id,hostId:s.host_id,endpoint:`${s.transport}:${s.port}`}:e?{id,hostId:e.data.host_id,entityId:e.id}:null;
+   if(!next){setError("Search result is no longer present in the current discoveries.");return;}
+   setCanvasMode("facts");setFilter(next.hostId??"");setFact(next);setInspectTask(false);setSelection("");setError("");resetQueue();
+ },[focus]);
  const [packReload,setPackReload]=useState(0);
  const [reviewState,setReviewState]=useState<{snapshot:Snapshot;graph:GraphSnapshot;generation:number;data:NativeReview}|null>(null);
  const [reviewError,setReviewError]=useState("");
