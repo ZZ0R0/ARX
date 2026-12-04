@@ -42,3 +42,13 @@ When comparing independently produced inventories, first establish their generat
 ## Linking a review to an investigation
 
 Open the existing investigation and choose **Review an imported security report**. Load the original local report, inspect selected rows and describe the scope and limitations. Save a summary as evidence linked to that investigation. This is a review attachment, not a confirmed finding, an automatic change of investigation status, or a full inventory. Review confidential text before saving. Keep the original file independently and compare its SHA-256 with the recorded digest if provenance is later questioned. Close the investigation only when the separate outcome is supported.
+
+## Comparing two inventory snapshots
+
+Use the earlier and later reports from the same declared collection scope. Record the producer, artifact digest and collection date separately; identical package coordinates are not identical artifact digests. ARX compares a conservative subset of plain versioned package URLs by their exact coordinate (ecosystem and path), only where the version in the URL agrees with the row's version declaration. It does not normalize encoded names, qualifiers, subpaths, ecosystem aliases or version ordering. Do not remove qualifiers to force a match: architecture and distribution can be relevant identity dimensions.
+
+A coordinate appearing exactly once in both inventories can have equal or different declared version strings. Different does not mean newer, patched or vulnerable. A coordinate seen only in one report is not necessarily installed or removed; the generator's scope or detection behavior may have changed. Multiple declarations for a coordinate remain ambiguous, even if they happen to have identical version strings. Unsupported identities remain unresolved and are not matched by display name.
+
+In Imported reports, choose Compare two software inventories. Load the two originals and verify the displayed SHA-256 digests. Review the category filters, select the relevant groups and document scope and limitations. The same panel is reachable from an investigation. Save the selected comparison as evidence; retain the originals. Large ambiguous groups must be reviewed in the originals rather than silently truncating the saved evidence. This review does not change inventory facts or the investigation outcome automatically.
+
+Exercise: use the two fictional inventory fixtures. Explain why alpha's declared version changed, why beta and gamma are only seen in one report each, why the duplicate coordinate cannot be paired and why the qualified and missing identifiers remain unresolved. Identify independent evidence needed before asserting that a package was actually removed or upgraded.
