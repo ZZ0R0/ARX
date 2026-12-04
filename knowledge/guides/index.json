@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "guides": [
+    {"id":"scope-and-inventory","title":"Scope and asset inventory","category":"Assessment foundations","summary":"Separate declared scope, recorded endpoints, aliases and unverified ownership."},
+    {"id":"evidence-and-provenance","title":"Evidence and provenance","category":"Assessment foundations","summary":"Build reproducible evidence records and distinguish observation from interpretation."},
+    {"id":"fingerprint-quality","title":"Fingerprint quality and uncertainty","category":"Service analysis","summary":"Reconcile service metadata across sources, timestamps and conflicting observations."},
+    {"id":"identity-and-access","title":"Identity, sessions and recorded access","category":"Access review","summary":"Distinguish principals, sessions, permissions and documented relationships."},
+    {"id":"finding-quality","title":"From observation to finding","category":"Reporting","summary":"Write defensible findings with impact, limitations and actionable remediation."},
+    {"id":"sensitive-data","title":"Sensitive data and assessment records","category":"Reporting","summary":"Minimize collection, separate private notes and verify what leaves the workspace."}
+  ]
+}

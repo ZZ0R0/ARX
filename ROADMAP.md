@@ -217,3 +217,10 @@ Independent native course registry, searchable course and cheatsheet reading sur
 - DATA14-03 / ING14-04: host-scoped TSV batch intake with native preview, exact duplicate detection, conflict rejection, revision-checked atomic commit, common provenance and human confirmation.
 - UI14-02: expose entity revision history directly in the existing fact inspector.
 - Remaining: canonical identity reconciliation, typed service links, broader acquisition adapters, native integration verification, and V1 reception. This does not increase the contextual rule count or certification coverage.
+
+### WB-31 — Contextual learning and knowledge coverage (sources delivered; native reception pending)
+
+- UX / K16: read protocol-specific courses and cheatsheets directly from the service inspector, including inactive or closed endpoints with relevant catalog entries. Distinguish current native matches from editorial references.
+- K16: searchable independent methodology guides accessible before creating a mission; six original guides with synthetic examples and questions/answers. Extend static catalog audit. Guides are bundled at build time.
+- K16: filter coverage by machine, status, protocol and rule identifier; consult corresponding documentation and copy aggregated JSON counts without host identifiers or raw evidence. Custom labels may still contain sensitive information. Coverage is not certification or technique coverage.
+- RC: remove an unintentionally nested archive from the delivery. No new rule, dependency or migration. Native build and real application acceptance remain outstanding.

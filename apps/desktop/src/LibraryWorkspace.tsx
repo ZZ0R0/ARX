@@ -1,3 +1,4 @@
+import {MethodologyGuides} from "./MethodologyGuides";
 import {useEffect,useRef,useState} from "react";
 import type {FormEvent} from "react";
 import {invoke} from "@tauri-apps/api/core";
@@ -19,7 +20,7 @@ type Props={snapshot:Snapshot;mode:"Library"|"Evidence";selectedHost:string;onCh
 const field=(f:FormData,k:string)=>String(f.get(k)??"");
 export function LibraryWorkspace({snapshot,mode,selectedHost,onChanged}:Props){
  const workspaceId=snapshot.workspace.id;
- const [tab,setTab]=useState<"courses"|"references">("courses");
+ const [tab,setTab]=useState<"courses"|"references"|"guides">("courses");
  const [facets,setFacets]=useState<Facets|null>(null);
  const [packs,setPacks]=useState<Pack[]>([]);const [page,setPage]=useState<Page|null>(null);
  const [query,setQuery]=useState("");const [offset,setOffset]=useState(0);
@@ -36,8 +37,8 @@ export function LibraryWorkspace({snapshot,mode,selectedHost,onChanged}:Props){
  const run=async(fn:()=>Promise<void>)=>{if(lock.current)return;lock.current=true;setBusy(true);setError("");setNotice("");try{await fn();}catch(e){setError(runtimeError(e));}finally{lock.current=false;setBusy(false);}};
  const submit=(e:FormEvent<HTMLFormElement>,fn:(f:FormData)=>Promise<void>)=>{e.preventDefault();const el=e.currentTarget;const f=new FormData(el);void run(async()=>{await fn(f);el.reset();await reload();await onChanged();});};
  return <>{notice&&<div className="notice" role="status">{notice}</div>}{error&&<div className="error" role="alert">{error}</div>}{mode==="Library"?<>
- <div className="library-mode"><button aria-pressed={tab==="courses"} onClick={()=>setTab("courses")}>Courses & cheatsheets</button><button aria-pressed={tab==="references"} onClick={()=>setTab("references")}>Reference catalog</button></div>
- {tab==="courses"?<CourseLibrary observed={serviceTags} onReference={id=>{setQuery(id);setPackId("mitre-attack-enterprise");setCategory("");setTag("");setTab("references");void run(()=>search({query:id,pack_id:"mitre-attack-enterprise",category:"",tag:""},0));}}/>:<>
+ <div className="library-mode"><button aria-pressed={tab==="courses"} onClick={()=>setTab("courses")}>Courses & cheatsheets</button><button aria-pressed={tab==="guides"} onClick={()=>setTab("guides")}>Methodology</button><button aria-pressed={tab==="references"} onClick={()=>setTab("references")}>Reference catalog</button></div>
+ {tab==="guides"?<MethodologyGuides/>:tab==="courses"?<CourseLibrary observed={serviceTags} onReference={id=>{setQuery(id);setPackId("mitre-attack-enterprise");setCategory("");setTag("");setTab("references");void run(()=>search({query:id,pack_id:"mitre-attack-enterprise",category:"",tag:""},0));}}/>:<>
  <details className="reference-pack-manager"><summary>Manage reference packs ({packs.length} installed)</summary>
  <section className="panel"><h2>Reference library</h2><button disabled={busy} onClick={()=>void run(async()=>{const p=await invoke<Pack>("knowledge_builtin",{workspaceId});await reload();await onChanged();setNotice(`Installed ${p.count} bundled references (${p.revision})`);})}>Install / update bundled ARX catalog</button><p className="subtle">Import a local ARX JSON knowledge pack or an Enterprise ATT&amp;CK STIX bundle. Content is rendered as plain text and never executed.</p><form onSubmit={e=>submit(e,async f=>{const file=f.get("file");if(!(file instanceof File)||!file.size||file.size>64*1024*1024)throw new Error("Select a JSON file up to 64 MiB");await invoke<Pack>("knowledge_import",{workspaceId,raw:await file.text(),format:field(f,"format")});})}><select name="format" aria-label="Catalog format"><option value="arx">ARX knowledge pack</option><option value="stix">MITRE ATT&amp;CK Enterprise STIX</option></select><input name="file" type="file" accept=".json,application/json" required/><button disabled={busy}>Import or replace pack</button></form></section>
  <section className="panel"><h2>Installed packs</h2>{packs.map(p=><article className="record" key={p.id}><strong>{p.title}</strong><p>{p.id} · {p.revision} · {p.count} entries</p><small style={{overflowWrap:"anywhere"}}>SHA-256: {p.sha256}</small></article>)}{!packs.length&&<p>No imported packs.</p>}</section>

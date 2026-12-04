@@ -1,3 +1,5 @@
+import {CatalogTopics} from "./CatalogTopics";
+import type {NativeReview} from "./native-review";
 import {EntityHistory} from "./EntityHistory";
 import {FactIntake} from "./FactIntake";
 import {ObservationNotebook} from "./ObservationNotebook";
@@ -11,7 +13,7 @@ import type {FactSelection} from "./FactCanvas";
 import type {AccessSnapshot} from "./assessment";
 const value=(f:FormData,k:string)=>String(f.get(k)??"").trim();
 const states=["open","closed","filtered","unfiltered","open|filtered","closed|filtered","unknown"];
-export function FactInspector({fact,snapshot,graph,access,disabled,onSave,onSessions}:{fact:FactSelection;snapshot:Snapshot;graph:GraphSnapshot;access:AccessSnapshot;disabled:boolean;onSave:(fn:()=>Promise<void>)=>void;onSessions:()=>void}){
+export function FactInspector({fact,snapshot,graph,access,review,disabled,onSave,onSessions}:{fact:FactSelection;snapshot:Snapshot;graph:GraphSnapshot;access:AccessSnapshot;review:NativeReview|null;disabled:boolean;onSave:(fn:()=>Promise<void>)=>void;onSessions:()=>void}){
  const w=snapshot.workspace.id,h=snapshot.hosts.find(h=>h.id===fact.hostId),s=snapshot.services.find(s=>s.host_id===fact.hostId&&`${s.transport}:${s.port}`===fact.endpoint),entity=graph.entities.find(e=>e.id===fact.entityId);
  const session=access.sessions.find(x=>x.id===entity?.id),permissions=session?access.permissions.filter(p=>p.data.session_id===session.id):[];
  const submit=(e:FormEvent<HTMLFormElement>,fn:(f:FormData)=>Promise<void>)=>{e.preventDefault();const f=new FormData(e.currentTarget);onSave(()=>fn(f));};
@@ -21,6 +23,7 @@ export function FactInspector({fact,snapshot,graph,access,disabled,onSave,onSess
 
  {session&&<details className="pipe-detail"><summary>Recorded access · {session.closed_at?"Closed":"Open"}</summary><p>{session.data.principal||"Unknown principal"} · {session.data.platform||"Unknown platform"}</p><p>{permissions.length} permission observations</p>{permissions.slice(0,20).map(p=><p key={p.id}>{p.data.resource} · {p.data.permission} · {p.data.outcome}</p>)}{permissions.length>20&&<p>Open access contexts for the complete history.</p>}</details>}
  <p className="subtle">Next steps for this selection are listed below the map.</p>
+ {s&&<details className="pipe-detail"><summary>Learn about this service</summary>{review?<CatalogTopics key={JSON.stringify([s.host_id,s.transport,s.port,s.name])} entries={review.rules} protocol={s.name} matchedIds={review.matches.filter(m=>m.host_id===s.host_id&&m.endpoint===`${s.transport}:${s.port}`).map(m=>m.rule_id)}/>:<p className="subtle">Knowledge registry is loading or unavailable. You can also use Library.</p>}</details>}
  {s&&<ServiceHistory key={JSON.stringify([w,s])} workspaceId={w} service={s}/>}
  {h&&!s&&!entity&&<details className="pipe-detail"><summary>Update machine metadata</summary><form className="pipe-form" onSubmit={e=>submit(e,async f=>{await api.updateHost(w,h.id,value(f,"label"),value(f,"os"));})}><label>Label<input name="label" defaultValue={h.label} maxLength={200}/></label><label>OS<input name="os" defaultValue={h.os} maxLength={200}/></label><button disabled={disabled}>Save metadata</button></form></details>}
  {h&&!entity&&<details className={`pipe-detail ${!s?"fact-primary-action":""}`}><summary>{s?"Edit fingerprint":"Add service"}</summary><form className="pipe-form" key={s?`${s.source}:${s.name}:${s.product}:${s.version}:${s.state}`:"new-service"} onSubmit={e=>submit(e,async f=>{const input:Service={host_id:h.id,port:s?.port??Number(value(f,"port")),transport:s?.transport??value(f,"transport"),name:value(f,"name"),product:value(f,"product"),version:value(f,"version"),state:value(f,"state"),source:"manual"};await api.addService(w,input);})}>{!s&&<><label>Port<input type="number" min="1" max="65535" required name="port"/></label><label>Transport<select name="transport"><option>tcp</option><option>udp</option><option>sctp</option></select></label></>}<label>Protocol<input name="name" defaultValue={s?.name??""} maxLength={128}/></label><label>Product<input name="product" defaultValue={s?.product??""} maxLength={128}/></label><label>Version<input name="version" defaultValue={s?.version??""} maxLength={128}/></label><label>State<select name="state" defaultValue={s?.state??"open"}>{states.map(v=><option key={v}>{v}</option>)}</select></label><button disabled={disabled}>Save service observation</button></form></details>}

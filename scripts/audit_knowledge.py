@@ -87,6 +87,19 @@ def audit(root, stix=None):
                           'generic_only_protocols': gaps})
     if not entries or not scenarios:
         raise ValueError('Empty catalog or scenario set')
+    guide_dir = root / 'knowledge/guides'
+    guides = []
+    if (guide_dir / 'index.json').is_file():
+        manifest = json.loads(read(guide_dir / 'index.json'))
+        for item in manifest['guides']:
+            if not re.fullmatch(r'[a-z0-9-]{1,96}', item['id']):
+                raise ValueError('Invalid methodology guide ID')
+            doc = guide_dir / (item['id'] + '.md')
+            if not doc.is_file():
+                issues.append({'guide': item['id'], 'issue': 'Missing methodology guide'})
+                continue
+            content = read(doc)
+            guides.append({'id': item['id'], 'title': item['title'], 'category': item['category'], 'words': len(content.split()), 'bytes': len(content.encode('utf-8'))})
     reference_check = None
     if stix:
         index, digest = stix_index(stix)
@@ -97,12 +110,12 @@ def audit(root, stix=None):
                            'missing_references': sorted(set(references) - set(index))}
     return {'schema_version': 1, 'kind': 'arx-source-knowledge-audit',
             'counts': {'rules': len(entries), 'protocol_labels': len(protocols), 'scenarios': len(scenarios),
-                       'courses': sum(e['documents']['course'] is not None for e in entries),
+                       'courses': sum(e['documents']['course'] is not None for e in entries), 'independent_guides': len(guides),
                        'cheatsheets': sum(e['documents']['cheatsheet'] is not None for e in entries),
                        'rules_with_references': sum(bool(e['reference_ids']) for e in entries), 'distinct_reference_ids': len(references)},
             'protocols': {p: sorted(ids) for p, ids in sorted(protocols.items())},
             'references': {i: sorted(ids) for i, ids in sorted(references.items())},
-            'entries': entries, 'scenarios': scenarios, 'issues': issues, 'stix_verification': reference_check,
+            'entries': entries, 'guides': guides, 'scenarios': scenarios, 'issues': issues, 'stix_verification': reference_check,
             'source_sha256': source_digests,
             'note': 'Static source inventory only. Protocol catalog presence does not imply a matching rule, a validated technique, or certification coverage. STIX identity verification does not establish semantic relevance.'}
 

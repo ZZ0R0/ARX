@@ -82,3 +82,7 @@ Use `docs/examples/knowledge/source-pack/` as an editable starting point. Assemb
 ## WB25: gérer le cycle de vie
 
 Dans Library → Manage local course packs, choisir Install another pack, puis prévisualiser et installer. La liste présente le nom, la révision, le nombre de règles, l'état du fichier et les avertissements. Disable désactive sans supprimer le fichier ; Enable le réactive après validation. Les règles embarquées ne peuvent pas être désactivées. Un pack désactivé conserve son identifiant ; ne pas essayer de le réinstaller. Voir `native-review-registry.md` pour les limites de concurrence, de capacité et de sauvegarde.
+
+## Independent methodology guides (WB-31)
+
+For conceptual material that does not require a recommendation, create a Markdown file in `knowledge/guides/` and add a corresponding entry to `index.json`. The index fields are `id`, `title`, `category`, `summary`. The filename must be `<id>.md`. Guides are bundled at frontend build time and are available without a mission. They are intentionally independent of local review packs and rule evaluation. See `workbench-31.md` for validation and reception.
