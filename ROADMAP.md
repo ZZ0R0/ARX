@@ -183,3 +183,9 @@ Independent native course registry, searchable course and cheatsheet reading sur
 - CTX15 / K16: list local pack files, expose invalid files and registry warnings, and enable/disable canonical packs with a raw SHA-256 confirmation and conflict checks. No change to the pack schema or local rule policy. Installed content is not deleted. Writer serialization is process-local; use one desktop instance for pack management.
 - K16: 45 bundled review topics, 90 Markdown documents, nine synthetic scenarios. New infrastructure protocols: MQTT, AMQP, IPP, rsync, VNC/RFB, SIP, syslog and RPC. The new courses cover service roles, observation interpretation and evidence handling, not full certification labs.
 - RC: extend the isolated reception workflow with pack state transitions and a closed-service negative control. No migration or dependency. Remaining: Rust/Tauri compilation, local end-to-end reception, native packaging, complete certification curriculum, and further context evaluation.
+
+### WORKBENCH-26 — Review continuity
+
+- CTX15 / UX: scoped Available/Blocked/Reviewed queue with search, resume-first ordering, counts and historical outcome display. No new navigation surface.
+- CTX15: newest investigation is authoritative; prevent reactivation of older outcomes after an intervening review. Blank skipped/completed outcomes are inconclusive. Machine triage includes full finding content in its change token. Existing triage/report reviews may need a new validation. Frontend freshness checks remain non-atomic with backend writes.
+- RC: document synthetic reception and prioritize actual desktop compilation and packaging. No new rule or dependency, no database migration. Catalog remains 45 topics; no integrated collector execution.

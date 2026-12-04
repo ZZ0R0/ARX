@@ -129,3 +129,10 @@ button.quiet-action:hover:not(:disabled) { background: #28303b; border-color: tr
 .fact-history-entry dd {margin:0;}
 .scan-delta {display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;}
 .scan-delta span {padding:4px 8px;border:1px solid #454c57;border-radius:6px;font-size:12px;}
+
+.review-queue-controls {display:grid;gap:8px;padding:4px 0 8px;}
+.review-queue-tabs {display:flex;flex-wrap:wrap;gap:6px;}
+.pipe-queue .review-queue-tabs button {display:block;width:auto;padding:5px 9px;border-radius:6px;font-size:12px;white-space:nowrap;}
+.pipe-queue .review-queue-tabs button[aria-pressed=true] {background:#28374e;border-color:#536984;color:#e3edff;}
+.review-queue-controls input {width:100%;min-width:0;box-sizing:border-box;}
+.review-previous {white-space:pre-wrap;overflow-wrap:anywhere;max-height:200px;overflow:auto;}

@@ -7,8 +7,8 @@ import type {AccessSnapshot} from "./assessment";
 
 export const lanes = ["Scope & inventory", "Service assessment", "Identity & access", "Evidence & findings", "Delivery"] as const;
 export type StepState = "observed" | "ready" | "in_progress" | "blocked" | "completed" | "inconclusive" | "skipped" | "planned" | "stale";
-export type Step = { id: string; key: string; hostId: string | null; lane: number; title: string; description: string; facts: string[]; requirements: string[]; guide: string[]; reference: string; state: StepState; task?: Investigation; waiting: string[]; marker: string; automatic: boolean; advice?: Advice; contextParent?:string };
-type Spec = Omit<Step, "state" | "task" | "waiting" | "marker"> & { observed?: boolean; revision: unknown };
+export type Step = { id: string; key: string; hostId: string | null; lane: number; title: string; description: string; facts: string[]; requirements: string[]; guide: string[]; reference: string; state: StepState; task?: Investigation; previousTask?: Investigation; waiting: string[]; marker: string; automatic: boolean; advice?: Advice; contextParent?:string };
+type Spec = Omit<Step, "state" | "task" | "previousTask" | "waiting" | "marker"> & { observed?: boolean; revision: unknown };
 const idFor = (host: string | null, key: string) => `${host ?? "workspace"}:${key}`;
 const serviceKey = (s: Service) => `${s.transport}:${s.port}`;
 const clean = (s: string) => s.trim().toLowerCase();
@@ -85,9 +85,10 @@ export function buildPipeline(snapshot: Snapshot, graph: GraphSnapshot, review?:
       if(relation.source_host!==host)continue;
       branches.push(add(host,`relation-review:${relation.id}`,2,"Review recorded inter-machine relationship","Reconcile the explicit relationship and its evidence. A link does not establish access to either machine.",relation.facts,[scope],["Confirm the relationship type and its recorded source.","Record the evidence and any uncertainty about the dependency.","Keep observed relationships separate from verified access and scope."],"NIST SP 800-115; assessment scope",relation.basis));
     }
-    const findingFacts=snapshot.findings.filter(f=>f.host_id===host).map(f=>`${f.severity}: ${f.title}`);
+    const hostFindings=snapshot.findings.filter(f=>f.host_id===host).sort((a,b)=>a.id-b.id);
+    const findingFacts=hostFindings.map(f=>`${f.severity}: ${f.title}`);
     const requirements=[inventory,...branches];
-    reviews.push(add(host,"triage",3,"Review evidence & findings","Reconcile the investigation outcomes and confirm what is supported. A review may legitimately produce no findings.",findingFacts.length?findingFacts:["No validated finding recorded"],requirements,["Review completed and skipped steps, including the reasons for any exclusions.","Check that confirmed findings have supporting evidence and remediation.","Record residual uncertainty and explicitly state if no finding was confirmed."],"NIST SP 800-115",[requirements,findingFacts,snapshot.observations.filter(o=>o.host_id===host).map(o=>o.id)]));
+    reviews.push(add(host,"triage",3,"Review evidence & findings","Reconcile the investigation outcomes and confirm what is supported. A review may legitimately produce no findings.",findingFacts.length?findingFacts:["No validated finding recorded"],requirements,["Review completed and skipped steps, including the reasons for any exclusions.","Check that confirmed findings have supporting evidence and remediation.","Record residual uncertainty and explicitly state if no finding was confirmed."],"NIST SP 800-115",[requirements,hostFindings.map(f=>[f.id,f.title,f.severity,f.evidence,f.remediation]),snapshot.observations.filter(o=>o.host_id===host).map(o=>o.id).sort((a,b)=>a-b)]));
   }
   if(reviews.length) add(null,"report",4,"Review report & deliver","Review the assessment report after every machine's evidence and findings have been reviewed.",[`${snapshot.hosts.length} registered machines`,`${snapshot.findings.length} recorded findings`],reviews,["Open Report Studio and review scope, methodology, evidence and remediation.","Remove secrets and unsupported claims before exporting.","Record the final review outcome; export is a separate explicit action."],"Assessment reporting checklist",[stableList(reviews),snapshot.findings.map(f=>f.id)]);
   const out:Step[]=[];const byId=new Map<string,Step>();
@@ -98,9 +99,11 @@ export function buildPipeline(snapshot: Snapshot, graph: GraphSnapshot, review?:
     const prefix=`[ARX-PIPELINE:v1:${spec.key}:`;
     const marker=`${prefix}${rev}]`;
     const tasks=(tasksByHost.get(spec.hostId)??[]).filter(i=>i.notes.startsWith(prefix));
-    const task=tasks.find(i=>i.notes.split("\n",1)[0]===marker);
-    const state:StepState=spec.observed?"observed":waiting.length?"blocked":task?(task.status==="completed"&&!task.result.trim()?"inconclusive":(["planned","in_progress","completed","inconclusive","skipped"].includes(task.status)?task.status as StepState:"inconclusive")):tasks.length?"stale":"ready";
-    const step:Step={...spec,marker,state,waiting,task};out.push(step);byId.set(step.id,step);
+    const latest=tasks[0];
+    const task=latest?.notes.split("\n",1)[0]===marker?latest:undefined;
+    const previousTask=latest&&!task?latest:undefined;
+    const state:StepState=spec.observed?"observed":waiting.length?"blocked":task?(["completed","skipped"].includes(task.status)&&!task.result.trim()?"inconclusive":(["planned","in_progress","completed","inconclusive","skipped"].includes(task.status)?task.status as StepState:"inconclusive")):tasks.length?"stale":"ready";
+    const step:Step={...spec,marker,state,waiting,task,previousTask};out.push(step);byId.set(step.id,step);
   }
   return out;
 }

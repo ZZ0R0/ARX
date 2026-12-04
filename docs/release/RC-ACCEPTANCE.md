@@ -4,7 +4,7 @@ This document is a manual acceptance plan, not a record of passed tests. Build t
 
 ## Build and installation
 
-- [ ] Apply WB23 using `apply.py . --no-push` on a development checkout; verify the Rust workspace and frontend build both succeed.
+- [ ] Apply WB26 using `apply.py . --no-push` on a development checkout; verify the Rust workspace and frontend build both succeed.
 - [ ] Launch the isolated development desktop (`python3 scripts/acceptance_preview.py`) and verify IPC, graph, course rendering, clipboard on explicit request, and that no CSP errors break functionality.
 - [ ] Build Debian package with `npm run tauri --workspace apps/desktop -- build --bundles deb`; inspect output under `target/release/bundle/deb/` (or configured target directory).
 - [ ] Install the resulting package in a disposable Debian/Kali VM; run through the same checks in the packaged WebView. Confirm startup offline after dependencies are installed. Record artifact SHA-256, OS, toolchain, commit and version. Do not reuse the development database for acceptance.
@@ -35,3 +35,5 @@ Use synthetic text only. Never test with an actual secret until this feature has
 ## Release gate
 
 All preceding checks plus compilation, packaging, security review and observed UX behavior are required before a stable release. This preview does not implement full database encryption, automated tool execution, comprehensive training coverage or fully native recommendation ranking. Do not claim exam approval or full ATT&CK/lab coverage. Record failures with exact logs and reproduction, not real secrets or sensitive client data. Freeze features when ready to stabilize.
+
+- [ ] Complete the review queue and historical-outcome walkthrough in `docs/development/workbench-26.md`.
