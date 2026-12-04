@@ -1,4 +1,4 @@
-# ARX — Roadmap métier révisée (WORKBENCH-36)
+# ARX — Roadmap métier révisée (WORKBENCH-37)
 
 Objectif: alpha exploitable sur un laboratoire autorisé, puis V1 réceptionnée. Priorité P0: coeur métier. Aucun engagement de date de livraison sans compilation et réception réelles. Le 4 décembre est la cible souhaitée pour une première utilisation, pas une certification de disponibilité. Les lots WB-34 à WB-37 sont des regroupements de travail, non des délais garantis.
 
@@ -63,3 +63,28 @@ Objectif: alpha exploitable sur un laboratoire autorisé, puis V1 réceptionnée
 ## Limites présentes
 
 59 règles, 118 cours/cheatsheets et 10 guides, 13 scénarios. Le classement reste TypeScript. Les règles ne constituent pas une couverture complète des techniques. La résolution native couvre les diagnostics existants et ne les exécute pas. L'unique nouvelle exécution intégrée lit un certificat public local; pas de scanner intégré ou de Metasploit. Référentiels CVE/CPE documentaires persistants; pas de corrélation automatique CVE/CPE, ni sélection de wordlists. Compilation Rust/Tauri non effectuée dans l'environnement de livraison. Historique de la roadmap précédente: `docs/development/roadmap-through-wb33.md`.
+
+## WB-37 — Association typée des preuves aux endpoints
+
+- Migration v9: ancre vers une observation de service existante, même machine et mission, type de métadonnée explicite et immuable. Le couple transport/port reste stable après un nouveau fingerprint. Déduplication des faits par périmètre et type, plutôt que par libellé seul.
+- Le graphe rattache les nouveaux faits au service correspondant, le moteur exige le type et l'endpoint explicites pour les quatre prédicats de métadonnées. Les autres prédicats restent à l'échelle machine.
+- Les anciennes preuves non typées restent lisibles; réimporter via l'adaptateur pour les rendre éligibles aux règles de métadonnées. Pas de migration heuristique des faits historiques.
+- Le scénario Typed endpoint evidence vérifie un libellé modifié, un libellé ressemblant à une preuve, un autre endpoint et une hypothèse.
+- Sauvegardes compatibles v5 à v9. Les anciens formats sont migrés à l'ouverture.
+
+### Critères métier encore ouverts (non réceptionnés)
+
+| Critère | Etat source WB-37 |
+|---|---|
+| Association native des faits aux endpoints | Livrée, compilation/réception ouvertes |
+| Matching et paramètres natifs | Partiel |
+| Classement et pipeline natifs | Ouvert |
+| Réévaluation incrémentale | Ouvert |
+| Collecteurs intégrés de diagnostic | Partiel, certificat local |
+| Bibliothèque et packs | Partiel, 59 règles/14 scénarios |
+| Référentiels CVE/CPE, ATT&CK | Import documentaire, pas de rapprochement automatique |
+| Référencement Metasploit | Documentation et présence locale |
+| Inventaire de wordlists | CLI générique |
+| Réception fonctionnelle | Ouverte |
+
+Ne pas déclarer la clôture du coeur métier: les critères ouverts nécessitent encore du développement et une réception. Pas de génération de commandes d'exploitation, ni de sélection ciblée de dictionnaires.

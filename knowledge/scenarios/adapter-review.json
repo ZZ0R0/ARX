@@ -50,7 +50,9 @@
           "label": "DNS SOA metadata (udp:53)",
           "confidence": "observed",
           "notes": "Synthetic SOA serial and timers reported.",
-          "provenance": "SIMULATED: reviewed excerpt"
+          "provenance": "SIMULATED: reviewed excerpt",
+          "endpoint": "udp:53",
+          "metadata_kind": "dns-soa"
         },
         {
           "key": "ssh",
@@ -58,7 +60,9 @@
           "label": "SSH public key metadata (tcp:22)",
           "confidence": "confirmed",
           "notes": "Synthetic public fingerprint summary.",
-          "provenance": "SIMULATED: reviewed excerpt"
+          "provenance": "SIMULATED: reviewed excerpt",
+          "endpoint": "tcp:22",
+          "metadata_kind": "ssh-fingerprint"
         }
       ],
       "observations": [
@@ -111,7 +115,9 @@
           "label": "DNS SOA metadata (udp:53)",
           "confidence": "hypothesis",
           "notes": "Synthetic SOA serial and timers reported.",
-          "provenance": "SIMULATED: reviewed excerpt"
+          "provenance": "SIMULATED: reviewed excerpt",
+          "endpoint": "udp:53",
+          "metadata_kind": "dns-soa"
         },
         {
           "key": "ssh",
@@ -119,7 +125,9 @@
           "label": "SSH public key metadata (tcp:22)",
           "confidence": "hypothesis",
           "notes": "Synthetic public fingerprint summary.",
-          "provenance": "SIMULATED: reviewed excerpt"
+          "provenance": "SIMULATED: reviewed excerpt",
+          "endpoint": "tcp:22",
+          "metadata_kind": "ssh-fingerprint"
         }
       ],
       "observations": [

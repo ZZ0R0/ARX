@@ -3,7 +3,7 @@ import {api} from "./workbench";
 import {graphApi,entityKinds,relationKinds} from "./graph-api";
 import {buildPipeline,planNotes} from "./pipeline-engine";
 export type DemoKind=string;
-type Entity={key:string;kind:string;label:string;notes:string;confidence:string;provenance:string};
+type Entity={key:string;endpoint?:string;metadata_kind?:string;kind:string;label:string;notes:string;confidence:string;provenance:string};
 type Service={port:number;transport:string;name:string;product:string;version:string;state:string};
 type Host={key:string;address:string;label:string;os:string;services:Service[];entities:Entity[];observations:string[];review?:string;session?:{identity:string;label:string;permission?:{resource:string;permission:string;outcome:string}}};
 type ScenarioRelation={source_host:string;source_entity:string;target_host:string;target_entity:string;kind:string;provenance:string};
@@ -21,6 +21,8 @@ function checked(v:unknown,path:string):Scenario{
    for(const e of h.entities)if(!e||!key(e.key)||!entityKinds.some(k=>k===e.kind)||!text(e.label)||!text(e.notes)||!text(e.provenance)||!e.provenance.startsWith("SIMULATED")||!["observed","hypothesis","confirmed"].includes(e.confidence))fail();
    for(const a of h.services)if(!a||!Number.isInteger(a.port)||a.port<1||a.port>65535||!["tcp","udp"].includes(a.transport)||!text(a.name)||typeof a.product!=="string"||typeof a.version!=="string"||!["open","closed","filtered","open|filtered","closed|filtered"].includes(a.state))fail();
    if(!unique(h.entities.map(e=>e.key))||!unique(h.services.map(a=>`${a.transport}:${a.port}`)))fail();
+   if(h.entities.some(e=>e.endpoint!==undefined&&!h.services.some(a=>`${a.transport}:${a.port}`===e.endpoint)))fail();
+   if(h.entities.some(e=>e.metadata_kind!==undefined&&(!e.endpoint||e.kind!=="other"||!["http","certificate","dns-soa","ssh-fingerprint"].includes(e.metadata_kind))))fail();
    if(h.review&&!h.services.some(a=>`${a.transport}:${a.port}`===h.review&&a.state==="open"))fail();
    if(h.session){const a=h.session;if(!text(a.label)||!h.entities.some(e=>e.key===a.identity&&e.kind==="identity"&&e.confidence!=="hypothesis"))fail();if(a.permission&&(!text(a.permission.resource)||!text(a.permission.permission)||!["allowed","denied","unknown"].includes(a.permission.outcome)))fail();}
  }

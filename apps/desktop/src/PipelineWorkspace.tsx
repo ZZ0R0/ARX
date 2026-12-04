@@ -56,7 +56,7 @@ export function PipelineWorkspace({snapshot,graph,access,focus,stale,onChanged,o
    const h=snapshot.hosts.find(h=>`h:${h.id}`===id);
    const s=snapshot.services.find(s=>`s:${s.host_id}:${s.transport}:${s.port}`===id);
    const e=graph?.entities.find(e=>`e:${e.id}`===id&&!e.archived);
-   const next:FactSelection|null=h?{id,hostId:h.id}:s?{id,hostId:s.host_id,endpoint:`${s.transport}:${s.port}`}:e?{id,hostId:e.data.host_id,entityId:e.id}:null;
+   const next:FactSelection|null=h?{id,hostId:h.id}:s?{id,hostId:s.host_id,endpoint:`${s.transport}:${s.port}`}:e?{id,hostId:e.data.host_id,endpoint:e.data.endpoint,entityId:e.id}:null;
    if(!next){setError("Search result is no longer present in the current discoveries.");return;}
    setCanvasMode("facts");setFilter(next.hostId??"");setFact(next);setInspectTask(false);setSelection("");setError("");resetQueue();
  },[focus]);

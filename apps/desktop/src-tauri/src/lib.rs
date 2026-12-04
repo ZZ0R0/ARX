@@ -320,12 +320,22 @@ async fn preview_fact_batch(
     state: tauri::State<'_, StoreState>,
     workspace_id: WorkspaceId,
     host_id: HostId,
+    endpoint: Option<String>,
+    metadata_kind: Option<String>,
     source: String,
     raw: String,
 ) -> Result<serde_json::Value, AppError> {
     let storage = store(&state)?.clone();
     tauri::async_runtime::spawn_blocking(move || {
-        storage.review_fact_batch(workspace_id, host_id, &source, &raw, None)
+        storage.review_fact_batch(
+            workspace_id,
+            host_id,
+            endpoint.as_deref(),
+            metadata_kind.as_deref(),
+            &source,
+            &raw,
+            None,
+        )
     })
     .await
     .map_err(|_| {
@@ -340,13 +350,23 @@ async fn import_fact_batch(
     state: tauri::State<'_, StoreState>,
     workspace_id: WorkspaceId,
     host_id: HostId,
+    endpoint: Option<String>,
+    metadata_kind: Option<String>,
     source: String,
     raw: String,
     expected_event: i64,
 ) -> Result<serde_json::Value, AppError> {
     let storage = store(&state)?.clone();
     tauri::async_runtime::spawn_blocking(move || {
-        storage.review_fact_batch(workspace_id, host_id, &source, &raw, Some(expected_event))
+        storage.review_fact_batch(
+            workspace_id,
+            host_id,
+            endpoint.as_deref(),
+            metadata_kind.as_deref(),
+            &source,
+            &raw,
+            Some(expected_event),
+        )
     })
     .await
     .map_err(|_| {

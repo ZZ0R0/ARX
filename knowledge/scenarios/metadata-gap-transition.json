@@ -62,7 +62,9 @@
           "label": "Certificate metadata (tcp:443)",
           "confidence": "hypothesis",
           "notes": "Unconfirmed example record.",
-          "provenance": "SIMULATED: reviewed local excerpt"
+          "provenance": "SIMULATED: reviewed local excerpt",
+          "endpoint": "tcp:443",
+          "metadata_kind": "certificate"
         }
       ],
       "observations": [

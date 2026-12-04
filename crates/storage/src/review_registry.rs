@@ -838,17 +838,14 @@ fn match_rule(
         reasons.push("Multiple distinct recorded domain labels; review their roles, not an asserted contradiction".into());
     }
     if let Some(kind) = r.metadata_evidence.as_ref().or(r.metadata_missing.as_ref()) {
-        let title = match kind.as_str() {
-            "http" => "HTTP response metadata",
-            "certificate" => "Certificate metadata",
-            "dns-soa" => "DNS SOA metadata",
-            "ssh-fingerprint" => "SSH public key metadata",
-            _ => return None,
-        };
-        let label = format!("{} ({}:{})", title, s.transport, s.port);
+        let endpoint = format!("{}:{}", s.transport, s.port);
         let mut found = false;
         for e in &f.entities {
-            if e.data.kind == "other" && e.data.label == label && !e.data.notes.trim().is_empty() {
+            if e.data.kind == "other"
+                && e.data.endpoint.as_deref() == Some(endpoint.as_str())
+                && e.data.metadata_kind.as_deref() == Some(kind.as_str())
+                && !e.data.notes.trim().is_empty()
+            {
                 selected.insert(e.id.as_str());
                 found = true;
             }

@@ -2,7 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 export const entityKinds=["identity","group","domain","application","share","file","configuration","session","privilege","network","other"] as const;
 export const relationKinds=["associated_with","member_of","belongs_to","observed_in","depends_on","references"] as const;
 export const statuses=["planned","in_progress","completed","inconclusive","skipped"] as const;
-export interface EntityInput { host_id:string|null; kind:string; label:string; notes:string; provenance:string; confidence:string }
+export interface EntityInput { host_id:string|null; endpoint?:string; metadata_kind?:string; kind:string; label:string; notes:string; provenance:string; confidence:string }
 export interface GraphEntity { id:string; data:EntityInput; created_at:string; revision:number; archived:boolean }
 export interface GraphPosition { node_id:string; x:number; y:number }
 export interface EntityEdit { expected_revision:number; label:string; notes:string; provenance:string; confidence:string; archived:boolean }

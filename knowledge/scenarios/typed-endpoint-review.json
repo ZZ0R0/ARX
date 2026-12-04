@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "id": "typed-endpoint-review",
+  "title": "Typed endpoint evidence",
+  "description": "Synthetic typed evidence is independent of its display label, scope and confidence.",
+  "hosts": [
+    {
+      "key": "demo-meta-a",
+      "label": "DEMO-META-A",
+      "address": "192.0.2.91",
+      "os": "Synthetic",
+      "services": [
+        {
+          "port": 443,
+          "transport": "tcp",
+          "name": "https",
+          "product": "Example Gateway",
+          "version": "1.0",
+          "state": "open"
+        },
+        {
+          "port": 8443,
+          "transport": "tcp",
+          "name": "https",
+          "product": "Example Gateway",
+          "version": "1.0",
+          "state": "open"
+        }
+      ],
+      "entities": [
+        {
+          "key": "http",
+          "kind": "other",
+          "label": "Reviewed web response",
+          "confidence": "observed",
+          "notes": "HTTP response observed: HTTP/1.1 status 200.",
+          "provenance": "SIMULATED: reviewed local excerpt",
+          "endpoint": "tcp:443",
+          "metadata_kind": "http"
+        },
+        {
+          "key": "cert",
+          "kind": "other",
+          "label": "Certificate metadata (tcp:443)",
+          "confidence": "observed",
+          "notes": "Certificate notAfter reported: 2027-03-01T00:00:00.000Z.",
+          "provenance": "SIMULATED: reviewed local excerpt",
+          "endpoint": "tcp:443",
+          "metadata_kind": "certificate"
+        },
+        {
+          "key": "lookalike",
+          "kind": "other",
+          "label": "HTTP response metadata (tcp:8443)",
+          "confidence": "observed",
+          "notes": "Synthetic generic note, not typed evidence.",
+          "provenance": "SIMULATED: generic note",
+          "endpoint": "tcp:8443"
+        }
+      ],
+      "observations": [
+        "SIMULATED: Offline metadata review example."
+      ]
+    },
+    {
+      "key": "demo-meta-b",
+      "label": "DEMO-META-B",
+      "address": "192.0.2.92",
+      "os": "Synthetic",
+      "services": [
+        {
+          "port": 443,
+          "transport": "tcp",
+          "name": "https",
+          "product": "Example Gateway",
+          "version": "1.0",
+          "state": "open"
+        },
+        {
+          "port": 8443,
+          "transport": "tcp",
+          "name": "https",
+          "product": "Example Gateway",
+          "version": "1.0",
+          "state": "open"
+        }
+      ],
+      "entities": [
+        {
+          "key": "cert",
+          "kind": "other",
+          "label": "Certificate metadata (tcp:443)",
+          "confidence": "hypothesis",
+          "notes": "Unconfirmed example record.",
+          "provenance": "SIMULATED: reviewed local excerpt",
+          "endpoint": "tcp:443",
+          "metadata_kind": "certificate"
+        }
+      ],
+      "observations": [
+        "SIMULATED: Offline metadata review example."
+      ]
+    }
+  ]
+}

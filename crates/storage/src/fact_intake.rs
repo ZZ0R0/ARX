@@ -80,12 +80,22 @@ impl Store {
         &self,
         w: WorkspaceId,
         h: HostId,
+        endpoint: Option<&str>,
+        metadata_kind: Option<&str>,
         source: &str,
         raw: &str,
         expected_event: Option<i64>,
     ) -> Result<serde_json::Value> {
         let source = field(source, 2048, true)?;
         let parsed = parse(raw)?;
+        if metadata_kind.is_some() && (parsed.len() != 1 || parsed[0].1.notes.is_empty()) {
+            return Err(invalid(
+                "Typed metadata requires one descriptive fact with notes",
+            ));
+        }
+        for (_, fact) in &parsed {
+            super::graph::validate_metadata_kind(metadata_kind, &fact.kind, endpoint)?;
+        }
         let mut c = self.connection()?;
         let tx = c
             .transaction_with_behavior(if expected_event.is_some() {
@@ -96,6 +106,7 @@ impl Store {
             .map_err(db)?;
         workspace(&tx, w)?;
         host_exists(&tx, w, h)?;
+        let anchor = super::graph::endpoint_anchor(&tx, w, h, endpoint)?;
         let rev: i64 = tx
             .query_row(
                 "SELECT COALESCE(MAX(id),0) FROM events WHERE workspace_id=?1",
@@ -108,38 +119,60 @@ impl Store {
                 "Assessment changed since fact preview; preview again",
             ));
         }
-        let mut existing: BTreeMap<(String, String), Vec<(String, String, String, String)>> =
-            BTreeMap::new();
+        let mut existing: BTreeMap<
+            (String, String),
+            Vec<(String, String, String, String, String)>,
+        > = BTreeMap::new();
         {
-            let mut stmt=tx.prepare("SELECT id,kind,label,confidence,notes,provenance FROM graph_entities WHERE workspace_id=?1 AND host_id=?2 AND archived=0 ORDER BY id").map_err(db)?;
+            let mut stmt=tx.prepare("SELECT e.id,e.kind,e.label,e.confidence,e.notes,e.provenance FROM graph_entities e LEFT JOIN service_observations s ON s.id=e.service_observation_id WHERE e.workspace_id=?1 AND e.host_id=?2 AND e.archived=0 AND (CASE WHEN s.id IS NOT NULL THEN s.transport || ':' || s.port END) IS ?3 AND e.metadata_kind IS ?4 ORDER BY e.id").map_err(db)?;
             let mut rows = stmt
-                .query(params![w.to_string(), h.to_string()])
+                .query(params![
+                    w.to_string(),
+                    h.to_string(),
+                    endpoint,
+                    metadata_kind
+                ])
                 .map_err(db)?;
             while let Some(r) = rows.next().map_err(db)? {
+                let label: String = r.get(2).map_err(db)?;
                 let key = (
                     r.get::<_, String>(1).map_err(db)?,
-                    r.get::<_, String>(2).map_err(db)?,
+                    metadata_kind
+                        .map(str::to_owned)
+                        .unwrap_or_else(|| label.clone()),
                 );
                 existing.entry(key).or_default().push((
                     r.get(0).map_err(db)?,
                     r.get(3).map_err(db)?,
                     r.get(4).map_err(db)?,
                     r.get(5).map_err(db)?,
+                    label,
                 ));
             }
         }
         let mut seen: BTreeMap<(String, String), FactRow> = BTreeMap::new();
         let mut reviews = Vec::new();
         for (line, fact) in parsed {
-            let key = (fact.kind.clone(), fact.label.clone());
+            let key = (
+                fact.kind.clone(),
+                metadata_kind
+                    .map(str::to_owned)
+                    .unwrap_or_else(|| fact.label.clone()),
+            );
             let prior = seen.get(&key);
             let current = existing.get(&key);
             let status = if prior.is_some_and(|v| v != &fact) {
                 "conflict"
             } else if let Some(items) = current {
-                if items.iter().all(|(_, confidence, notes, provenance)| {
-                    confidence == &fact.confidence && notes == &fact.notes && provenance == &source
-                }) {
+                if items
+                    .iter()
+                    .all(|(_, confidence, notes, provenance, label)| {
+                        confidence == &fact.confidence
+                            && notes == &fact.notes
+                            && provenance == &source
+                            && label == &fact.label
+                    })
+                {
                     "duplicate"
                 } else {
                     "conflict"
@@ -171,7 +204,7 @@ impl Store {
             for row in reviews.iter().filter(|r| r.status == "new") {
                 let f = &row.fact;
                 let id = ObservationId::new().to_string();
-                tx.execute("INSERT INTO graph_entities(workspace_id,id,host_id,kind,label,notes,provenance,confidence) VALUES(?1,?2,?3,?4,?5,?6,?7,?8)",params![w.to_string(),id,h.to_string(),f.kind,f.label,f.notes,source,f.confidence]).map_err(db)?;
+                tx.execute("INSERT INTO graph_entities(workspace_id,id,host_id,kind,label,notes,provenance,confidence,service_observation_id,metadata_kind) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10)",params![w.to_string(),id,h.to_string(),f.kind,f.label,f.notes,source,f.confidence,anchor,metadata_kind]).map_err(db)?;
                 event(&tx, w, "entity_recorded", &id)?;
                 inserted += 1;
             }

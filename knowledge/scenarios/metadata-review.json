@@ -34,7 +34,9 @@
           "label": "HTTP response metadata (tcp:443)",
           "confidence": "observed",
           "notes": "HTTP response observed: HTTP/1.1 status 200.",
-          "provenance": "SIMULATED: reviewed local excerpt"
+          "provenance": "SIMULATED: reviewed local excerpt",
+          "endpoint": "tcp:443",
+          "metadata_kind": "http"
         },
         {
           "key": "cert",
@@ -42,7 +44,9 @@
           "label": "Certificate metadata (tcp:443)",
           "confidence": "observed",
           "notes": "Certificate notAfter reported: 2027-03-01T00:00:00.000Z.",
-          "provenance": "SIMULATED: reviewed local excerpt"
+          "provenance": "SIMULATED: reviewed local excerpt",
+          "endpoint": "tcp:443",
+          "metadata_kind": "certificate"
         }
       ],
       "observations": [
@@ -79,7 +83,9 @@
           "label": "Certificate metadata (tcp:443)",
           "confidence": "hypothesis",
           "notes": "Unconfirmed example record.",
-          "provenance": "SIMULATED: reviewed local excerpt"
+          "provenance": "SIMULATED: reviewed local excerpt",
+          "endpoint": "tcp:443",
+          "metadata_kind": "certificate"
         }
       ],
       "observations": [

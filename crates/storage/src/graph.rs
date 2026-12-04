@@ -4,7 +4,50 @@ use arx_contracts::{
     EntityInput, GraphEntity, GraphRelation, GraphSnapshot, HostId, Investigation,
     InvestigationInput, ObservationId, RelationInput, WorkspaceId,
 };
-use rusqlite::{TransactionBehavior, params};
+use rusqlite::{OptionalExtension, TransactionBehavior, params};
+
+pub(super) fn validate_metadata_kind(
+    kind: Option<&str>,
+    entity_kind: &str,
+    endpoint: Option<&str>,
+) -> Result<()> {
+    if let Some(k) = kind {
+        if !matches!(k, "http" | "certificate" | "dns-soa" | "ssh-fingerprint")
+            || entity_kind != "other"
+            || endpoint.is_none()
+        {
+            return Err(invalid(
+                "Metadata requires a supported type and explicit endpoint",
+            ));
+        }
+    }
+    Ok(())
+}
+
+pub(super) fn endpoint_anchor(
+    c: &rusqlite::Connection,
+    w: WorkspaceId,
+    h: HostId,
+    endpoint: Option<&str>,
+) -> Result<Option<i64>> {
+    let Some(endpoint) = endpoint else {
+        return Ok(None);
+    };
+    let (transport, port) = endpoint
+        .split_once(':')
+        .ok_or_else(|| invalid("Invalid endpoint"))?;
+    let port = port
+        .parse::<u16>()
+        .map_err(|_| invalid("Invalid endpoint port"))?;
+    if port == 0
+        || !matches!(transport, "tcp" | "udp" | "sctp")
+        || endpoint != format!("{transport}:{port}")
+    {
+        return Err(invalid("Invalid endpoint"));
+    }
+    let id=c.query_row("SELECT id FROM current_services WHERE workspace_id=?1 AND host_id=?2 AND transport=?3 AND port=?4",params![w.to_string(),h.to_string(),transport,port],|r|r.get::<_,i64>(0)).optional().map_err(db)?.ok_or_else(||invalid("Endpoint is not registered on this machine"))?;
+    Ok(Some(id))
+}
 
 impl Store {
     pub fn graph_snapshot(&self, w: WorkspaceId) -> Result<GraphSnapshot> {
@@ -21,7 +64,7 @@ impl Store {
         workspace(tx, w)?;
         let entities = rows(
             &tx,
-            "SELECT id,host_id,kind,label,notes,provenance,confidence,created_at,revision,archived FROM graph_entities WHERE workspace_id=?1 ORDER BY created_at,id",
+            "SELECT e.id,e.host_id,e.kind,e.label,e.notes,e.provenance,e.confidence,e.created_at,e.revision,e.archived,CASE WHEN s.id IS NOT NULL THEN s.transport || ':' || s.port END,e.metadata_kind FROM graph_entities e LEFT JOIN service_observations s ON s.id=e.service_observation_id WHERE e.workspace_id=?1 ORDER BY e.created_at,e.id",
             w,
             |r| {
                 let host_id = if r.get::<_, Option<String>>(1)?.is_some() {
@@ -33,6 +76,8 @@ impl Store {
                     id: r.get(0)?,
                     data: EntityInput {
                         host_id,
+                        endpoint: r.get(10)?,
+                        metadata_kind: r.get(11)?,
                         kind: r.get(2)?,
                         label: r.get(3)?,
                         notes: r.get(4)?,
@@ -148,7 +193,17 @@ impl Store {
         if let Some(h) = input.host_id {
             host_exists(&tx, w, h)?;
         }
-        tx.execute("INSERT INTO graph_entities(workspace_id,id,host_id,kind,label,notes,provenance,confidence) VALUES(?1,?2,?3,?4,?5,?6,?7,?8)",params![w.to_string(),id,input.host_id.map(|h|h.to_string()),input.kind,label,notes,provenance,input.confidence]).map_err(db)?;
+        validate_metadata_kind(
+            input.metadata_kind.as_deref(),
+            &input.kind,
+            input.endpoint.as_deref(),
+        )?;
+        let anchor = match input.host_id {
+            Some(h) => endpoint_anchor(&tx, w, h, input.endpoint.as_deref())?,
+            None if input.endpoint.is_some() => return Err(invalid("Endpoint requires a machine")),
+            None => None,
+        };
+        tx.execute("INSERT INTO graph_entities(workspace_id,id,host_id,kind,label,notes,provenance,confidence,service_observation_id,metadata_kind) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10)",params![w.to_string(),id,input.host_id.map(|h|h.to_string()),input.kind,label,notes,provenance,input.confidence,anchor,input.metadata_kind]).map_err(db)?;
         event(&tx, w, "entity_recorded", &id)?;
         tx.commit().map_err(db)?;
         Ok(id)

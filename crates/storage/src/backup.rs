@@ -9,7 +9,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-const VERSION: u32 = 8;
+const VERSION: u32 = 9;
 const EXTRA_TABLES: &[&str] = &[
     "entity_revisions",
     "graph_positions",
@@ -60,6 +60,9 @@ fn initialize(c: &Connection, version: u32) -> Result<()> {
     if version >= 8 {
         c.execute_batch(include_str!("schema_v8.sql")).map_err(db)?;
     }
+    if version >= 9 {
+        c.execute_batch(include_str!("schema_v9.sql")).map_err(db)?;
+    }
     c.pragma_update(None, "user_version", version).map_err(db)
 }
 fn schema(c: &Connection) -> Result<Vec<(String, String, String)>> {
@@ -76,7 +79,7 @@ fn check_schema(c: &Connection) -> Result<u32> {
         .pragma_query_value(None, "user_version", |r| r.get(0))
         .map_err(db)?;
     if !(5..=VERSION).contains(&version) {
-        return Err(invalid("Backup requires database schema v5 through v8"));
+        return Err(invalid("Backup requires database schema v5 through v9"));
     }
     let canonical = Connection::open_in_memory().map_err(db)?;
     initialize(&canonical, version)?;
