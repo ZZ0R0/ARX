@@ -17,8 +17,42 @@ fn store(state: &StoreState) -> Result<&Store, AppError> {
     state.0.as_ref().map_err(Clone::clone)
 }
 
+mod diagnostic_http;
 mod environment;
 mod offline_certificate;
+
+#[tauri::command]
+async fn collect_http_headers(
+    state: tauri::State<'_, StoreState>,
+    workspace_id: WorkspaceId,
+    host_id: HostId,
+    port: u16,
+    expected_event: i64,
+    expected_address: String,
+    expected_scheme: String,
+    authorized: bool,
+) -> Result<String, AppError> {
+    let storage = store(&state)?.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        diagnostic_http::collect(
+            storage,
+            workspace_id,
+            host_id,
+            port,
+            expected_event,
+            expected_address,
+            expected_scheme,
+            authorized,
+        )
+    })
+    .await
+    .map_err(|_| {
+        AppError::new(
+            arx_contracts::ErrorCode::Internal,
+            "HTTP diagnostic worker failed",
+        )
+    })?
+}
 
 #[tauri::command]
 async fn inspect_public_certificate(pem: String) -> Result<String, AppError> {
@@ -467,7 +501,17 @@ async fn knowledge_import(
     raw: String,
     format: String,
 ) -> Result<PackInfo, AppError> {
-    store(&state)?.import_knowledge(workspace_id, &raw, &format)
+    let storage = store(&state)?.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        storage.import_knowledge(workspace_id, &raw, &format)
+    })
+    .await
+    .map_err(|_| {
+        AppError::new(
+            arx_contracts::ErrorCode::Internal,
+            "Reference import worker failed",
+        )
+    })?
 }
 #[tauri::command]
 async fn knowledge_packs(
@@ -914,6 +958,7 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            collect_http_headers,
             inspect_public_certificate,
             inspect_ssh_public_key,
             local_environment,

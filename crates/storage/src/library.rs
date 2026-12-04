@@ -329,7 +329,12 @@ impl Store {
             "arx" => {
                 serde_json::from_str(raw).map_err(|_| invalid("Invalid ARX knowledge pack"))?
             }
-            _ => return Err(invalid("Unknown catalog format")),
+            _ => {
+                let (kind, shard) = format
+                    .split_once(':')
+                    .ok_or_else(|| invalid("Unknown catalog format"))?;
+                super::nvd_reference::import_page(raw, kind, shard)?
+            }
         };
         if pack.schema_version != 1 || pack.entries.is_empty() || pack.entries.len() > 20000 {
             return Err(invalid("Unsupported or empty catalog"));

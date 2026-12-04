@@ -131,3 +131,26 @@ Le développement métier n'est pas terminé. L'inspection SSH est une implémen
 - Source validation: TypeScript syntax, Python AST, schema, catalog audit and ten invalid pack-builder cases. Native compilation and actual application behavior are unverified.
 
 Still open: actual depth of recommendations, further acquisition integrations, native incremental evaluation, reference applicability review, broader courses, runtime qualification. Metasploit remains documentary, wordlist inventory generic; no target-adapted attack generation. The core is not finished.
+
+## WB-41 — Reference ingestion and explicit diagnostic collection
+
+WB-40 compilation and push confirmed by the user's terminal log (commit `1fdf0a3`, Rust release build completed). Runtime reception remains open. WB-41 supersedes the earlier requirement to use `--launch`: normal installer applies, compiles, commits and pushes only. The isolated acceptance script remains available separately; `--launch` and `--acceptance` are removed from the installer.
+
+- Native direct import of original local NVD CVE/CPE 2.0 pages into the existing transactional reference library. Each named shard is replaced atomically. Preserve group hierarchy, operator, negate, criterion flag, version bounds and match criteria identifiers in documentary form; no inferred applicability, automated matching against mission services or exploit selection. Limits: 64 MiB input, 20,000 records, 512 groups/criteria and depth 8 per CVE, 128 KiB per reference, 64 MiB of converted documents. Unsupported or oversized records fail instead of silently dropping criteria. No duplicate-key detection in the native JSON parser.
+- One explicit HTTP HEAD diagnostic for a registered, open TCP HTTP/HTTPS endpoint. Native snapshot and event check before and after the request, fixed `/usr/bin/curl`, literal address, root path, no redirects/authentication/proxy/retries, ordinary certificate verification, bounded process and output. Demonstration missions do not run the collector. No automatic execution from rules; redacted metadata returned to the existing review/preview/commit path. The permission checkbox is a user assertion, not a proof of authorization. No network inventory scanner, no arbitrary commands, no automated chaining.
+- Generic local list metadata manifest visible in the course library; filenames and sizes only, no list contents, target association or attack recommendations. Original NVD configuration guide and fictional examples included.
+
+### Business closure criteria — WB-41
+
+| Criterion | Source state after WB-41 | Acceptance |
+|---|---|---|
+| Matching, template rendering, workflow state and ranking | Native; frontend still projects nodes; full recomputation | WB-41 compile and real mission progression |
+| Quality of contextual suggestions | Partial: 59 rules, no new rules this lot | Use representative authorized labs and document missing safe knowledge |
+| Diagnostics and acquisition | Local certificate/key inspection, one explicit HTTP collector, imports and typed review | Controlled local HTTP server; validate dataflow and errors |
+| Reference platform | Native original NVD CVE/CPE and STIX import, explicit reference review | Import synthetic pages, check hierarchy and replacement |
+| Automated CVE/CPE asset matching | Not delivered | No automatic exploit-oriented matching; manual review of publication conditions only |
+| Tool documentation and list catalog | Documentation and generic list manifest; Metasploit documentary only | Local manifest and reference consultation |
+| Courses and packs | 59 rules, 118 rule documents, 11 standalone guides, 15 scenarios | Review coverage by actual learning goals, not file count |
+| V1 reception | Open | Compile locally, then perform controlled functional acceptance |
+
+Stop adding lots when the agreed safe scope is implemented and received; do not mark the original requested exploit automation as delivered. No reporting, packaging, database migration or design work in this lot. The métier remains incomplete; the next decision should follow actual build and reception results, not an arbitrary sequence of versions.

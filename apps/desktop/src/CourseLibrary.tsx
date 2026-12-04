@@ -1,3 +1,4 @@
+import {ListInventory} from "./ListInventory";
 import {useEffect,useMemo,useRef,useState} from "react";
 import {KnowledgeTracks} from "./KnowledgeTracks";
 import {ReviewPackImport} from "./ReviewPackImport";
@@ -34,6 +35,7 @@ export function CourseLibrary({observed,onReference,onAdvisory}:{observed:string
   {catalog&&<details className="library-details"><summary>Diagnostic registry · {catalog.diagnostics.length} capabilities</summary><p className="subtle">Approved fixed renderers. No shell is supplied by a pack; diagnostics are not executed automatically. Select a service in Investigation to resolve parameters.</p>{catalog.diagnostics.map(d=><article className="record" key={d.id}><strong>{d.id} · {d.tool}</strong><p>{d.description}</p><small>{d.protocols.join(" / ")} · {d.transports.join(" / ")} · {d.adapter?`Adapter: ${d.adapter}`:"Manual interpretation"} · {d.local_pack?"Reusable by local packs":"Bundled only"}</small><div>{catalog.rules.filter(e=>e.rule.command===d.id).map(e=><button type="button" className="quiet-action" key={e.rule.id} onClick={()=>{setQuery("");setProtocol("");setContextOnly(false);setReferenceOnly(false);setDiagnosticOnly(false);setSelected(e.rule.id);setDocument("course");reading.current?.scrollIntoView({block:"start"});}}>{e.rule.title}</button>)}</div></article>)}</details>}
   <KnowledgeTracks available={index.map(x=>({id:x.entry.rule.id,title:x.entry.rule.course.title}))} onCourse={id=>{setQuery("");setProtocol("");setContextOnly(false);setReferenceOnly(false);setDiagnosticOnly(false);setSelected(id);setDocument("course");reading.current?.scrollIntoView({block:"start"});}}/>
   <details className="library-details"><summary>Public vulnerability references</summary><p className="subtle">Local CVE bundles are now persistent per assessment. Search by an explicitly chosen advisory ID; no automatic finding is created.</p><button className="quiet-action" onClick={onAdvisory}>Open advisory reference library</button></details>
+  <ListInventory/>
   <details className="library-details"><summary>Manage local course packs</summary><p className="subtle">{catalog?.directory??"Local configuration directory"}</p><ReviewPackImport disabled={false} onInstalled={reload}/>{catalog?.warnings.map((w,i)=><p className="pipe-warning" key={i}>{w}</p>)}</details>
  </div>;
 }

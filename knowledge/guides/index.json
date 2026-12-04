@@ -60,6 +60,12 @@
       "title": "Web application trust boundaries",
       "category": "Application security",
       "summary": "Understand request processing, authentication and authorization boundaries."
+    },
+    {
+      "id": "nvd-configuration-review",
+      "title": "Reading a published CVE configuration",
+      "category": "Vulnerability management",
+      "summary": "Review grouped CPE criteria, version boundaries and independent remediation evidence."
     }
   ]
 }

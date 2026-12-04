@@ -1,0 +1,18 @@
+{
+  "version": "2.0",
+  "format": "NVD_CVE",
+  "vulnerabilities": [
+    {
+      "cve": {
+        "id": "CVE-2099-900003",
+        "vulnStatus": "Analyzed",
+        "lastModified": "2099-01-01T00:00:00.000",
+        "descriptions": [{"lang":"en","value":"SYNTHETIC reference for training only; not a real vulnerability."}],
+        "configurations": [{"operator":"AND","negate":false,"nodes":[
+          {"operator":"OR","negate":false,"cpeMatch":[{"vulnerable":true,"criteria":"cpe:2.3:a:example_training:fictional_component:*:*:*:*:*:*:*:*","versionStartIncluding":"1.0","versionEndExcluding":"2.0","matchCriteriaId":"00000000-0000-4000-8000-000000000001"}]},
+          {"operator":"OR","negate":false,"cpeMatch":[{"vulnerable":false,"criteria":"cpe:2.3:o:example_training:fictional_platform:1.0:*:*:*:*:*:*:*","matchCriteriaId":"00000000-0000-4000-8000-000000000002"}]}
+        ]}]
+      }
+    }
+  ]
+}

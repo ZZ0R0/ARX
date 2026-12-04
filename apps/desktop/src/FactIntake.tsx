@@ -1,3 +1,4 @@
+import type {HttpCollector} from "./http-collector";
 import type {MetadataFormat} from "./metadata-facts";
 import {MetadataIntake} from "./MetadataIntake";
 import {useRef,useState} from "react";
@@ -7,7 +8,7 @@ import {runtimeError} from "./runtime";
 type FactRow={line:number;fact:{kind:string;label:string;confidence:string;notes:string};status:"new"|"duplicate"|"conflict";existing_ids:string[]};
 type Preview={schema_version:1;expected_event:number;rows:FactRow[];new_count:number;duplicates:number;conflicts:number;inserted:number};
 const example="application\tExample portal\tobserved\tOwner documented\nconfiguration\tTransport policy\tconfirmed\tTLS required\n";
-export function FactIntake({workspaceId,hostId,endpoint,revision,disabled,onSave,initialFormat}:{workspaceId:string;hostId:string;endpoint?:string;revision:number;disabled:boolean;onSave:(fn:()=>Promise<void>)=>void;initialFormat?:MetadataFormat}){
+export function FactIntake({workspaceId,hostId,endpoint,revision,disabled,onSave,initialFormat,httpCollector}:{workspaceId:string;hostId:string;endpoint?:string;revision:number;disabled:boolean;onSave:(fn:()=>Promise<void>)=>void;initialFormat?:MetadataFormat;httpCollector?:HttpCollector}){
  const [raw,setRaw]=useState(""),[source,setSource]=useState(""),[preview,setPreview]=useState<Preview|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
  const [metadataKind,setMetadataKind]=useState<MetadataFormat|null>(null);
  const request=useRef(0);
@@ -20,7 +21,7 @@ export function FactIntake({workspaceId,hostId,endpoint,revision,disabled,onSave
  const read=async(file:File)=>{clear();const id=request.current;setBusy(true);try{if(!file.size||file.size>256*1024)throw new Error("Choose a nonempty TSV file up to 256 KiB");const text=new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer());if(text.includes("\0"))throw new Error("NUL in fact file");if(id===request.current)setRaw(text);}catch(e){if(id===request.current)setError(runtimeError(e));}finally{if(id===request.current)setBusy(false);}};
  const save=()=>{if(!preview||preview.conflicts||!preview.new_count||stale||disabled||busy)return;const expectedEvent=preview.expected_event;onSave(async()=>{try{const result=await invoke<Preview>("import_fact_batch",{workspaceId,hostId,endpoint:endpoint??null,metadataKind,source:fullSource,raw,expectedEvent});setRaw("");setMetadataKind(null);setPreview(null);setNotice(`${result.inserted} facts recorded; ${result.duplicates} exact repetitions skipped.`);}catch(e){setPreview(null);throw e;}});};
  return <details className="pipe-detail" open={initialFormat?true:undefined}><summary>Import structured discoveries</summary><p className="subtle">Review a local TSV file or paste descriptive facts for the selected machine or endpoint. Same labels on different endpoints are independent. Nothing is saved until confirmation. Sessions and permissions use their own recording forms.</p>
- {endpoint&&<MetadataIntake initialFormat={initialFormat} endpoint={endpoint} disabled={disabled||busy||!!raw} onFacts={(tsv,kind,hint)=>{clear();setMetadataKind(kind);setRaw(tsv);if(hint&&!source.trim())setSource(hint);}}/>}
+ {endpoint&&<MetadataIntake httpCollector={httpCollector} initialFormat={initialFormat} endpoint={endpoint} disabled={disabled||busy||!!raw} onFacts={(tsv,kind,hint)=>{clear();setMetadataKind(kind);setRaw(tsv);if(hint&&!source.trim())setSource(hint);}}/>}
  <div className="pipe-form"><label>Common provenance<input value={source} disabled={disabled||busy} onChange={e=>{clear();setSource(e.target.value);}} maxLength={1024} placeholder="Document or reviewed observation"/></label>
  <label>Local TSV file<input type="file" accept=".tsv,.txt,text/plain,text/tab-separated-values" disabled={disabled||busy||!!raw} onChange={e=>{const f=e.currentTarget.files?.[0];e.currentTarget.value="";if(f)void read(f);}}/></label>
  <label>Rows (kind, label, confidence, notes — tab-separated)<textarea rows={5} value={raw} disabled={disabled||busy} onChange={e=>{clear();setMetadataKind(null);setRaw(e.target.value);}} spellCheck={false} placeholder={example}/></label>

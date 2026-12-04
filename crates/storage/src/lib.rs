@@ -10,6 +10,7 @@ mod graph_edit;
 mod inventory_formats;
 mod library;
 mod nmap;
+mod nvd_reference;
 mod privacy;
 mod private_notes;
 pub use private_notes::PrivateNote;

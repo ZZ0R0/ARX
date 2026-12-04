@@ -30,7 +30,7 @@
         "ntp-role"
       ],
       "scope": "Host discovery evidence, transport endpoints, version ambiguity",
-      "gap": "No integrated network collector"
+      "gap": "One HTTP diagnostic is integrated; no integrated network inventory scanner."
     },
     {
       "id": "web",
@@ -45,7 +45,7 @@
         "web-application-gap"
       ],
       "scope": "HTTP semantics, TLS observations, applications",
-      "gap": "No comprehensive web security curriculum"
+      "gap": "HTTP HEAD metadata collection is available; no comprehensive web security curriculum."
     },
     {
       "id": "directory",
@@ -189,7 +189,7 @@
       "name": "curl",
       "purpose": "HTTP metadata",
       "reference": "https://curl.se/docs/",
-      "integration": "Reviewed header import"
+      "integration": "Single explicitly authorized HTTP HEAD collection on a registered open endpoint; reviewed summary only."
     },
     {
       "name": "dig",
