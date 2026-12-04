@@ -1,0 +1,1 @@
+{"version":"2.1.0","runs":[{"tool":{"driver":{"name":"Fictional Static Analyzer"}},"results":[{"ruleId":"DEMO-LENGTH","level":"warning","message":{"text":"Review the documented input length control."}},{"ruleId":"DEMO-LOG","level":"note","message":{"text":"Review retention policy for diagnostic logs."}}]}]}

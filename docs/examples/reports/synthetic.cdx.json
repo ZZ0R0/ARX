@@ -1,0 +1,1 @@
+{"bomFormat":"CycloneDX","specVersion":"1.6","version":1,"metadata":{"component":{"type":"application","name":"demo-app","version":"1.0"}},"components":[{"type":"library","group":"example","name":"demo-library","version":"2.0","bom-ref":"demo-library-2","components":[{"type":"library","name":"nested-demo"}]}]}

@@ -66,6 +66,18 @@
       "title": "Reading a published CVE configuration",
       "category": "Vulnerability management",
       "summary": "Review grouped CPE criteria, version boundaries and independent remediation evidence."
+    },
+    {
+      "id": "sarif-result-review",
+      "title": "Static-analysis results and false positives",
+      "category": "Application security",
+      "summary": "Interpret SARIF tool statements, severity, scope, reproducibility and remediation."
+    },
+    {
+      "id": "sbom-component-review",
+      "title": "Software component inventory and version evidence",
+      "category": "Vulnerability management",
+      "summary": "Review CycloneDX component identities and the limits of software inventory evidence."
     }
   ]
 }

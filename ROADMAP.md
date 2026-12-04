@@ -1,4 +1,4 @@
-# ARX — Roadmap métier révisée (WORKBENCH-44)
+# ARX — Roadmap métier révisée (WORKBENCH-45)
 
 Objectif: alpha exploitable sur un laboratoire autorisé, puis V1 réceptionnée. Priorité P0: coeur métier. Aucun engagement de date de livraison sans compilation et réception réelles. Le 4 décembre est la cible souhaitée pour une première utilisation, pas une certification de disponibilité. Les lots WB-34 à WB-37 sont des regroupements de travail, non des délais garantis.
 
@@ -172,3 +172,11 @@ Stop adding lots when the agreed safe scope is implemented and received; do not 
 - Read-only plain UTF-8 preview of stored evidence, with native checksum verification, strict byte validation, 64 Ki-character display bound and rejection of binary/control characters. Historical condition worksheets can be located from the exact selected reference/shard/host scope; distinguish same publication digest from historical digests. The lookup follows existing attachment name/note conventions, not authenticated typed metadata. No automatic findings or target matching.
 - Next gate is compilation and controlled functional reception of the existing safe scope. The latest actual local build confirmed in the conversation is WB-40; WB-41 through WB-44 remain unconfirmed. Stop adding speculative features before reviewing the existing workflow in use. Do not equate this freeze with completion of the original broader pentest specification.
 - No automatic launch, new migration, dependency or native command. See `docs/development/workbench-44.md`.
+
+
+## WB-45 — Offline report acquisition and business continuation
+
+- The WB-44 blanket feature freeze is superseded by the user's correction: continue concrete unfinished business capabilities until implemented and received, without adding peripheral features. Retain the original safe scope boundaries and distinguish excluded features from completed ones. No automatic launch.
+- Added offline SARIF and CycloneDX summary acquisition, search/filter, explicit row selection, source digest and review evidence persistence. Two original in-depth guides and fictional fixtures. No automatic findings or target correlation.
+- Still open: richer contextual rules and diagnostic templates, stronger course coverage, additional appropriate collectors and import formats, reference review productivity, functional reception. Metasploit remains documentary, automatic target-to-advisory matching and target-adapted attack dictionary selection remain not delivered. The count of documents does not prove coverage. Last confirmed full local build remains WB-40; compile and receive subsequent lots.
+- No new Rust dependency, migration, IPC or reporting/administration subsystem. See `docs/development/workbench-45.md`.
