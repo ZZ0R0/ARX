@@ -4,7 +4,7 @@ This document is a manual acceptance plan, not a record of passed tests. Build t
 
 ## Build and installation
 
-- [ ] Apply WB27 using `apply.py . --no-push` on a development checkout; verify the Rust workspace and frontend build both succeed.
+- [ ] Apply WB29 using `apply.py . --no-push` on a development checkout; verify the Rust workspace and frontend build both succeed.
 - [ ] Launch the isolated development desktop (`python3 scripts/acceptance_preview.py`) and verify IPC, graph, course rendering, clipboard on explicit request, and that no CSP errors break functionality.
 - [ ] Build Debian package with `npm run tauri --workspace apps/desktop -- build --bundles deb`; inspect output under `target/release/bundle/deb/` (or configured target directory).
 - [ ] Install the resulting package in a disposable Debian/Kali VM; run through the same checks in the packaged WebView. Confirm startup offline after dependencies are installed. Record artifact SHA-256, OS, toolchain, commit and version. Do not reuse the development database for acceptance.
@@ -39,3 +39,6 @@ All preceding checks plus compilation, packaging, security review and observed U
 - [ ] Complete the review queue and historical-outcome walkthrough in `docs/development/workbench-26.md`.
 
 - [ ] Complete the concurrent review and observation notebook walkthrough in `docs/development/workbench-27.md`. Launch the actual packaged desktop in the isolated profile with `--binary` and record artifact hashes.
+
+- [ ] Follow the catalog audit walkthrough in `docs/development/workbench-29.md`; verify the intentionally unclassified endpoint remains visible. Compare the library's active counts with the bundled source report when no local packs are enabled.
+- [ ] Verify the actual packaged artifacts against the recorded unsigned manifest using `scripts/verify_release.py`; compare the checkout lockfiles when appropriate. Record native compilation and UI reception separately.

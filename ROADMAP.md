@@ -204,3 +204,10 @@ Independent native course registry, searchable course and cheatsheet reading sur
 - K16: coverage audit for open recorded endpoints, distinguishing specialized native matches, available but unmatched specialized rules and generic-only endpoints. Six original infrastructure policy courses and matching rules; 51 rules, 102 documents, ten scenarios. No assertion of exhaustive certification coverage.
 - ING14: bounded UTF-8 file intake into the existing observation notebook, explicit human review and source required before atomic save. No automatic fact extraction or live collector.
 - RC: synthetic coverage walkthrough and documented expected results. No migration or dependency; full local native build, functional reception, distribution and security review remain open.
+
+### WORKBENCH-29 — Catalog quality and release integrity
+
+- K16: deterministic source audit with protocol inventory, document metrics, exact source hashes, synthetic scenario catalog gaps and optional offline STIX ID verification. Active native catalog metrics and reference filtering in the existing library. No claim of semantic ATT&CK or certification coverage.
+- CTX15: stronger bundled-source validation before application, aligned with native field and byte bounds. Memoized course search index; no change to rule selection or ranking.
+- RC: independent unsigned artifact verification and optional lockfile comparison; update reception documentation. Full native compile and functional reception still required. 51 rules, 102 documents, ten scenarios; integrated collectors and complete curriculum remain open.
+- Native review evaluation now indexes candidates by canonical protocol and deduplicates aliases. Existing limits and match semantics remain; benchmark and native compilation outstanding.

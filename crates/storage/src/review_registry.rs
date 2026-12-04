@@ -910,6 +910,26 @@ pub fn evaluate_review(
             });
         }
     }
+    // Index explicit protocol labels once per registry snapshot. Aliases in one rule
+    // must not produce duplicate candidates. Generic rules remain available to every endpoint.
+    let mut general: Vec<(&String, &Registered)> = Vec::new();
+    let mut by_protocol: BTreeMap<String, Vec<(&String, &Registered)>> = BTreeMap::new();
+    for (key, r) in &registry {
+        if r.entry.rule.protocols.is_empty() {
+            general.push((key, r));
+            continue;
+        }
+        let labels: BTreeSet<_> = r
+            .entry
+            .rule
+            .protocols
+            .iter()
+            .map(|p| canonical(p))
+            .collect();
+        for label in labels {
+            by_protocol.entry(label).or_default().push((key, r));
+        }
+    }
     let empty = HostFacts::new();
     let mut matches = Vec::new();
     for s in &snapshot.services {
@@ -917,8 +937,13 @@ pub fn evaluate_review(
         if !hosts.contains_key(&h) {
             return Err(invalid("Service references unknown host"));
         }
+        if s.state != "open" {
+            continue;
+        }
         let scoped = local.get(&h).unwrap_or(&empty);
-        for (key, r) in &registry {
+        let protocol = canonical(&s.name);
+        let specific = by_protocol.get(&protocol).map(Vec::as_slice).unwrap_or(&[]);
+        for &(key, r) in general.iter().chain(specific.iter()) {
             if let Some((entity_ids, relation_ids, reasons)) = match_rule(&r.entry.rule, s, scoped)
             {
                 if entity_ids.len() > MAX_RULE_EVIDENCE || relation_ids.len() > MAX_RULE_EVIDENCE {
@@ -994,6 +1019,8 @@ pub fn evaluate_review(
         }
     }
     relations.sort_by_key(|r| r.id);
+    drop(by_protocol);
+    drop(general);
     Ok(ReviewProjection {
         schema_version: 1,
         directory: dir.display().to_string(),

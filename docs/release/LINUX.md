@@ -31,3 +31,11 @@ python3 scripts/release_manifest.py /absolute/path/to/actual-package.deb --outpu
 ```
 
 The manifest is an unsigned local record of artifact sizes, SHA-256, current commit, tracked-file status, lockfile digests and tool versions. It cannot attest that an artifact was compiled from that commit. Do not publish it as an attestation or signature. The output must not already exist. The script does not read mission data.
+
+## Offline integrity check (WB29)
+
+```bash
+python3 scripts/verify_release.py /tmp/arx-build-record.json /path/to/artifacts --check-lockfiles
+```
+
+Both lockfiles must match for this optional check to pass. Artifacts must have the recorded filenames and must be regular files. This is a local integrity check, not an authenticated signature or reproducible-build attestation. Do not execute packages on the strength of this record alone.

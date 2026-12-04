@@ -22,9 +22,11 @@ def main():
     parser.add_argument('artifacts',type=Path,nargs='+')
     parser.add_argument('--output',type=Path,required=True,help='New JSON file; existing files are not overwritten')
     args=parser.parse_args()
+    if len(args.artifacts)>128: raise ValueError('At most 128 artifacts per build record')
     records=[]
     names=set()
     for path in args.artifacts:
+        if path.is_symlink(): raise ValueError('Artifact symlinks are not supported')
         path=path.resolve(strict=True)
         if not path.is_file() or path.name in names: raise ValueError('Artifacts must be distinct regular files with distinct names')
         names.add(path.name)
