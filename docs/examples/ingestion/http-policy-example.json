@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "fictional-http-policy",
+  "revision": "1",
+  "controls": [
+    {"id":"duration","key":"hsts.max-age","description":"Fictional duration interval","test":{"op":"integer-range","min":"60","max":"120"}},
+    {"id":"header","key":"hsts.present","description":"Fictional declared presence","test":{"op":"exact","value":"yes"}},
+    {"id":"media","key":"nosniff.value","description":"Fictional media declaration","test":{"op":"exact","value":"nosniff"}},
+    {"id":"cache","key":"cache-control.no-store","description":"Fictional cache declaration","test":{"op":"exact","value":"yes"}}
+  ]
+}

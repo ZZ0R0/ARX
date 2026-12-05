@@ -1,0 +1,6 @@
+HTTP/2 200
+Strict-Transport-Security: max-age=30
+X-Content-Type-Options: nosniff
+X-Content-Type-Options: other
+Cache-Control: private
+

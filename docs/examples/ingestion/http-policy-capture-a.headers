@@ -1,0 +1,5 @@
+HTTP/1.1 200 OK
+Strict-Transport-Security: max-age=90; includeSubDomains
+X-Content-Type-Options: nosniff
+Cache-Control: no-store
+

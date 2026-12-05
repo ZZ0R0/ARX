@@ -34,3 +34,18 @@ This review does not generate network traffic, assess exploitable weaknesses or 
 
 ## Reference
 https://www.rfc-editor.org/rfc/rfc9110
+
+## Owner-approved response policy review
+
+Compare a separately approved policy against a single transaction or a bounded set of comparable captured responses. The normalized review accepts up to 20 redacted header blocks, each with a separate digest, and up to 32 controls. Confirm the request scheme, authority, method, path, intermediary and capture time before considering the policy applicable. Redaction must preserve the policy headers.
+
+| Normalized evidence | Interpretation boundary |
+|---|---|
+| HTTP status | One transaction, not authorization across resources |
+| HSTS max-age and includeSubDomains | Literal declaration; application depends on secure transport and client state |
+| X-Content-Type-Options | Supported literal nosniff token only |
+| Referrer-Policy | One recognized token; fallback lists not interpreted |
+| CSP / CSP-Report-Only | Header presence only, never directive strength |
+| Cache-Control | Selected unqualified directives and decimal max-age; not measured cache behavior |
+
+A duplicated or unsupported field does not provide a reliable normalized value. Missing value keys stay unresolved. Explicit presence keys mean presence in the supplied block only. A separate policy may require a particular declared value or range; ARX ships no recommended baseline. For example, an invented policy accepting a duration of 60–120 seconds yields a different result for a declaration of 30 seconds, but does not establish a security weakness. A review summary includes scope, control identifiers, states and original source hashes, not raw header values. No requests are issued and no outcome is automatically changed.

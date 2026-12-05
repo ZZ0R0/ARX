@@ -1,6 +1,6 @@
 {
   "id": "web-app-configuration",
-  "revision": "2026-12-04.50",
+  "revision": "2026-12-05.59",
   "protocols": [
     "http",
     "https"

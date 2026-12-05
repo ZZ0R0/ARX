@@ -25,3 +25,9 @@ Reference: https://www.rfc-editor.org/rfc/rfc9110
 - `integer-range`: inclusive decimal boundaries; `contains-all`: all required distinct list members.
 - Missing or malformed values stay unresolved; a difference is not a finding by itself.
 - Attach the reviewed summary, preserve original files and their two digests.
+
+## Approved response policy
+- Supply separately approved JSON and 1–20 comparable redacted response blocks. Preserve policy headers when redacting.
+- Presence is yes/no; unsupported or ambiguous value declarations are unresolved. CSP is presence-only.
+- Compare the documented policy, not an assumed universal baseline. Keep per-capture digests and scope.
+- Attach the minimized review only after confirmation; record the investigation outcome separately.

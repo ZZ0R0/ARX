@@ -1,0 +1,9 @@
+# WB-59 — HTTP documentary policy review
+
+Three existing recommendations (HTTP response, recorded HTTP metadata, application configuration) now expose an offline review of up to 20 explicitly supplied redacted header blocks against up to 32 owner-approved controls. Fifteen normalized keys include status, selected header presence, HSTS duration and includeSubDomains, recognized referrer-policy and nosniff tokens, CSP presence and selected cache declarations. Unsupported syntax or duplicate values remain unresolved. No request generation, target analysis, default baseline, vulnerability inference or automatic finding. Three existing courses and quick references are enriched and their rule revisions incremented. The batch summary excludes raw values and preserves separate source hashes. Existing pipeline attachment is reused; no new IPC or database schema.
+
+## Reception
+- Compile and open an applicable advice inspector. Load the fictional policy and two separate redacted header files in `docs/examples/ingestion`. Confirm comparable scope. Expect capture A: four satisfied; capture B: one satisfied, two different, one unresolved. This is a fictional policy, not a recommended baseline.
+- Reject duplicate file digests, malformed or multi-response input, unsupported policy keys, and inconsistent value types. Duplicate HSTS or media declarations must not satisfy value controls. Missing header presence is evaluated only within the supplied block; confirm redaction preserved policy headers.
+- Verify separate hashes and minimized results in the attached evidence. No automatic outcome update. Large reviews may exceed the text preview length; original attachment is retained under the existing evidence bound.
+- No new network collector, rule ID, dependency or migration. No automatic launch. Full Rust/Tauri compilation and UI reception must still be confirmed locally.

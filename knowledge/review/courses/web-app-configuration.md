@@ -52,3 +52,18 @@ The comparator distinguishes equal strings, different strings, settings missing 
 Separate application configuration from proxy and ingress settings. A policy might require a documented ownership record, a set of approved logging categories, or a range for request-log retention. The presence of a response header is evidence about that response, not proof of how every route is configured. A control on the application layer should not be evaluated using a proxy-layer observation unless their relationship is independently documented. Compare like-for-like units and scope; a missing declaration is unresolved, not a confirmed missing security control.
 
 In the investigation inspector, open Evaluate approved policy controls. Load an owner-approved JSON policy and a reviewed TSV of declared settings, confirm the comparable scope, units and sources, and review each result. The five operators cover presence, exact strings, approved values, inclusive integer intervals and required list members. Unknown or invalid values stay unresolved. Keep the two original files; ARX attaches a summary with both SHA-256 digests and omits the input values. This is a documentary comparison, not a compliance certificate or an automatic vulnerability verdict.
+
+## Owner-approved response policy review
+
+Compare a separately approved policy against a single transaction or a bounded set of comparable captured responses. The normalized review accepts up to 20 redacted header blocks, each with a separate digest, and up to 32 controls. Confirm the request scheme, authority, method, path, intermediary and capture time before considering the policy applicable. Redaction must preserve the policy headers.
+
+| Normalized evidence | Interpretation boundary |
+|---|---|
+| HTTP status | One transaction, not authorization across resources |
+| HSTS max-age and includeSubDomains | Literal declaration; application depends on secure transport and client state |
+| X-Content-Type-Options | Supported literal nosniff token only |
+| Referrer-Policy | One recognized token; fallback lists not interpreted |
+| CSP / CSP-Report-Only | Header presence only, never directive strength |
+| Cache-Control | Selected unqualified directives and decimal max-age; not measured cache behavior |
+
+A duplicated or unsupported field does not provide a reliable normalized value. Missing value keys stay unresolved. Explicit presence keys mean presence in the supplied block only. A separate policy may require a particular declared value or range; ARX ships no recommended baseline. For example, an invented policy accepting a duration of 60–120 seconds yields a different result for a declaration of 30 seconds, but does not establish a security weakness. A review summary includes scope, control identifiers, states and original source hashes, not raw header values. No requests are issued and no outcome is automatically changed.
