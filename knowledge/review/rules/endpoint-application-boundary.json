@@ -1,0 +1,37 @@
+{
+  "id": "endpoint-application-boundary",
+  "revision": "2026-12-05.62",
+  "protocols": [
+    "http",
+    "https"
+  ],
+  "condition": "open",
+  "priority": 67,
+  "title": "Review explicitly associated application boundary",
+  "reason": "An application record is explicitly attached to this endpoint. Review its architectural ownership and source scope.",
+  "expected": [
+    "Application identity and ownership",
+    "Source scope and observation time",
+    "Independent routing evidence or unknown"
+  ],
+  "course": {
+    "title": "Review explicitly associated application boundary",
+    "concept": "A listener and application are separate objects. The record identifies the declared association, not the routing or authorization behavior.",
+    "method": [
+      "Confirm the exact endpoint and the recorded relationship using its provenance.",
+      "Identify the source scope, owner and capture time; distinguish declared state from effective behavior.",
+      "Record independently verified evidence and explicit unknowns."
+    ],
+    "interpretation": [
+      "Unbound host context is not endpoint evidence.",
+      "A recorded association is not a verified security or access decision."
+    ],
+    "limits": "Documentary review only. No live access attempt, automatic exploitation or vulnerability inference.",
+    "source": "https://www.rfc-editor.org/rfc/rfc9110",
+    "htb": "https://academy.hackthebox.com/path/preview/penetration-tester"
+  },
+  "mitre": [],
+  "endpointEntityKinds": [
+    "application"
+  ]
+}

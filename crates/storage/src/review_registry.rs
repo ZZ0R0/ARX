@@ -60,6 +60,8 @@ struct Rule {
     all_entity_kinds: Vec<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     any_missing_entity_kinds: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    endpoint_entity_kinds: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     multiple_domain_labels: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -233,6 +235,12 @@ fn validate(e: &Entry, local: bool) -> Result<(), AppError> {
         })
     {
         return Err(invalid("Invalid declarative review predicate"));
+    }
+    if !kind_list(&r.endpoint_entity_kinds)
+        || (!r.endpoint_entity_kinds.is_empty()
+            && (local || r.condition != "open" || r.command.is_some()))
+    {
+        return Err(invalid("Invalid bundled endpoint entity predicate"));
     }
     if r.command
         .as_ref()
@@ -792,6 +800,37 @@ impl<'a> HostFacts<'a> {
             .unwrap_or(&[])
     }
 }
+// A service sees unbound host facts plus facts explicitly recorded on that endpoint.
+// A different endpoint is never silently treated as a host-wide observation.
+struct ScopedFacts<'a, 'b> {
+    host: &'b HostFacts<'a>,
+    endpoint: &'b HostFacts<'a>,
+}
+impl<'a, 'b> ScopedFacts<'a, 'b> {
+    fn has_kind(&self, k: &str) -> bool {
+        self.host.kinds.contains(k) || self.endpoint.kinds.contains(k)
+    }
+    fn entities(&self) -> impl Iterator<Item = &'a GraphEntity> + '_ {
+        self.host
+            .entities
+            .iter()
+            .chain(self.endpoint.entities.iter())
+            .copied()
+    }
+    fn relations(&self) -> impl Iterator<Item = &LocalRelation<'a>> + '_ {
+        self.host
+            .relations
+            .iter()
+            .chain(self.endpoint.relations.iter())
+    }
+    fn multiple_domains(&self) -> bool {
+        let mut labels = self.host.domains.iter().chain(self.endpoint.domains.iter());
+        let Some(first) = labels.next() else {
+            return false;
+        };
+        labels.any(|label| label != first)
+    }
+}
 // Documentary shape only: editable note text is not an authenticated measurement.
 // Search whole summary clauses, never combine fields across different records.
 fn metadata_fields(kind: &str) -> &'static [(&'static str, &'static str)] {
@@ -987,7 +1026,7 @@ fn missing_summary_fields(kind: &str, notes: &str) -> Vec<&'static str> {
 fn match_rule(
     r: &Rule,
     s: &Service,
-    f: &HostFacts<'_>,
+    f: &ScopedFacts<'_, '_>,
 ) -> Option<(Vec<String>, Vec<i64>, Vec<String>)> {
     if s.state != "open"
         || (!r.protocols.is_empty()
@@ -1010,7 +1049,7 @@ fn match_rule(
             reasons.push("Fingerprint has missing fields".into());
         }
         "identity-observed" => {
-            if !f.kinds.contains("identity") {
+            if !f.has_kind("identity") {
                 return None;
             }
             selected_kinds.insert("identity");
@@ -1018,11 +1057,12 @@ fn match_rule(
         }
         "entity-observed" => {
             let k = r.entity_kinds.as_ref()?;
-            if !k.iter().any(|x| f.kinds.contains(x.as_str())) {
+            if !k.iter().any(|x| f.has_kind(x.as_str())) {
                 return None;
             }
             selected_kinds.extend(k.iter().map(String::as_str));
-            reasons.push("Observed entity kind matches".into());
+            reasons
+                .push("Observed entity kind matches host-wide or current-endpoint context".into());
         }
         _ => return None,
     }
@@ -1048,17 +1088,13 @@ fn match_rule(
                 .join(", ")
         ));
     }
-    if !r
-        .all_entity_kinds
-        .iter()
-        .all(|k| f.kinds.contains(k.as_str()))
-    {
+    if !r.all_entity_kinds.iter().all(|k| f.has_kind(k.as_str())) {
         return None;
     }
     if !r.all_entity_kinds.is_empty() {
         selected_kinds.extend(r.all_entity_kinds.iter().map(String::as_str));
         reasons.push(format!(
-            "All observed kinds present: {}",
+            "All observed kinds present in host-wide or current-endpoint context: {}",
             r.all_entity_kinds.join(", ")
         ));
     }
@@ -1066,20 +1102,40 @@ fn match_rule(
         let missing: Vec<_> = r
             .any_missing_entity_kinds
             .iter()
-            .filter(|k| !f.kinds.contains(k.as_str()))
+            .filter(|k| !f.has_kind(k.as_str()))
             .cloned()
             .collect();
         if missing.is_empty() {
             return None;
         }
         reasons.push(format!(
-            "Not recorded on this machine: {} (absence of evidence only)",
+            "Not recorded in host-wide or current-endpoint context: {} (absence of evidence only)",
             missing.join(", ")
         ));
         selected_kinds.extend(r.any_missing_entity_kinds.iter().map(String::as_str));
     }
+    if !r.endpoint_entity_kinds.is_empty() {
+        if !r
+            .endpoint_entity_kinds
+            .iter()
+            .all(|k| f.endpoint.kinds.contains(k.as_str()))
+        {
+            return None;
+        }
+        for e in &f.endpoint.entities {
+            if r.endpoint_entity_kinds.contains(&e.data.kind) {
+                selected.insert(e.id.as_str());
+            }
+        }
+        reasons.push(format!(
+            "Explicit endpoint facts at {}:{}: {}",
+            s.transport,
+            s.port,
+            r.endpoint_entity_kinds.join(", ")
+        ));
+    }
     if r.multiple_domain_labels == Some(true) {
-        if f.domains.len() < 2 {
+        if !f.multiple_domains() {
             return None;
         }
         selected_kinds.insert("domain");
@@ -1088,7 +1144,7 @@ fn match_rule(
     if let Some(kind) = r.metadata_evidence.as_ref().or(r.metadata_missing.as_ref()) {
         let endpoint = format!("{}:{}", s.transport, s.port);
         let mut found = false;
-        for e in f.metadata_for(&endpoint, kind) {
+        for e in f.endpoint.metadata_for(&endpoint, kind) {
             if !e.data.notes.trim().is_empty() {
                 selected.insert(e.id.as_str());
                 found = true;
@@ -1112,7 +1168,7 @@ fn match_rule(
     if let Some(kind) = r.metadata_incomplete.as_deref() {
         let endpoint = format!("{}:{}", s.transport, s.port);
         let mut missing = BTreeSet::new();
-        for e in f.metadata_for(&endpoint, kind) {
+        for e in f.endpoint.metadata_for(&endpoint, kind) {
             let fields = missing_summary_fields(kind, &e.data.notes);
             if !fields.is_empty() {
                 selected.insert(e.id.as_str());
@@ -1126,7 +1182,7 @@ fn match_rule(
     }
     let mut relation_ids = Vec::new();
     if let Some(p) = &r.relation {
-        for rel in &f.relations {
+        for rel in f.relations() {
             if rel.kind == p.kind.as_str()
                 && rel.source.data.kind == p.source_kind
                 && rel.target.data.kind == p.target_kind
@@ -1140,7 +1196,7 @@ fn match_rule(
             return None;
         }
         reasons.push(format!(
-            "Explicit local relation: {} → {} ({})",
+            "Explicit local relation within host-wide or current-endpoint context: {} → {} ({})",
             p.source_kind, p.target_kind, p.kind
         ));
     }
@@ -1150,7 +1206,7 @@ fn match_rule(
     {
         selected_kinds.insert("domain");
     }
-    for e in &f.entities {
+    for e in f.entities() {
         if selected_kinds.contains(e.data.kind.as_str()) {
             selected.insert(e.id.as_str());
         }
@@ -1191,12 +1247,18 @@ pub fn evaluate_review(
         .map(|e| (e.id.as_str(), e))
         .collect();
     let mut local: BTreeMap<String, HostFacts<'_>> = BTreeMap::new();
+    let mut anchored: BTreeMap<String, BTreeMap<&str, HostFacts<'_>>> = BTreeMap::new();
     for e in entities.values() {
         if let Some(h) = e.data.host_id.as_ref() {
-            local
-                .entry(h.to_string())
-                .or_insert_with(HostFacts::new)
-                .add(*e);
+            let f = match e.data.endpoint.as_deref() {
+                Some(endpoint) => anchored
+                    .entry(h.to_string())
+                    .or_default()
+                    .entry(endpoint)
+                    .or_insert_with(HostFacts::new),
+                None => local.entry(h.to_string()).or_insert_with(HostFacts::new),
+            };
+            f.add(*e);
         }
     }
     for r in &graph.relations {
@@ -1212,14 +1274,27 @@ pub fn evaluate_review(
         if ah != bh {
             continue;
         }
-        if let Some(f) = local.get_mut(&ah.to_string()) {
-            f.relations.push(LocalRelation {
-                id: r.id,
-                kind: r.data.kind.as_str(),
-                source: *a,
-                target: *b,
-            });
-        }
+        // Different explicit endpoints are a cross-service relation: retain in the graph,
+        // but do not use it as evidence for a single endpoint's local rule.
+        let endpoint = match (a.data.endpoint.as_deref(), b.data.endpoint.as_deref()) {
+            (Some(x), Some(y)) if x != y => continue,
+            (Some(x), _) | (_, Some(x)) => Some(x),
+            (None, None) => None,
+        };
+        let f = match endpoint {
+            Some(endpoint) => anchored
+                .entry(ah.to_string())
+                .or_default()
+                .entry(endpoint)
+                .or_insert_with(HostFacts::new),
+            None => local.entry(ah.to_string()).or_insert_with(HostFacts::new),
+        };
+        f.relations.push(LocalRelation {
+            id: r.id,
+            kind: r.data.kind.as_str(),
+            source: *a,
+            target: *b,
+        });
     }
     // Index explicit protocol labels once per registry snapshot. Aliases in one rule
     // must not produce duplicate candidates. Generic rules remain available to every endpoint.
@@ -1251,11 +1326,18 @@ pub fn evaluate_review(
         if s.state != "open" {
             continue;
         }
-        let scoped = local.get(&h).unwrap_or(&empty);
+        let endpoint = format!("{}:{}", s.transport, s.port);
+        let scoped = ScopedFacts {
+            host: local.get(&h).unwrap_or(&empty),
+            endpoint: anchored
+                .get(&h)
+                .and_then(|v| v.get(endpoint.as_str()))
+                .unwrap_or(&empty),
+        };
         let protocol = canonical(&s.name);
         let specific = by_protocol.get(&protocol).map(Vec::as_slice).unwrap_or(&[]);
         for &(key, r) in general.iter().chain(specific.iter()) {
-            if let Some((entity_ids, relation_ids, reasons)) = match_rule(&r.entry.rule, s, scoped)
+            if let Some((entity_ids, relation_ids, reasons)) = match_rule(&r.entry.rule, s, &scoped)
             {
                 if entity_ids.len() > MAX_RULE_EVIDENCE || relation_ids.len() > MAX_RULE_EVIDENCE {
                     return Err(invalid(
@@ -1263,8 +1345,7 @@ pub fn evaluate_review(
                     ));
                 }
                 let domains: Vec<&str> = scoped
-                    .entities
-                    .iter()
+                    .entities()
                     .filter(|e| e.data.kind == "domain" && entity_ids.contains(&e.id))
                     .map(|e| e.data.label.as_str())
                     .collect();

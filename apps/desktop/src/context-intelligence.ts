@@ -10,7 +10,7 @@ type RuleMetadata="http"|"certificate"|"dns-soa"|"ssh-fingerprint";
 const endpoint=(s:Service)=>`${s.transport}:${s.port}`;
 const sorted=<T extends {id:string}>(xs:T[])=>[...xs].sort((a,b)=>a.id.localeCompare(b.id));
 function observedEntities(g:GraphSnapshot,host:string){return sorted(g.entities.filter(e=>e.data.host_id===host&&!e.archived&&["observed","confirmed"].includes(e.data.confidence)));}
-function entityBinding(e:GraphEntity,name:string):Binding{return {name,value:e.data.label,source:`Entity ${e.id} · ${e.data.provenance}`};}
+function entityBinding(e:GraphEntity,name:string):Binding{return {name,value:e.data.label,source:`Entity ${e.id} · ${e.data.endpoint??"host-wide (no endpoint link)"} · ${e.data.provenance}`};}
 // Pure projection of the current immutable snapshots. No network, command execution or secret access.
 export function deriveAdvice(snapshot:Snapshot,g:GraphSnapshot,hostId:string,review?:NativeReview):Advice[]{
  const h=snapshot.hosts.find(x=>x.id===hostId);if(!h||!review)return [];
@@ -28,7 +28,7 @@ export function deriveAdvice(snapshot:Snapshot,g:GraphSnapshot,hostId:string,rev
    // The native projection supplies the evidence. Never substitute other hosts' facts.
    if(scoped.length!==evidenceIds.size||relations.length!==relationIds.size)continue;
    const bindings:Binding[]=[{name:"address",value:h.address,source:`Host ${h.id}`},{name:"port",value:String(s.port),source:`Service ${endpoint(s)} · ${s.source}`},{name:"protocol",value:s.name||"unknown",source:`Service ${endpoint(s)} · ${s.source}`},{name:"product",value:s.product||"unknown",source:s.source},{name:"version",value:s.version||"unknown",source:s.source},...scoped.map(e=>entityBinding(e,e.data.kind))];
-   const facts=[...match.reasons,`${s.name||"unknown"} ${s.port}/${s.transport} · ${s.state} · ${s.source}`,`${s.product||"unknown product"} / ${s.version||"unknown version"}`,...scoped.map(e=>`${e.data.kind}: ${e.data.label} (${e.data.confidence}) — ${e.data.provenance}${(r.metadataEvidence||r.metadataIncomplete)?` · ${e.data.notes}`:""}`),...relations.map(x=>`Recorded relation #${x.id}: ${x.data.kind} · ${x.data.provenance}`)];
+   const facts=[...match.reasons,`${s.name||"unknown"} ${s.port}/${s.transport} · ${s.state} · ${s.source}`,`${s.product||"unknown product"} / ${s.version||"unknown version"}`,...scoped.map(e=>`${e.data.kind}: ${e.data.label} (${e.data.confidence}; ${e.data.endpoint??"host-wide, endpoint unspecified"}) — ${e.data.provenance}${(r.metadataEvidence||r.metadataIncomplete)?` · ${e.data.notes}`:""}`),...relations.map(x=>`Recorded relation #${x.id}: ${x.data.kind} · ${x.data.provenance}`)];
    const cmd=match.template;
    const revision=r.revision;
    const metadataKind=r.metadataIncomplete??r.metadataEvidence??r.metadataMissing;

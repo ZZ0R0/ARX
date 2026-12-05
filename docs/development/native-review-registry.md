@@ -60,3 +60,7 @@ A pack marked as an enabled file may be ignored by the registry due to conflict;
 ## WB-40 — Approved diagnostics
 
 The embedded `knowledge/review/diagnostics.json` describes six fixed diagnostic renderers; Rust verifies the descriptor set against the compiled capabilities. Local packs may now reference `http-head` or `dns-soa` in `command`, with a nonempty explicit compatible protocol list and respectively `metadataMissing: http` or `metadataMissing: dns-soa`. This supersedes the older blanket restriction on command references. A pack cannot define shell syntax, launch a process, or add a new renderer. The native preview shows the reference. The adapter opens from a matching missing-evidence recommendation. For TLS transport handshakes, the output requires manual interpretation and is not accepted as a certificate summary by assumption.
+
+## Endpoint-aware evidence (WB-62)
+
+See `workbench-62.md`. Entity predicates now evaluate host-wide and exact-endpoint facts; cross-endpoint local relations are not single-endpoint evidence. Bundled `endpointEntityKinds` requires all listed observed/confirmed kinds to be explicitly linked to the endpoint. Local packs cannot declare it.

@@ -45,9 +45,9 @@ export async function buildPipeline(snapshot: Snapshot, graph: GraphSnapshot, re
       branches.push(add(host,`service:${serviceKey(s)}`,1,`${s.name||"Unknown service"} · ${s.port}/${s.transport}`,"Review this endpoint using the recorded fingerprint. An open port alone does not establish a vulnerability.",facts,[inventory],doc.guide,doc.reference,[s.name,s.product,s.version,s.state,s.source]));
     }
     if(identities.length){
-      const facts=identities.map(e=>`${e.data.label} (${e.data.confidence}) — ${e.data.provenance}`);
+      const facts=identities.map(e=>`${e.data.label} (${e.data.confidence}; ${e.data.endpoint??"host-wide, endpoint unspecified"}) — ${e.data.provenance}`);
       const endpoints=services.filter(s=>s.state==="open").map(s=>`${s.name||"unknown"} ${s.port}/${s.transport}`);
-      branches.push(add(host,"identity-scope",2,"Correlate observed identities","New identity observations open an independent review across the recorded services. A username does not establish authentication or account reuse.",[...facts,...endpoints.map(x=>`Related endpoint: ${x}`)],[inventory],["Establish the identity's source, scope and domain.","Review which recorded services actually use that identity namespace.","Document verified relationships and unknowns in the knowledge graph."],"NIST SP 800-53 AC family",[stableList(identities.map(e=>`${e.id}:${e.revision}`)),stableList(endpoints)]));
+      branches.push(add(host,"identity-scope",2,"Correlate observed identities","New identity observations open an independent host-level scope review. Listed services are inventory only, not inferred associations. A username does not establish authentication or account reuse.",[...facts,...endpoints.map(x=>`Inventory endpoint (association not inferred): ${x}`)],[inventory],["Establish the identity's source, scope and domain.","Review which recorded services actually use that identity namespace.","Document verified relationships and unknowns in the knowledge graph."],"NIST SP 800-53 AC family",[stableList(identities.map(e=>`${e.id}:${e.revision}`)),stableList(endpoints)]));
     }
     for(const e of entities.filter(e=>["application","share","configuration","domain"].includes(e.data.kind))){
       const topic=e.data.kind;
@@ -55,7 +55,7 @@ export async function buildPipeline(snapshot: Snapshot, graph: GraphSnapshot, re
         topic==="share"?["Document the share location, intended audience and access restrictions.","Record effective permissions observed in an authorized context and preserve their provenance."]:
         topic==="domain"?["Confirm the observed naming context and distinguish local and domain identities.","Record verified relationships without assuming domain membership or access."]:
         ["Record the configuration setting, affected resource and expected policy.","Compare the observed setting against the documented baseline and record the impact if verified."];
-      branches.push(add(host,`entity:${e.id}`,2,`Review ${topic}: ${e.data.label}`,"A structured observation created a new branch of the assessment.",[e.data.label,e.data.notes,e.data.provenance].filter(Boolean),[scope],guide,"Vendor documentation; NIST SP 800-115",[e.id,e.revision,e.data.confidence]));
+      branches.push(add(host,`entity:${e.id}`,2,`Review ${topic}: ${e.data.label}`,"A structured observation created a new branch of the assessment.",[e.data.label,e.data.endpoint??"Host-wide, endpoint unspecified",e.data.notes,e.data.provenance].filter(Boolean),[scope],guide,"Vendor documentation; NIST SP 800-115",[e.id,e.revision,e.data.confidence]));
     }
     for(const e of sessions){
       const record=access?.sessions.find(x=>x.id===e.id&&x.data.host_id===host);

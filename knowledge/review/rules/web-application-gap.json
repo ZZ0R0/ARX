@@ -1,6 +1,6 @@
 {
   "id": "web-application-gap",
-  "revision": "2026-12-03.3",
+  "revision": "2026-12-05.62",
   "protocols": [
     "http",
     "https"
@@ -8,7 +8,7 @@
   "condition": "open",
   "priority": 54,
   "title": "Complete the application inventory",
-  "reason": "The product and version are recorded but no application entity is observed on this machine.",
+  "reason": "The product and version are recorded but no application entity is observed in the host-wide or current-endpoint context.",
   "expected": [
     "Application or documented unknown",
     "Source and boundary"

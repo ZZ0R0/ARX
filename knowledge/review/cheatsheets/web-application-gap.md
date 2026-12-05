@@ -9,3 +9,5 @@
 - No observation does not imply absence.
 
 Reference: https://www.rfc-editor.org/rfc/rfc9110
+
+Scope: an observation explicitly linked to another endpoint does not resolve this evidence gap. Host-wide observations provide context only.

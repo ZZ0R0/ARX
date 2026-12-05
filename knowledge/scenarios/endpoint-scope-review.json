@@ -1,0 +1,170 @@
+{
+  "schema_version": 1,
+  "id": "endpoint-scope-review",
+  "title": "Endpoint-scoped evidence isolation",
+  "description": "Synthetic service-specific facts, host-wide context, cross-endpoint relations and hypotheses.",
+  "hosts": [
+    {
+      "key": "scope-a",
+      "label": "DEMO-SCOPE-A",
+      "address": "192.0.2.151",
+      "os": "Synthetic",
+      "services": [
+        {
+          "port": 443,
+          "transport": "tcp",
+          "name": "https",
+          "product": "Example service",
+          "version": "1.0",
+          "state": "open"
+        },
+        {
+          "port": 8443,
+          "transport": "tcp",
+          "name": "https",
+          "product": "Example service",
+          "version": "1.0",
+          "state": "open"
+        },
+        {
+          "port": 445,
+          "transport": "tcp",
+          "name": "smb",
+          "product": "Example service",
+          "version": "1.0",
+          "state": "open"
+        },
+        {
+          "port": 1445,
+          "transport": "tcp",
+          "name": "smb",
+          "product": "Example service",
+          "version": "1.0",
+          "state": "open"
+        },
+        {
+          "port": 22,
+          "transport": "tcp",
+          "name": "ssh",
+          "product": "Example service",
+          "version": "1.0",
+          "state": "open"
+        },
+        {
+          "port": 2222,
+          "transport": "tcp",
+          "name": "ssh",
+          "product": "Example service",
+          "version": "1.0",
+          "state": "closed"
+        }
+      ],
+      "entities": [
+        {
+          "key": "app443",
+          "kind": "application",
+          "label": "Demo app443",
+          "notes": "Synthetic reviewed inventory declaration.",
+          "provenance": "SIMULATED: source scope fixture",
+          "confidence": "observed",
+          "endpoint": "tcp:443"
+        },
+        {
+          "key": "app8443",
+          "kind": "application",
+          "label": "Demo app8443",
+          "notes": "Synthetic reviewed inventory declaration.",
+          "provenance": "SIMULATED: source scope fixture",
+          "confidence": "hypothesis",
+          "endpoint": "tcp:8443"
+        },
+        {
+          "key": "share445",
+          "kind": "share",
+          "label": "Demo share445",
+          "notes": "Synthetic reviewed inventory declaration.",
+          "provenance": "SIMULATED: source scope fixture",
+          "confidence": "observed",
+          "endpoint": "tcp:445"
+        },
+        {
+          "key": "file1445",
+          "kind": "file",
+          "label": "Demo file1445",
+          "notes": "Synthetic reviewed inventory declaration.",
+          "provenance": "SIMULATED: source scope fixture",
+          "confidence": "observed",
+          "endpoint": "tcp:1445"
+        },
+        {
+          "key": "config22",
+          "kind": "configuration",
+          "label": "Demo config22",
+          "notes": "Synthetic reviewed inventory declaration.",
+          "provenance": "SIMULATED: source scope fixture",
+          "confidence": "observed",
+          "endpoint": "tcp:22"
+        },
+        {
+          "key": "config2222",
+          "kind": "configuration",
+          "label": "Demo config2222",
+          "notes": "Synthetic reviewed inventory declaration.",
+          "provenance": "SIMULATED: source scope fixture",
+          "confidence": "observed",
+          "endpoint": "tcp:2222"
+        },
+        {
+          "key": "host-domain",
+          "kind": "domain",
+          "label": "Demo host-domain",
+          "notes": "Synthetic reviewed inventory declaration.",
+          "provenance": "SIMULATED: source scope fixture",
+          "confidence": "observed"
+        }
+      ],
+      "observations": [
+        "SIMULATED: no real access or security assessment."
+      ]
+    },
+    {
+      "key": "scope-b",
+      "label": "DEMO-SCOPE-B",
+      "address": "192.0.2.152",
+      "os": "Synthetic",
+      "services": [
+        {
+          "port": 443,
+          "transport": "tcp",
+          "name": "https",
+          "product": "Example service",
+          "version": "1.0",
+          "state": "open"
+        }
+      ],
+      "entities": [
+        {
+          "key": "host-app",
+          "kind": "application",
+          "label": "Demo host-app",
+          "notes": "Synthetic reviewed inventory declaration.",
+          "provenance": "SIMULATED: source scope fixture",
+          "confidence": "observed"
+        }
+      ],
+      "observations": [
+        "SIMULATED: host-wide application must not satisfy the endpoint predicate."
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "source_host": "scope-a",
+      "source_entity": "file1445",
+      "target_host": "scope-a",
+      "target_entity": "share445",
+      "kind": "belongs_to",
+      "provenance": "SIMULATED: cross-endpoint resource association; not single-endpoint evidence."
+    }
+  ]
+}

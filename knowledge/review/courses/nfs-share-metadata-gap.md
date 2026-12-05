@@ -33,3 +33,5 @@ Documentation and review of recorded observations only. No access, authorization
 
 - https://www.rfc-editor.org/rfc/rfc8881
 - HTB Academy Footprinting (topic reference, original ARX content; not official course material).
+
+Scope: an observation explicitly linked to another endpoint does not resolve this evidence gap. Host-wide observations provide context only.

@@ -73,7 +73,8 @@
         "nfs-boundary",
         "nfs-observed-share",
         "nfs-share-metadata-gap",
-        "rsync-transfer-boundary"
+        "rsync-transfer-boundary",
+        "endpoint-share-boundary"
       ],
       "scope": "Resource ownership and recorded permissions",
       "gap": "Limited structured acquisition"
@@ -146,7 +147,8 @@
       "rule_ids": [
         "host-group-provenance",
         "host-resource-ownership",
-        "host-configuration-ownership"
+        "host-configuration-ownership",
+        "endpoint-config-boundary"
       ],
       "scope": "OS access-control models and local security context",
       "gap": "Three relationship-backed host review topics, documentary access matrix comparison and selected systemd properties; no comprehensive host security curriculum or effective-access evaluator."
@@ -157,7 +159,8 @@
       "rule_ids": [
         "app-principal-boundary",
         "app-resource-ownership",
-        "app-dependency-boundary"
+        "app-dependency-boundary",
+        "endpoint-application-boundary"
       ],
       "scope": "Input validation, authentication and authorization concepts",
       "gap": "Three explicit relationship review topics; authentication, input validation and application security coverage remain partial."

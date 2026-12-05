@@ -1,13 +1,13 @@
 {
   "id": "dns-domain-gap",
-  "revision": "2026-12-03.3",
+  "revision": "2026-12-05.62",
   "protocols": [
     "dns"
   ],
   "condition": "open",
   "priority": 82,
   "title": "Record missing naming context",
-  "reason": "A DNS endpoint is observed without a confirmed or observed domain label on this machine.",
+  "reason": "A DNS endpoint is observed without a confirmed or observed domain label in the host-wide or current-endpoint context.",
   "expected": [
     "Observed namespace or documented unknown",
     "Source and scope"

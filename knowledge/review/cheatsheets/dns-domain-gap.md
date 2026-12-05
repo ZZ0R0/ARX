@@ -9,3 +9,5 @@
 - A hypothesis is not a resolved parameter.
 
 Reference: https://www.rfc-editor.org/rfc/rfc1034
+
+Scope: an observation explicitly linked to another endpoint does not resolve this evidence gap. Host-wide observations provide context only.

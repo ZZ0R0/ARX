@@ -1,13 +1,13 @@
 {
   "id": "nfs-share-metadata-gap",
-  "revision": "2026-12-03.3",
+  "revision": "2026-12-05.62",
   "protocols": [
     "nfs"
   ],
   "condition": "open",
   "priority": 64,
   "title": "Complete NFS resource policy documentation",
-  "reason": "A share is recorded but configuration evidence has not been recorded on this machine.",
+  "reason": "A share is recorded in the host-wide or current-endpoint context, but no configuration evidence is recorded in that context.",
   "expected": [
     "Export ownership",
     "Documented configuration or unknown",
