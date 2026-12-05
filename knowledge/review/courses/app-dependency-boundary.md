@@ -63,3 +63,13 @@ No. Use the complete ecosystem and identity coordinates, separate source/build/r
 - Ecosystem, namespace, name and version
 - Source and scope of each inventory
 - Independent runtime or maintenance evidence
+
+## Review the declared dependency structure
+
+CycloneDX identifies a component within a document using `bom-ref`. A dependency declaration associates an exact `ref` with its immediate `dependsOn` references. SPDX package identifiers are document-scoped; `A DEPENDS_ON B` has the same dependency direction as `B DEPENDENCY_OF A`. Other relationship kinds need separate interpretation. Neither document identity nor a dependency reference is an authorization statement.
+
+Use **Review declared software dependencies** to examine an approved SBOM. The diagnostic counts distinct resolved edges, reports unresolved or ambiguous identifiers, and identifies cyclic components using strongly connected components. Duplicate source declarations are excluded from the resolved graph. An explicitly empty dependency array and the absence of an array for a component are distinct documentary states.
+
+In the synthetic CycloneDX example alpha and beta reference one another; epsilon references itself. Gamma has an explicit empty array; delta has no declaration. Two components reuse the identifier `duplicate`, and `missing` has no matching component. There are three cyclic components, four distinct resolved edges and seven declared edges. These are structural observations only: neither cycles nor missing references establish a defect, compromise or even runtime connectivity. Review generation scope and artifact provenance before requesting corrections.
+
+The saved summary includes source digest, counts, issue categories and reviewed scope; it does not store raw component references or create new graph facts automatically.

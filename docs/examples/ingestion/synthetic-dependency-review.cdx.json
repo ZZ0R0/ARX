@@ -1,0 +1,81 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "components": [
+    {
+      "type": "library",
+      "name": "alpha",
+      "bom-ref": "alpha",
+      "version": "1.0"
+    },
+    {
+      "type": "library",
+      "name": "beta",
+      "bom-ref": "beta",
+      "version": "1.0"
+    },
+    {
+      "type": "library",
+      "name": "gamma",
+      "bom-ref": "gamma",
+      "version": "1.0"
+    },
+    {
+      "type": "library",
+      "name": "delta",
+      "bom-ref": "delta",
+      "version": "1.0"
+    },
+    {
+      "type": "library",
+      "name": "epsilon",
+      "bom-ref": "epsilon",
+      "version": "1.0"
+    },
+    {
+      "type": "library",
+      "name": "duplicate",
+      "bom-ref": "duplicate",
+      "version": "1.0"
+    },
+    {
+      "type": "library",
+      "name": "duplicate",
+      "bom-ref": "duplicate",
+      "version": "1.0"
+    },
+    {
+      "type": "library",
+      "name": "anonymous"
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "alpha",
+      "dependsOn": [
+        "beta",
+        "gamma",
+        "missing",
+        "duplicate",
+        "beta"
+      ]
+    },
+    {
+      "ref": "beta",
+      "dependsOn": [
+        "alpha"
+      ]
+    },
+    {
+      "ref": "gamma",
+      "dependsOn": []
+    },
+    {
+      "ref": "epsilon",
+      "dependsOn": [
+        "epsilon"
+      ]
+    }
+  ]
+}

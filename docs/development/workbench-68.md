@@ -1,0 +1,3 @@
+# WORKBENCH-68 — Declared software dependency diagnostics
+
+Adds a bounded offline CycloneDX/SPDX structural review to Imported reports and the existing application dependency recommendation. See the app-dependency-boundary course, quick reference, and `docs/examples/ingestion/synthetic-dependency-review.*.json`. The examples intentionally include ambiguous IDs, cycles and unresolved declarations. This review does not modify facts or conclusions automatically. No new native rule, execution template, dependency, IPC or migration. No automatic launch. Full frontend/native build and interactive reception are not verified in the delivery environment.

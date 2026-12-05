@@ -1,6 +1,6 @@
 {
   "id": "app-dependency-boundary",
-  "revision": "2026-12-05.53",
+  "revision": "2026-12-05.68",
   "protocols": [
     "http",
     "https"

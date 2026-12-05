@@ -1,0 +1,34 @@
+{
+  "spdxVersion": "SPDX-2.3",
+  "packages": [
+    {
+      "SPDXID": "SPDXRef-Alpha",
+      "name": "Alpha"
+    },
+    {
+      "SPDXID": "SPDXRef-Beta",
+      "name": "Beta"
+    },
+    {
+      "SPDXID": "SPDXRef-Gamma",
+      "name": "Gamma"
+    }
+  ],
+  "relationships": [
+    {
+      "spdxElementId": "SPDXRef-Alpha",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-Beta"
+    },
+    {
+      "spdxElementId": "SPDXRef-Alpha",
+      "relationshipType": "DEPENDENCY_OF",
+      "relatedSpdxElement": "SPDXRef-Beta"
+    },
+    {
+      "spdxElementId": "SPDXRef-Beta",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-Gamma"
+    }
+  ]
+}

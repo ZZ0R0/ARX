@@ -30,3 +30,12 @@ Keep relationship provenance, independent evidence and unresolved claims separat
 ## Case reminder
 
 No. Use the complete ecosystem and identity coordinates, separate source/build/runtime scopes, and retain the artifact identifier and collection method. In ARX, compare the inventories without treating unmatched names as identical, and classify ambiguous or missing declarations as unresolved. Record the dependency relationship only to the application or artifact supported by evidence.
+
+## SBOM structural review
+
+- CycloneDX: `ref` depends on the listed `dependsOn` identifiers.
+- SPDX: reverse `DEPENDENCY_OF` when normalizing direction.
+- Resolve exact identifiers only; do not merge ambiguous duplicates.
+- Distinguish an explicit empty dependency array from an absent declaration.
+- A cycle is a documentary relationship pattern, not a vulnerability or runtime route.
+- Attach reviewed counts and source SHA-256; keep the original artifact separately.

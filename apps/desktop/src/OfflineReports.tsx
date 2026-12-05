@@ -1,3 +1,4 @@
+import {DependencyReview} from "./DependencyReview";
 import {FileIntegrityReview} from "./FileIntegrityReview";
 import {CaptureReview} from "./CaptureReview";
 import {InventoryComparison} from "./InventoryComparison";
@@ -34,6 +35,7 @@ export function OfflineReports({workspaceId,onChanged,disabled=false,scopeLabel,
  <div className="reference-page"><button disabled={disabled||busy||offset===0} onClick={()=>setOffset(o=>Math.max(0,o-25))}>Previous</button><span>Page {Math.floor(offset/25)+1}</span><button disabled={disabled||busy||offset+25>=filtered.length} onClick={()=>setOffset(o=>o+25)}>Next</button></div><button disabled={disabled||busy||!selected.size} onClick={()=>setSelected(new Set())}>Clear all selected rows</button><label>Review context<textarea maxLength={1024} disabled={disabled||busy} value={context} onChange={e=>{setContext(e.target.value);setNotice('');}} placeholder="Source, scope, limitations and independent verification needed"/></label><p className="subtle">The saved summary is not the original report. Transcript message bodies are omitted. The workspace database is not encrypted. Keep the original file independently.</p><button disabled={disabled||busy||!selected.size||!context.trim()} onClick={save}>Save selected summary to evidence</button></>}
  <CaptureReview disabled={disabled||busy} onAttach={onAttach??(async attachment=>{await invoke("evidence_attach",{workspaceId,input:{host_id:null,investigation_id:null,...attachment}});await onChanged();})}/>
  <FileIntegrityReview disabled={disabled||busy} onAttach={onAttach??(async attachment=>{await invoke("evidence_attach",{workspaceId,input:{host_id:null,investigation_id:null,...attachment}});await onChanged();})}/>
+ <DependencyReview disabled={disabled||busy} onAttach={onAttach??(async attachment=>{await invoke("evidence_attach",{workspaceId,input:{host_id:null,investigation_id:null,...attachment}});await onChanged();})}/>
  <InventoryComparison workspaceId={workspaceId} onChanged={onChanged} disabled={disabled||busy} scopeLabel={scopeLabel} onAttach={onAttach}/>
  </section>;
 }
