@@ -35,3 +35,26 @@ Distinguish network reachability, authentication and authorization. Never infer 
 
 - https://kubernetes.io/docs/concepts/security/
 - Related public learning module: https://academy.hackthebox.com/course/preview/footprinting
+
+## Technical lesson: Container management, workloads and isolation
+
+A container runtime, image, running workload and management API have different identities. An image digest identifies a content-addressed image representation, while a mutable tag can refer to different content over time. Runtime settings determine the workload configuration, including mounted resources, namespaces and process privileges. A manifest is a declaration; deployed settings can differ from it.
+
+The management plane controls lifecycle operations, whereas application traffic reaches the workload through separate interfaces. A workload process may have a different identity inside its namespace from the host identity used by the runtime. Security controls such as read-only filesystems, reduced capabilities and resource isolation need interpretation against the actual platform and deployment configuration.
+
+## Practice case (synthetic, offline)
+
+An approved inventory lists image tag `report:stable` on two hosts. Their recorded image digests differ. A manifest for host A requests a read-only root filesystem. A runtime report for host B records a writable root filesystem. Neither report documents the other host's effective settings.
+
+Questions: Are the two deployed images identical? Does A's manifest establish the effective policy on B? Does a read-only root filesystem prove all mounted resources are read-only?
+
+## Worked correction
+
+Different recorded digests do not support identical image content; verify the exact digest type if needed. The declaration for A does not apply to B. A root-filesystem setting does not establish every mount's permissions. Record image identity and workload identity separately, attach configuration sources to the correct host, and compare the same normalized fields against an approved policy.
+
+## Evidence checklist
+
+- Image digest type, tag and observation time
+- Workload and runtime identity
+- Declared versus effective configuration
+- Mounts, namespace and policy scope

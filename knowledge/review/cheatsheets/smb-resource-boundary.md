@@ -15,3 +15,14 @@
 ## Boundary
 
 No share access or authentication attempts are generated.
+
+## SMB session, share and filesystem boundaries: decision checklist
+
+- Exact endpoint and share identity
+- Principal namespace and session timestamp
+- Requested action and exact resource
+- Share policy, filesystem evidence and signing/encryption scope
+
+## Case reminder
+
+The evidence does not establish a contradiction without the applicable filesystem permissions and actual principal context. Listing and reading are different actions on different resources. The observed negotiation does not prove a global requirement. Record each action and resource separately and retain policy, session and filesystem evidence as separate sources.

@@ -15,3 +15,14 @@
 ## Boundary
 
 Do not bypass host-key validation or store private keys in the unencrypted mission database.
+
+## SSH transport, host identity and user authorization: decision checklist
+
+- Endpoint, key algorithm and full fingerprint
+- Independent trust source and rotation history
+- Observed authentication context without secrets
+- Session type and independently documented permissions
+
+## Case reminder
+
+No. Compare the fingerprints using the existing ARX tool, retain the two revisions, and request independently authenticated rotation evidence identifying the endpoint and time. Record the observed subsystem access separately from shell permissions. Use an approved effective configuration report to establish broader policy; the single negotiation is only one observation.

@@ -19,3 +19,14 @@
 - A recorded dependency does not justify access to another application.
 
 Keep relationship provenance, independent evidence and unresolved claims separate. No automatic finding or access inference.
+
+## Application dependencies and evidence of deployment: decision checklist
+
+- Dependency type and artifact identity
+- Ecosystem, namespace, name and version
+- Source and scope of each inventory
+- Independent runtime or maintenance evidence
+
+## Case reminder
+
+No. Use the complete ecosystem and identity coordinates, separate source/build/runtime scopes, and retain the artifact identifier and collection method. In ARX, compare the inventories without treating unmatched names as identical, and classify ambiguous or missing declarations as unresolved. Record the dependency relationship only to the application or artifact supported by evidence.

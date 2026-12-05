@@ -19,3 +19,14 @@
 - Co-location with an HTTP listener does not identify a route or application binding.
 
 Keep relationship provenance, independent evidence and unresolved claims separate. No automatic finding or access inference.
+
+## Application request processing and identity decisions: decision checklist
+
+- Identity issuer, tenant and principal identifier
+- Request processing boundary and application
+- Resource ownership and requested action
+- Policy revision and observed decision
+
+## Case reminder
+
+No. Bind the record to the issuing namespace, application, tenant, resource and operation. Compare the single allowed decision with the matching approved policy row. Keep B's authorization unknown; a request's validity and its authorization are separate. Attach the policy revision and observation timestamp to the investigation.

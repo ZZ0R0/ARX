@@ -60,7 +60,7 @@
         "directory-policy"
       ],
       "scope": "Domains, identity, membership and trust boundaries",
-      "gap": "No complete directory laboratory curriculum"
+      "gap": "LDAP and Kerberos conceptual lessons with corrected evidence cases. Directory laboratory acquisition and complete curriculum remain incomplete."
     },
     {
       "id": "files",
@@ -78,7 +78,7 @@
         "endpoint-share-config-gap"
       ],
       "scope": "Resource ownership and recorded permissions",
-      "gap": "Limited structured acquisition"
+      "gap": "SMB and NFS permission models and corrected evidence cases; structured acquisition remains limited."
     },
     {
       "id": "remote",
@@ -94,7 +94,7 @@
         "ssh-public-key-record-incomplete"
       ],
       "scope": "Session context, administration interfaces",
-      "gap": "No complete host access curriculum"
+      "gap": "SSH and RDP session/trust lessons with corrected evidence cases; integrated remote administration diagnostics remain limited."
     },
     {
       "id": "mail",
@@ -124,7 +124,7 @@
         "redis-data-boundary"
       ],
       "scope": "Database roles, permissions and application dependencies",
-      "gap": "Limited structured acquisition"
+      "gap": "Role, object and session authorization lessons with corrected evidence cases; limited structured acquisition."
     },
     {
       "id": "infra",
@@ -140,7 +140,7 @@
         "bgp-routing-policy"
       ],
       "scope": "Management boundaries and evidence",
-      "gap": "No full multi-network lab coverage"
+      "gap": "Container deployment and isolation lesson with corrected evidence case; no complete multi-network laboratory coverage."
     },
     {
       "id": "host",
@@ -165,7 +165,7 @@
         "endpoint-app-config-gap"
       ],
       "scope": "Input validation, authentication and authorization concepts",
-      "gap": "Three explicit relationship review topics; authentication, input validation and application security coverage remain partial."
+      "gap": "Application identity, request processing and dependency lessons with corrected evidence cases; broad application security coverage remains partial."
     },
     {
       "id": "report",

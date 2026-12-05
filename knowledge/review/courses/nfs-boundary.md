@@ -35,3 +35,26 @@ A documented export is not proof of effective access from another client. Keep c
 
 - https://www.rfc-editor.org/rfc/rfc8881
 - Related public learning module: https://academy.hackthebox.com/course/preview/footprinting
+
+## Technical lesson: NFS protocol versions and identity mapping
+
+NFS provides access to exported filesystem resources. NFSv3 and NFSv4 differ in state handling and naming conventions. An export declaration identifies a server-side path or namespace and a permitted client policy, while the filesystem still enforces object permissions. Client identity can be represented by numeric IDs or authenticated principals depending on configuration. Numeric UID 1000 on two machines need not identify the same person.
+
+Export options can restrict write operations or map identities. The meaning of a listed option must be interpreted in the server's actual configuration and protocol context. Client-side mount options cannot by themselves establish server-side authorization. An observed operation should always include server, export, client/principal and requested action.
+
+## Practice case (synthetic, offline)
+
+An owner-approved record says `/team` is exported read-only to a defined client group. A separate filesystem policy allows UID 1050 to write files locally. A client inventory lists a user named alex with UID 1050, but no identity-mapping evidence. The export source does not identify the protocol version.
+
+Questions: Does the local filesystem write permission establish remote write permission? Is the matching UID a verified identity mapping? Can NFSv4 naming semantics be assumed?
+
+## Worked correction
+
+No. Export restrictions and filesystem decisions are different controls and both need evidence. The numeric equality does not prove the identities correspond. Leave the version and mapping unresolved. In ARX, record the export as a resource, its configuration as a distinct fact, and any actual authorization result only with the client and operation context.
+
+## Evidence checklist
+
+- Export path and server endpoint
+- Protocol version and client audience
+- Identity representation and documented mapping
+- Export restrictions and filesystem decision

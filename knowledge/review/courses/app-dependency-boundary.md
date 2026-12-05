@@ -40,3 +40,26 @@ Review of explicitly recorded local relationships only. No access, vulnerability
 
 - https://csrc.nist.gov/pubs/sp/800/115/final (assessment methodology)
 - HTB Academy path (topic reference only; original ARX material).
+
+## Technical lesson: Application dependencies and evidence of deployment
+
+A dependency relation can describe source code, build-time requirements, deployed runtime components or communication between services. These are not interchangeable. A source manifest may include development-only dependencies, while an inventory produced from a built artifact describes a different scope. A package name without namespace and version is ambiguous across ecosystems.
+
+A PURL records package coordinates and can include qualifiers or a subpath. It is not a certificate of origin. A package version and a published bulletin are distinct inputs to defensive maintenance decisions; vendor backports and distribution revisions can change the relationship between upstream versions and packaged fixes. Compare inventories only when their provenance and scope are understood.
+
+## Practice case (synthetic, offline)
+
+An approved build manifest lists library alpha as a development dependency. A CycloneDX report for a deployed artifact lists a package named alpha from a different ecosystem. A second inventory produced the following day omits both declarations but does not specify whether it scanned the same artifact.
+
+Questions: Can the two alpha declarations be merged by name? Does absence from the second inventory prove removal? Does the build-time declaration prove runtime loading?
+
+## Worked correction
+
+No. Use the complete ecosystem and identity coordinates, separate source/build/runtime scopes, and retain the artifact identifier and collection method. In ARX, compare the inventories without treating unmatched names as identical, and classify ambiguous or missing declarations as unresolved. Record the dependency relationship only to the application or artifact supported by evidence.
+
+## Evidence checklist
+
+- Dependency type and artifact identity
+- Ecosystem, namespace, name and version
+- Source and scope of each inventory
+- Independent runtime or maintenance evidence
