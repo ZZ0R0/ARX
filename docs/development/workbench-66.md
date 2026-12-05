@@ -1,0 +1,3 @@
+# WORKBENCH-66 — CPE dictionary revision review
+
+Compare independent NVD CPE JSON pages in the reference catalog, with bounded input and exact-string identity. Both digests are shown. Optional UUIDs are validated and duplicate names and UUIDs rejected. Escaped separators are preserved; supported structure is a conservative subset, not a full CPE grammar validator or matcher. Changes concern only UUID, deprecation and replacement declarations. Use the synthetic examples from the knowledge directory. Results are transient. No target association, automatic advisory matching, new IPC, dependency or schema migration. Full native and frontend build and UI acceptance remain open.

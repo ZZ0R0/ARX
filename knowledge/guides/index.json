@@ -102,6 +102,12 @@
       "title": "File integrity and approved reference evidence",
       "category": "Evidence review",
       "summary": "Compare explicitly supplied file bytes against an independently approved SHA-256 manifest and document missing or mismatched declarations."
+    },
+    {
+      "id": "cpe-dictionary-revisions",
+      "title": "CPE dictionary identifiers and revision evidence",
+      "category": "Vulnerability management",
+      "summary": "Read the eleven CPE attributes, distinguish ANY from NA, and compare exact dictionary declarations and deprecation references."
     }
   ]
 }

@@ -1,0 +1,36 @@
+{
+  "format": "NVD_CPE",
+  "version": "2.0",
+  "startIndex": 0,
+  "totalResults": 3,
+  "products": [
+    {
+      "cpe": {
+        "cpeName": "cpe:2.3:a:example_training:component:1.0:*:*:*:*:*:*:*",
+        "cpeNameId": "00000000-0000-4000-8000-000000000001",
+        "deprecated": true,
+        "deprecatedBy": [
+          {
+            "cpeName": "cpe:2.3:a:example_training:component:2.0:*:*:*:*:*:*:*"
+          }
+        ]
+      }
+    },
+    {
+      "cpe": {
+        "cpeName": "cpe:2.3:a:example_training:component:2.0:*:*:*:*:*:*:*",
+        "cpeNameId": "00000000-0000-4000-8000-000000000002",
+        "deprecated": false,
+        "deprecatedBy": []
+      }
+    },
+    {
+      "cpe": {
+        "cpeName": "cpe:2.3:a:example_training:legacy:1.0:*:*:*:*:*:*:*",
+        "cpeNameId": "00000000-0000-4000-8000-000000000003",
+        "deprecated": false,
+        "deprecatedBy": []
+      }
+    }
+  ]
+}
