@@ -1,3 +1,4 @@
+import {FileIntegrityReview} from "./FileIntegrityReview";
 import {CaptureReview} from "./CaptureReview";
 import {InventoryComparison} from "./InventoryComparison";
 import {useEffect,useRef,useState} from 'react';
@@ -32,6 +33,7 @@ export function OfflineReports({workspaceId,onChanged,disabled=false,scopeLabel,
  {filtered.slice(offset,offset+25).map(row=><article className="record" key={row.id}><label><input type="checkbox" checked={selected.has(row.id)} disabled={disabled||busy||(!selected.has(row.id)&&selected.size>=100)} onChange={()=>toggle(row.id)}/> {row.name} · {row.category}</label><p style={{overflowWrap:'anywhere',whiteSpace:'pre-wrap'}}>{row.detail}</p><small style={{overflowWrap:'anywhere'}}>{row.source} · {row.id}</small></article>)}{!filtered.length&&<p>No matching report rows.</p>}
  <div className="reference-page"><button disabled={disabled||busy||offset===0} onClick={()=>setOffset(o=>Math.max(0,o-25))}>Previous</button><span>Page {Math.floor(offset/25)+1}</span><button disabled={disabled||busy||offset+25>=filtered.length} onClick={()=>setOffset(o=>o+25)}>Next</button></div><button disabled={disabled||busy||!selected.size} onClick={()=>setSelected(new Set())}>Clear all selected rows</button><label>Review context<textarea maxLength={1024} disabled={disabled||busy} value={context} onChange={e=>{setContext(e.target.value);setNotice('');}} placeholder="Source, scope, limitations and independent verification needed"/></label><p className="subtle">The saved summary is not the original report. Transcript message bodies are omitted. The workspace database is not encrypted. Keep the original file independently.</p><button disabled={disabled||busy||!selected.size||!context.trim()} onClick={save}>Save selected summary to evidence</button></>}
  <CaptureReview disabled={disabled||busy} onAttach={onAttach??(async attachment=>{await invoke("evidence_attach",{workspaceId,input:{host_id:null,investigation_id:null,...attachment}});await onChanged();})}/>
+ <FileIntegrityReview disabled={disabled||busy} onAttach={onAttach??(async attachment=>{await invoke("evidence_attach",{workspaceId,input:{host_id:null,investigation_id:null,...attachment}});await onChanged();})}/>
  <InventoryComparison workspaceId={workspaceId} onChanged={onChanged} disabled={disabled||busy} scopeLabel={scopeLabel} onAttach={onAttach}/>
  </section>;
 }

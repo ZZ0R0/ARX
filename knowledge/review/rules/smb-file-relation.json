@@ -1,6 +1,6 @@
 {
   "id": "smb-file-relation",
-  "revision": "2026-12-03.3",
+  "revision": "2026-12-05.65",
   "protocols": [
     "smb"
   ],

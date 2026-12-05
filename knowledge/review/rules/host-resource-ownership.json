@@ -1,6 +1,6 @@
 {
   "id": "host-resource-ownership",
-  "revision": "2026-12-05.57",
+  "revision": "2026-12-05.65",
   "protocols": [
     "ssh",
     "smb",

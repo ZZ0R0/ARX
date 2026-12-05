@@ -37,3 +37,7 @@ Documentary review of explicitly recorded local relationships. No effective-acce
 
 - https://csrc.nist.gov/pubs/sp/800/115/final
 - HTB Academy path (topic reference only; original ARX material).
+
+## File integrity review
+
+Use the offline integrity diagnostic to compare explicitly selected local copies with an independently approved manifest. Match exact file names and compare byte length and SHA-256. A match supports equality with the approved reference bytes; a mismatch requires checking collection time, intended version and provenance. An omitted file is not evidence that the file is absent on a host. Ownership and authorization remain separate. Attach the minimized summary only after validating the scope.

@@ -18,3 +18,10 @@
 - An observed decision for one operation does not generalize to another.
 
 Documentary review of explicitly recorded local relationships. No effective-access, vulnerability or endpoint-binding inference; no live access checks.
+
+## Integrity evidence
+
+- Select a trusted manifest and explicitly authorized copies.
+- Compare exact names, lengths and SHA-256.
+- Do not interpret an unselected file as missing on a system.
+- Preserve the original reference independently; attach only the reviewed summary.

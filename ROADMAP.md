@@ -1,4 +1,4 @@
-# ARX — Roadmap métier révisée (WORKBENCH-56)
+# ARX — Roadmap métier révisée (WORKBENCH-65)
 
 Objectif: alpha exploitable sur un laboratoire autorisé, puis V1 réceptionnée. Priorité P0: coeur métier. Aucun engagement de date de livraison sans compilation et réception réelles. Le 4 décembre est la cible souhaitée pour une première utilisation, pas une certification de disponibilité. Les lots WB-34 à WB-37 sont des regroupements de travail, non des délais garantis.
 
@@ -309,4 +309,10 @@ Remaining realizable P0 gaps: broader diagnostics and collectors, depth of conte
 - Structured discovery capture from a recommendation or service review now requires choosing the actual scope (machine-wide or exact endpoint), using the existing native graph insertion. Previous unbound facts are not rewritten. Existing metadata intake remains unchanged.
 - Local documentation packs may now use bounded endpoint predicates for application/configuration/share and the existing four metadata completeness checks. Explicit protocol, open condition and no command for these new local predicates. Additive schema, Python assembly and native preview support. Two-rule demonstration pack; not automatically installed. No added collector, command template, dependency, IPC or migration.
 - Validation: source catalog, schema, assembler and independently evaluated fixture; native/full frontend build and functional reception still unverified in delivery environment. Latest confirmed complete build in the conversation remains WB-40.
+- Remaining realizable P0 gaps: broader diagnostics and collectors, depth of contextual recommendations and education, defensive reference review and functional reception. The excluded offensive automation remains undelivered. No peripheral work or automatic launch; do not close remaining realizable business gaps.
+
+## WB-65 — File integrity evidence
+
+- Offline SHA-256 and length comparison of explicitly supplied local copies and an owner-approved JSON manifest. Exact unique file names; bounded reads, no directory traversal or remote collection. Distinguish matches, differences, unlisted selections and not-supplied declarations. Existing investigation attachment workflow, no automatic finding. New independent guide, two revised contextual document pairs and synthetic examples.
+- No new native rule, template, collector, dependency, IPC or migration. Full frontend/native build and Tauri reception remain unverified in the delivery environment. Latest confirmed complete build in the conversation remains WB-40.
 - Remaining realizable P0 gaps: broader diagnostics and collectors, depth of contextual recommendations and education, defensive reference review and functional reception. The excluded offensive automation remains undelivered. No peripheral work or automatic launch; do not close remaining realizable business gaps.

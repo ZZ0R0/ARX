@@ -96,6 +96,12 @@
       "title": "Packet capture evidence: framing, timing and truncation",
       "category": "Service analysis",
       "summary": "Interpret capture record lengths, interface scope, timestamp ordering and collection limitations."
+    },
+    {
+      "id": "file-integrity-review",
+      "title": "File integrity and approved reference evidence",
+      "category": "Evidence review",
+      "summary": "Compare explicitly supplied file bytes against an independently approved SHA-256 manifest and document missing or mismatched declarations."
     }
   ]
 }

@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "id": "synthetic-approved",
+  "revision": "1",
+  "files": [
+    {
+      "name": "empty.txt",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "sample.txt",
+      "size": 18,
+      "sha256": "448e7c5a621e859a44ffcec220fe712e089b09ec8d32ffbddf6908375a963c34"
+    },
+    {
+      "name": "not-selected.txt",
+      "size": 16,
+      "sha256": "b868ea396cd43ae4ae84fb782a0185169e5f5f4f73ce0e5ce240ea34a4e90bb0"
+    }
+  ]
+}
