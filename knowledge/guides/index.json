@@ -84,6 +84,12 @@
       "title": "Tool transcript provenance and status markers",
       "category": "Assessment foundations",
       "summary": "Review a redacted transcript without equating a tool status marker to verified access or a confirmed finding."
+    },
+    {
+      "id": "systemd-unit-review",
+      "title": "Systemd service isolation and policy evidence",
+      "category": "Access review",
+      "summary": "Interpret selected service manager properties, distinguish declaration from effective isolation, and compare with approved controls."
     }
   ]
 }

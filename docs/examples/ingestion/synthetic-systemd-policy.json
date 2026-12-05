@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "example-unit-policy",
+  "revision": "1",
+  "controls": [
+    {"id":"c1","key":"NoNewPrivileges","description":"Fictional approved role requirement","test":{"op":"exact","value":"yes"}},
+    {"id":"c2","key":"PrivateTmp","description":"Fictional approved role requirement","test":{"op":"exact","value":"yes"}},
+    {"id":"c3","key":"ProtectSystem","description":"Fictional approved role modes","test":{"op":"one-of","values":["full","strict"]}},
+    {"id":"c4","key":"ProtectKernelLogs","description":"Fictional documented setting requirement","test":{"op":"present"}}
+  ]
+}

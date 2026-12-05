@@ -1,0 +1,36 @@
+import {useEffect,useRef,useState} from 'react';
+import {invoke} from '@tauri-apps/api/core';
+import {parseUnit,validUnit,readUnitPolicy,evaluateUnit,MAX_UNIT_BYTES} from './systemd-review';
+import type {UnitSnapshot} from './systemd-review';
+import {MAX_POLICY_BYTES,policySummary} from './policy-controls';
+import type {Policy} from './policy-controls';
+import type {ReviewedReportAttachment} from './OfflineReports';
+import {runtimeError} from './runtime';
+type Source<T>={data:T;digest:string;name:string};
+async function readSource<T>(bytes:ArrayBuffer, name:string,parse:(s:string)=>T):Promise<Source<T>>{
+ const data=parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+ const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).map(x=>x.toString(16).padStart(2,'0')).join('');
+ return {data,digest,name};
+}
+export function SystemdReview({local=false,disabled=false,onAttach}:{local?:boolean;disabled?:boolean;onAttach?:(attachment:ReviewedReportAttachment)=>Promise<void>}){
+ const [unit,setUnit]=useState(''),[approved,setApproved]=useState(false),[observation,setObservation]=useState<Source<UnitSnapshot>|null>(null),[policy,setPolicy]=useState<Source<Policy>|null>(null),[scope,setScope]=useState(''),[reviewed,setReviewed]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
+ const generation=useRef(0),lock=useRef(false);useEffect(()=>()=>{generation.current++;},[]);
+ const reset=()=>{setReviewed(false);setNotice('');};
+ const run=async(fn:(ticket:number)=>Promise<void>)=>{if(disabled||lock.current)return;lock.current=true;const ticket=++generation.current;setBusy(true);setError('');setNotice('');try{await fn(ticket);}catch(e){if(ticket===generation.current)setError(runtimeError(e));}finally{lock.current=false;if(ticket===generation.current)setBusy(false);}};
+ const collect=()=>void run(async ticket=>{reset();setObservation(null);setScope('');const expected=unit.trim();if(!validUnit(expected)||!approved)throw new Error('Confirm the exact local unit name.');const raw=await invoke<string>('local_unit_properties',{unit:expected,approved});const source=await readSource(new TextEncoder().encode(raw).buffer as ArrayBuffer,'Local system manager · '+new Date().toISOString(),s=>parseUnit(s,expected));if(ticket===generation.current)setObservation(source);});
+ const load=(f:File,kind:'policy'|'observation')=>void run(async ticket=>{reset();if(kind==='policy'){setPolicy(null);if(!f.size||f.size>MAX_POLICY_BYTES)throw new Error('Policy file must be 1–256 KiB.');const source=await readSource(await f.arrayBuffer(),f.name,readUnitPolicy);if(ticket===generation.current)setPolicy(source);}else{setObservation(null);setScope('');if(!f.size||f.size>MAX_UNIT_BYTES)throw new Error('Snapshot must be nonempty and at most 32 KiB.');const source=await readSource(await f.arrayBuffer(),f.name,parseUnit);if(ticket===generation.current)setObservation(source);}});
+ const rows=reviewed&&policy&&observation?evaluateUnit(policy.data,observation.data):[];
+ const finish=(attach:boolean)=>void run(async ticket=>{if(!policy||!observation||!reviewed||!rows.length)throw new Error('Review both sources first.');const summary=policySummary(policy.data,rows,policy.digest,observation.digest,`${observation.data.unit}; ${scope.trim()}`);if(attach){if(local||!onAttach)return;if(!window.confirm('Store the minimized unit policy review in this investigation?'))return;await onAttach({name:'systemd-unit-policy-review.json',note:'Documentary unit property comparison; no effective isolation or vulnerability verdict.',content:Array.from(new TextEncoder().encode(summary))});}else await navigator.clipboard.writeText(summary);if(ticket===generation.current)setNotice(attach?'Review attached.':'Review JSON copied.');});
+ return <details className={local?'home-recent':'advice-course'}><summary>{local?'Local systemd service policy review':'Review documented systemd service properties'}</summary><div className="pipe-form">
+ <p className="subtle">{local?'Read an explicitly named service from the local system manager only. No service modifications, environment variables, command lines or remote access.':'Import a reviewed, allowlisted service property extract from an authorized administrator. No local or remote service is queried in this investigation.'} Declared sandbox properties are not proof of effective isolation.</p>
+ {local?<><label>Canonical unit name<input value={unit} maxLength={200} disabled={disabled||busy} onChange={e=>{setUnit(e.target.value);setObservation(null);setApproved(false);reset();}} placeholder="example.service"/></label><label><input type="checkbox" checked={approved} disabled={disabled||busy} onChange={e=>setApproved(e.target.checked)}/> Inspect this service on the computer running ARX.</label><button disabled={disabled||busy||!approved||!validUnit(unit.trim())} onClick={collect}>Read local unit properties</button></>:<label>Reviewed property extract<input type="file" accept=".txt,text/plain" disabled={disabled||busy} onChange={e=>{const f=e.currentTarget.files?.[0];e.currentTarget.value='';if(f)load(f,'observation');}}/></label>}
+ {observation&&<><p style={{overflowWrap:'anywhere'}}>{observation.data.unit} · {observation.name} · SHA-256 {observation.digest}</p><details><summary>Recognized properties</summary>{[...observation.data.settings].map(([key,value])=><div key={key} className="home-recent-row"><strong>{key}</strong><small>{value}</small></div>)}{observation.data.unsupported.length>0&&<p>Unrecognized values (unresolved): {observation.data.unsupported.join(', ')}</p>}</details></>}
+ <label>Owner-approved unit policy JSON<input type="file" accept=".json,application/json" disabled={disabled||busy} onChange={e=>{const f=e.currentTarget.files?.[0];e.currentTarget.value='';if(f)load(f,'policy');}}/></label>
+ {policy&&<p style={{overflowWrap:'anywhere'}}>{policy.data.id} / {policy.data.revision} · SHA-256 {policy.digest}</p>}
+ <label>Comparable review scope and source<input value={scope} maxLength={280} disabled={disabled||busy} onChange={e=>{setScope(e.target.value);reset();}} placeholder="Approved service role, capture time, policy revision"/></label>
+ <label><input type="checkbox" checked={reviewed} disabled={disabled||busy||!observation||!policy||!scope.trim()} onChange={e=>setReviewed(e.target.checked)}/> I verified the capture identity, service role and policy approval.</label>
+ {error&&<p role="alert" className="pipe-warning">{error}</p>}{notice&&<p role="status">{notice}</p>}
+ {!!rows.length&&<><p>{(['satisfied','different','unresolved'] as const).map(s=>`${s}: ${rows.filter(r=>r.status===s).length}`).join(' · ')}</p>{rows.map(r=><article className="record" key={r.id}><strong>{r.id} · {r.status}</strong><p>{r.key} · {r.description}</p><small>{r.reason}</small></article>)}<button disabled={disabled||busy} onClick={()=>finish(false)}>Copy minimized review JSON</button>{!local&&onAttach&&<button disabled={disabled||busy} onClick={()=>finish(true)}>Attach reviewed summary</button>}</>}
+ <p className="subtle">Unsupported or missing properties remain unresolved. No automatic finding, access inference, service change or storage. The local review is never attached to a mission.</p>
+ </div></details>;
+}

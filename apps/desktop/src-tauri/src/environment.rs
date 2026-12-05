@@ -44,6 +44,10 @@ pub fn inspect() -> serde_json::Value {
             "dpkg-query",
             "Read-only local package inventory (fixed system path)",
         ),
+        (
+            "systemctl",
+            "Read-only local unit policy properties (fixed system path)",
+        ),
     ];
     let rows: Vec<_> = tools
         .into_iter()

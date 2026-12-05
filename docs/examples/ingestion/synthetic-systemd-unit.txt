@@ -1,0 +1,6 @@
+Id=example.service
+LoadState=loaded
+NoNewPrivileges=yes
+PrivateTmp=no
+ProtectSystem=strict
+ProtectHome=read-only

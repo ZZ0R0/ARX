@@ -149,7 +149,7 @@
         "host-configuration-ownership"
       ],
       "scope": "OS access-control models and local security context",
-      "gap": "Three relationship-backed host review topics and a documentary access matrix diagnostic; no complete host security curriculum or effective-access evaluator."
+      "gap": "Three relationship-backed host review topics, documentary access matrix comparison and selected systemd properties; no comprehensive host security curriculum or effective-access evaluator."
     },
     {
       "id": "appsec",
@@ -232,6 +232,12 @@
       "purpose": "JSON transformation",
       "reference": "https://jqlang.org/manual/",
       "integration": "External reference only"
+    },
+    {
+      "name": "systemctl",
+      "purpose": "Local service configuration review",
+      "reference": "https://www.freedesktop.org/software/systemd/man/latest/systemctl.html",
+      "integration": "Fixed local read-only property collection for one explicitly named service, plus offline documentary import and policy review."
     }
   ]
 }
