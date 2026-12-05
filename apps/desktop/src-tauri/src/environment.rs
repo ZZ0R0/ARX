@@ -29,7 +29,10 @@ pub fn inspect() -> serde_json::Value {
         ("nmap", "Inventory import source"),
         ("openssl", "Certificate documentation"),
         ("curl", "HTTP documentation"),
-        ("dig", "DNS documentation"),
+        (
+            "dig",
+            "Single approved DNS SOA diagnostic (fixed system path)",
+        ),
         ("msfconsole", "External framework documentation only"),
         ("wireshark", "External packet analysis reference"),
         ("tshark", "External packet analysis reference"),

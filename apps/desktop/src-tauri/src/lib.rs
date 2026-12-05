@@ -17,6 +17,7 @@ fn store(state: &StoreState) -> Result<&Store, AppError> {
     state.0.as_ref().map_err(Clone::clone)
 }
 
+mod diagnostic_dns;
 mod diagnostic_http;
 mod environment;
 mod local_packages;
@@ -46,6 +47,41 @@ async fn local_package_inventory(approved: bool) -> Result<String, AppError> {
                 "Local inventory worker failed",
             )
         })?
+}
+
+#[tauri::command]
+async fn collect_dns_soa(
+    state: tauri::State<'_, StoreState>,
+    workspace_id: WorkspaceId,
+    host_id: HostId,
+    port: u16,
+    transport: String,
+    expected_event: i64,
+    expected_address: String,
+    expected_domain: String,
+    authorized: bool,
+) -> Result<String, AppError> {
+    let storage = store(&state)?.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        diagnostic_dns::collect(
+            storage,
+            workspace_id,
+            host_id,
+            port,
+            transport,
+            expected_event,
+            expected_address,
+            expected_domain,
+            authorized,
+        )
+    })
+    .await
+    .map_err(|_| {
+        AppError::new(
+            arx_contracts::ErrorCode::Internal,
+            "DNS diagnostic worker failed",
+        )
+    })?
 }
 
 #[tauri::command]
@@ -1051,6 +1087,7 @@ pub fn run() {
             verify_public_trust,
             local_unit_properties,
             local_package_inventory,
+            collect_dns_soa,
             collect_http_headers,
             inspect_public_certificate,
             inspect_ssh_public_key,

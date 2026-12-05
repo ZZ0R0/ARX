@@ -295,3 +295,10 @@ Stop adding lots when the agreed safe scope is implemented and received; do not 
 - No new dependency, IPC, migration, collector or network template. Native compile and runtime are not verified in the delivery environment.
 
 Remaining realizable P0 gaps: broader diagnostics and collectors, depth of contextual recommendations and education, defensive reference review and functional reception. The excluded offensive automation remains undelivered. No peripheral work or automatic launch; do not close remaining realizable business gaps. Latest confirmed complete build in the conversation remains WB-40.
+
+## WB-63 — Integrated DNS SOA diagnostic
+
+- Connect the existing DNS SOA template to an explicitly approved native acquisition. Resolve the service and a unique observed/confirmed domain in one assessment snapshot. Host-wide/current-endpoint observations only, no hypotheses or other-endpoint facts. Require literal unicast address and exact recorded transport/port. Reject stale or demo assessments before acquisition and changed event revision afterward.
+- Fixed `/usr/bin/dig`, no shell or user command, single non-recursive SOA request with no retry or UDP-to-TCP fallback. Five-second outer deadline, 8 KiB output bound, exact single answer owner, numeric bounds and non-truncation checks. Unsupported or negative answers remain unresolved. Review the resulting excerpt before inserting/revising a typed fact; provenance includes acquisition timestamp and context. No automatic finding or follow-up.
+- Existing DNS rule, course, quick reference, tool catalog and environment description updated. Six command capabilities, 72 rules, 19 scenarios unchanged. Runtime requires dig installed; native compilation and network execution unverified in delivery environment.
+- Remaining realizable P0 gaps: broader diagnostics and collectors, depth of contextual recommendations and education, defensive reference review and functional reception. The excluded offensive automation remains undelivered. No peripheral work or automatic launch; do not close remaining realizable business gaps. Latest confirmed complete build in the conversation remains WB-40.

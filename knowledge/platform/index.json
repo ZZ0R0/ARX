@@ -210,7 +210,7 @@
       "name": "dig",
       "purpose": "DNS documentation",
       "reference": "https://www.isc.org/bind/",
-      "integration": "Diagnostic template only"
+      "integration": "Single explicitly authorized non-recursive SOA acquisition for one recorded domain and endpoint; reviewed summary only."
     },
     {
       "name": "wireshark",
