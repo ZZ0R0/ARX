@@ -40,6 +40,10 @@ pub fn inspect() -> serde_json::Value {
         ("npm", "Source build"),
         ("pkg-config", "Native build"),
         ("dpkg-deb", "Debian distribution"),
+        (
+            "dpkg-query",
+            "Read-only local package inventory (fixed system path)",
+        ),
     ];
     let rows: Vec<_> = tools
         .into_iter()

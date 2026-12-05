@@ -1,3 +1,4 @@
+import {LocalPackageInventory} from "./LocalPackageInventory";
 import {LocalEnvironment} from "./LocalEnvironment";
 import {useState} from "react";
 import type {Snapshot,Workspace} from "./workbench";
@@ -15,5 +16,6 @@ export function MissionHome({workspaces,snapshot,busy,onNew,onContinue,onOpen,on
   {others.length>0&&<section className="home-recent"><h2>Other assessments</h2>{others.map(ws=><button key={ws.id} className="home-recent-row" disabled={busy} onClick={()=>onOpen(ws.id)}><span>{ws.name}</span><small>{ws.created_at.slice(0,10)}</small><span aria-hidden="true">›</span></button>)}</section>}
   {examples&&<section className="home-recent"><h2>Example assessments</h2><p className="subtle">Fictional data, stored in a separate local assessment. No network activity.</p>{demoChoices.map(d=><button className="home-recent-row example-row" key={d.id} disabled={busy} onClick={()=>onDemo(d.id)}><span><strong>{d.title}</strong><small>{d.description}</small></span><span aria-hidden="true">›</span></button>)}</section>}
   <LocalEnvironment/>
+  <LocalPackageInventory/>
  </div>;
 }

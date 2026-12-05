@@ -19,7 +19,20 @@ fn store(state: &StoreState) -> Result<&Store, AppError> {
 
 mod diagnostic_http;
 mod environment;
+mod local_packages;
 mod offline_certificate;
+
+#[tauri::command]
+async fn local_package_inventory(approved: bool) -> Result<String, AppError> {
+    tauri::async_runtime::spawn_blocking(move || local_packages::collect(approved))
+        .await
+        .map_err(|_| {
+            AppError::new(
+                arx_contracts::ErrorCode::Internal,
+                "Local inventory worker failed",
+            )
+        })?
+}
 
 #[tauri::command]
 async fn collect_http_headers(
@@ -993,6 +1006,7 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            local_package_inventory,
             collect_http_headers,
             inspect_public_certificate,
             inspect_ssh_public_key,
