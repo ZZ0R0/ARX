@@ -90,6 +90,12 @@
       "title": "Systemd service isolation and policy evidence",
       "category": "Access review",
       "summary": "Interpret selected service manager properties, distinguish declaration from effective isolation, and compare with approved controls."
+    },
+    {
+      "id": "capture-quality",
+      "title": "Packet capture evidence: framing, timing and truncation",
+      "category": "Service analysis",
+      "summary": "Interpret capture record lengths, interface scope, timestamp ordering and collection limitations."
     }
   ]
 }

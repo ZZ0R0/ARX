@@ -213,7 +213,7 @@
       "name": "wireshark",
       "purpose": "Packet analysis",
       "reference": "https://www.wireshark.org/docs/",
-      "integration": "External reference only"
+      "integration": "External reference; ARX provides its own offline PCAP/PCAPNG framing summary, not Wireshark/TShark execution."
     },
     {
       "name": "msfconsole",
@@ -225,7 +225,7 @@
       "name": "tshark",
       "purpose": "Packet analysis",
       "reference": "https://www.wireshark.org/docs/",
-      "integration": "External reference only"
+      "integration": "External reference; ARX provides its own offline PCAP/PCAPNG framing summary, not Wireshark/TShark execution."
     },
     {
       "name": "jq",

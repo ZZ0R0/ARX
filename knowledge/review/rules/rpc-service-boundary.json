@@ -1,6 +1,6 @@
 {
   "id": "rpc-service-boundary",
-  "revision": "2026-12-03.1",
+  "revision": "2026-12-05.60",
   "protocols": [
     "rpcbind",
     "sunrpc",

@@ -14,3 +14,7 @@
 ## Boundary
 
 Do not infer operating system, patch state or access from a port number alone.
+
+## Capture quality
+
+Use the offline capture structure review to document recognized packet counts, truncation and timestamp regressions within one interface and section. Keep collection scope and the source digest. A structural summary is not protocol decoding, packet-loss measurement or proof of service behavior. See the independent capture-quality guide.

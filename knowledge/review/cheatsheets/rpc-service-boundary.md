@@ -20,3 +20,7 @@
 An interface inventory is distinct from a list of verified permissions.
 
 Reference: https://www.rfc-editor.org/rfc/rfc5531
+
+## Capture quality
+
+Use the offline capture structure review to document recognized packet counts, truncation and timestamp regressions within one interface and section. Keep collection scope and the source digest. A structural summary is not protocol decoding, packet-loss measurement or proof of service behavior. See the independent capture-quality guide.

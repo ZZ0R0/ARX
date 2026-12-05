@@ -1,6 +1,6 @@
 {
   "id": "http-record-review",
-  "revision": "2026-12-05.59",
+  "revision": "2026-12-05.60",
   "protocols": [
     "http",
     "https",

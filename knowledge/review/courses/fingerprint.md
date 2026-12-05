@@ -36,3 +36,7 @@ A version string alone does not establish exposure to a vulnerability. Check edi
 
 - https://nmap.org/book/output-formats-xml-output.html
 - Related public learning module: https://academy.hackthebox.com/course/preview/network-enumeration-with-nmap
+
+## Capture quality
+
+Use the offline capture structure review to document recognized packet counts, truncation and timestamp regressions within one interface and section. Keep collection scope and the source digest. A structural summary is not protocol decoding, packet-loss measurement or proof of service behavior. See the independent capture-quality guide.

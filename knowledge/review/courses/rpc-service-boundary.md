@@ -40,3 +40,7 @@ Store the original source and observation time. Use an explicit unknown when evi
 https://www.rfc-editor.org/rfc/rfc5531
 
 Related study area: service inventory and protocol literacy. The HTB Footprinting link is a general study reference, not a claim that the module covers this specific protocol.
+
+## Capture quality
+
+Use the offline capture structure review to document recognized packet counts, truncation and timestamp regressions within one interface and section. Keep collection scope and the source digest. A structural summary is not protocol decoding, packet-loss measurement or proof of service behavior. See the independent capture-quality guide.

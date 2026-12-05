@@ -1,3 +1,4 @@
+import {CaptureReview} from "./CaptureReview";
 import {HttpPolicyReview} from "./HttpPolicyReview";
 import {SystemdReview} from "./SystemdReview";
 import {AccessMatrixReview} from "./AccessMatrixReview";
@@ -22,6 +23,7 @@ export function AdviceInspector({advice:a,workspaceId,demo=false,readOnly=false,
  {["host-group-provenance","host-resource-ownership","host-configuration-ownership","directory-membership-evidence","app-principal-boundary"].includes(a.ruleId)&&<AccessMatrixReview key={`${a.hostId}:${a.id}`} disabled={readOnly} onAttach={demo?undefined:onAttach}/>}
  {["host-configuration-ownership","ssh-configuration-review","container-config-review"].includes(a.ruleId)&&<SystemdReview key={`${a.hostId}:${a.id}`} disabled={readOnly} onAttach={demo?undefined:onAttach}/>}
  {["http-headers","http-record-review","web-app-configuration"].includes(a.ruleId)&&<HttpPolicyReview key={`${a.hostId}:${a.id}`} disabled={readOnly} onAttach={demo?undefined:onAttach}/>}
+ {["fingerprint","dns-role","rpc-service-boundary","http-record-review"].includes(a.ruleId)&&<CaptureReview key={`${a.hostId}:${a.id}`} disabled={readOnly} onAttach={demo?undefined:onAttach}/>}
  {a.ruleId==="version-source-gap"&&<VersionReview key={`${a.hostId}:${a.id}`}/>}
  {!demo&&a.metadataKind==="certificate"&&<CertificateTrustReview key={`${a.hostId}:${a.id}`} disabled={readOnly} onAttach={onAttach}/>}
  {a.metadataKind&&<EvidenceCalculator key={a.metadataKind} kind={a.metadataKind} records={a.metadataRecords??[]}/>}
