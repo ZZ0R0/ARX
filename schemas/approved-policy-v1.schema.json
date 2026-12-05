@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ARX approved documentary policy v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "revision",
+    "controls"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "id": {
+      "$ref": "#/$defs/token"
+    },
+    "revision": {
+      "$ref": "#/$defs/token"
+    },
+    "controls": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 512,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "key",
+          "description",
+          "test"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/token"
+          },
+          "key": {
+            "$ref": "#/$defs/token"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512,
+            "pattern": "^[^\\x00-\\x1f\\x7f]+$"
+          },
+          "test": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "op"
+                ],
+                "properties": {
+                  "op": {
+                    "const": "present"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "op",
+                  "value"
+                ],
+                "properties": {
+                  "op": {
+                    "const": "exact"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/value"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "op",
+                  "values"
+                ],
+                "properties": {
+                  "op": {
+                    "const": "one-of"
+                  },
+                  "values": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 64,
+                    "uniqueItems": true,
+                    "items": {
+                      "$ref": "#/$defs/value"
+                    }
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "op",
+                  "values"
+                ],
+                "properties": {
+                  "op": {
+                    "const": "contains-all"
+                  },
+                  "values": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 64,
+                    "uniqueItems": true,
+                    "items": {
+                      "allOf": [
+                        {
+                          "$ref": "#/$defs/value"
+                        },
+                        {
+                          "pattern": "^[^,]+$"
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "op"
+                ],
+                "properties": {
+                  "op": {
+                    "const": "integer-range"
+                  },
+                  "min": {
+                    "$ref": "#/$defs/integer"
+                  },
+                  "max": {
+                    "$ref": "#/$defs/integer"
+                  }
+                },
+                "anyOf": [
+                  {
+                    "required": [
+                      "min"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "max"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "token": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+    },
+    "value": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[^\\x00-\\x1f\\x7f]+$"
+    },
+    "integer": {
+      "type": "string",
+      "pattern": "^-?(?:0|[1-9][0-9]{0,63})$"
+    }
+  },
+  "description": "Structural schema. Runtime additionally enforces total byte limit, unique control IDs, nonblank trimmed list members and valid integer bound order."
+}

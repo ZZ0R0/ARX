@@ -1,0 +1,5 @@
+retention.days	45
+logging.level	debug
+time.source	managed
+logging.categories	administration,authentication,availability
+session.timeout.seconds	15 min

@@ -1,4 +1,4 @@
-# ARX — Roadmap métier révisée (WORKBENCH-50)
+# ARX — Roadmap métier révisée (WORKBENCH-52)
 
 Objectif: alpha exploitable sur un laboratoire autorisé, puis V1 réceptionnée. Priorité P0: coeur métier. Aucun engagement de date de livraison sans compilation et réception réelles. Le 4 décembre est la cible souhaitée pour une première utilisation, pas une certification de disponibilité. Les lots WB-34 à WB-37 sont des regroupements de travail, non des délais garantis.
 
@@ -221,3 +221,10 @@ Stop adding lots when the agreed safe scope is implemented and received; do not 
 - Optional earlier TSV of the same local computer: compare exact package name and architecture, distinguish equal/different strings and earlier/later-only declarations, show Debian precedence for changed versions. No inferred uninstall, remediation or vulnerability status. No CVE matching or relation to remote mission endpoints.
 - Manual Debian release arithmetic (epoch, upstream, Debian revision) is supported alongside the existing two conventions in CVE condition worksheets and the fingerprint-provenance review. Original provenance course, quick reference and CVE/CPE guide expanded; no new rule or template count.
 - Remaining realizable business gaps: diagnostic and collector breadth for authorized review, depth of contextual recommendations and education, reference review productivity, functional reception. The excluded offensive automation remains undelivered. No peripheral work or automatic launch; do not close remaining realizable business gaps. Latest confirmed complete build in the conversation remains WB-40; native WB-51 compilation not available here.
+
+## WB-52 — Declarative policy diagnostics
+
+- Five offline policy operators: presence, exact, one-of, inclusive integer range, required list members. Owner-approved JSON policy and reviewed TSV settings, with explicit scope and unit confirmation. Unknown inputs remain unresolved; no live configuration inference.
+- Four existing configuration recommendations expose the evaluator. Attach a minimized summary with both source digests via the existing checked investigation workflow. No automatic outcome update.
+- Four contextual courses and quick references expanded; examples and structural schema included. This is an analysis tool, not a seventh command template or new native rule.
+- Remaining realizable P0 gaps: richer contextual recommendations, more approved diagnostic templates and collectors, broader course coverage, documentary tool-result review (including Metasploit), defensive reference review and functional reception. Wordlist inventory is available; targeted attack selection and automatic exploitation remain excluded. Latest confirmed complete build in the conversation remains WB-40. No peripheral work or automatic launch.

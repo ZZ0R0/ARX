@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "id": "example-operations-policy",
+  "revision": "1",
+  "controls": [
+    {
+      "id": "retention",
+      "key": "retention.days",
+      "description": "Illustrative retention interval in days",
+      "test": {
+        "op": "integer-range",
+        "min": "30",
+        "max": "90"
+      }
+    },
+    {
+      "id": "logging",
+      "key": "logging.level",
+      "description": "Illustrative approved log levels",
+      "test": {
+        "op": "one-of",
+        "values": [
+          "info",
+          "notice"
+        ]
+      }
+    },
+    {
+      "id": "owner",
+      "key": "ownership.record",
+      "description": "Ownership document referenced",
+      "test": {
+        "op": "present"
+      }
+    },
+    {
+      "id": "time",
+      "key": "time.source",
+      "description": "Illustrative approved time source category",
+      "test": {
+        "op": "exact",
+        "value": "managed"
+      }
+    },
+    {
+      "id": "events",
+      "key": "logging.categories",
+      "description": "Illustrative mandatory event categories",
+      "test": {
+        "op": "contains-all",
+        "values": [
+          "administration",
+          "authentication"
+        ]
+      }
+    },
+    {
+      "id": "timeout",
+      "key": "session.timeout.seconds",
+      "description": "Illustrative session timeout in seconds",
+      "test": {
+        "op": "integer-range",
+        "max": "900"
+      }
+    }
+  ]
+}
