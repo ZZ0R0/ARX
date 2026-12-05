@@ -1,4 +1,4 @@
-# ARX — Roadmap métier révisée (WORKBENCH-55)
+# ARX — Roadmap métier révisée (WORKBENCH-56)
 
 Objectif: alpha exploitable sur un laboratoire autorisé, puis V1 réceptionnée. Priorité P0: coeur métier. Aucun engagement de date de livraison sans compilation et réception réelles. Le 4 décembre est la cible souhaitée pour une première utilisation, pas une certification de disponibilité. Les lots WB-34 à WB-37 sont des regroupements de travail, non des délais garantis.
 
@@ -252,3 +252,9 @@ Stop adding lots when the agreed safe scope is implemented and received; do not 
 - Home > Local Debian package inventory > Debian security maintenance review. Load a local official tracker snapshot, choose an installed source declaration and exact suite codename, confirm archive origin and snapshot date independently. Compare source version to published fixed version using Debian ordering. Distinguish the zero marker, open/undetermined records, missing suite, version below a documented fix and at/after a fix. No absence-as-security inference; no use of repository version as a fixed boundary.
 - Results are local and transient with both SHA-256 digests; the snapshot is not bundled or fetched automatically. No mission/HTB linkage, target CVE/CPE matching, exploit lookup or package modification. No new rule, template, migration or dependency.
 - Remaining realizable P0 gaps: broader diagnostics and collectors, depth and coverage of contextual recommendations and education, defensive reference review beyond the local Debian package scope, actual functional acceptance. Automatic exploitation and targeted attack-dictionary selection remain excluded and undelivered. No peripheral work or automatic launch. Latest confirmed complete build in the conversation remains WB-40; native WB-55 compilation and full frontend build are unverified here.
+
+## WB-56 — Batch local maintenance review
+
+- One to 100 explicitly selected local source declarations, filtered/paginated selection, origin/suite confirmation, invalidation of the review on source/selection/suite changes. Aggregate source/reference counts, per-source detail, explicit distinction of errors and absent/empty references. Total cap 50,000 records; no automatic package changes or target correlation.
+- Explicit JSON copy with both input digests, review time, per-source results and limitations. Local only; no automatic persistence or mission attachment. This improves the existing maintenance diagnostic, not native Next Steps breadth.
+- P0 remains open: diagnostic/collector breadth, contextual rule depth and educational coverage, defensive reference review and functional reception. The excluded offensive automation remains undelivered. No peripheral work or automatic launch; do not close remaining realizable business gaps. Latest confirmed complete build remains WB-40; WB-56 full build and runtime unverified.
