@@ -143,9 +143,13 @@
     {
       "id": "host",
       "title": "Host security & permissions",
-      "rule_ids": [],
+      "rule_ids": [
+        "host-group-provenance",
+        "host-resource-ownership",
+        "host-configuration-ownership"
+      ],
       "scope": "OS access-control models and local security context",
-      "gap": "Dedicated rule-backed course series missing"
+      "gap": "Three relationship-backed host review topics and a documentary access matrix diagnostic; no complete host security curriculum or effective-access evaluator."
     },
     {
       "id": "appsec",

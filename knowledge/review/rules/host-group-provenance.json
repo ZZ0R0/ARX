@@ -1,0 +1,40 @@
+{
+  "id": "host-group-provenance",
+  "revision": "2026-12-05.57",
+  "protocols": [
+    "ssh",
+    "rdp",
+    "winrm"
+  ],
+  "condition": "open",
+  "priority": 71,
+  "title": "Review host group membership provenance",
+  "reason": "An explicit local identity-to-group (member_of) relation is recorded on a host with a relevant open service. Review its provenance; the relation is not bound to the endpoint.",
+  "expected": [
+    "Identity namespace and source",
+    "Membership provenance and capture time",
+    "Reviewed access decision or unknown"
+  ],
+  "course": {
+    "title": "Review host group membership provenance",
+    "concept": "A recorded group relationship does not establish effective privileges. Linux UID/GID mappings, Windows SIDs, nested groups and session tokens are separate from display names.",
+    "method": [
+      "Identify the namespace and authority behind the recorded principal and group.",
+      "Review membership evidence and its capture time against the approved access policy.",
+      "Keep membership and independently documented access decisions separate."
+    ],
+    "interpretation": [
+      "A group name is not a unique identifier across systems.",
+      "A membership declaration may differ from the active session context."
+    ],
+    "limits": "Documentary review of explicitly recorded local relationships. No effective-access, vulnerability or endpoint-binding inference; no live access checks.",
+    "source": "https://csrc.nist.gov/pubs/sp/800/115/final",
+    "htb": "https://academy.hackthebox.com/path/preview/penetration-tester"
+  },
+  "mitre": [],
+  "relation": {
+    "kind": "member_of",
+    "sourceKind": "identity",
+    "targetKind": "group"
+  }
+}

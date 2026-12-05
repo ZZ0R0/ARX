@@ -1,0 +1,40 @@
+{
+  "id": "host-resource-ownership",
+  "revision": "2026-12-05.57",
+  "protocols": [
+    "ssh",
+    "smb",
+    "nfs"
+  ],
+  "condition": "open",
+  "priority": 71,
+  "title": "Review host resource ownership provenance",
+  "reason": "An explicit local file-to-identity (belongs_to) relation is recorded on a host with a relevant open service. Review its provenance; the relation is not bound to the endpoint.",
+  "expected": [
+    "Resource identity and owner provenance",
+    "Applicable access policy",
+    "Independent decision evidence or unknown"
+  ],
+  "course": {
+    "title": "Review host resource ownership provenance",
+    "concept": "Ownership of a resource is distinct from authorization to use it. File mode bits, ACLs, mandatory access controls and resource namespaces can all influence an actual access decision.",
+    "method": [
+      "Identify the recorded resource and its owner in a single verified namespace.",
+      "Review the owner-approved policy and the scope of any recorded access decision.",
+      "Document unresolved mappings and distinguish ownership from effective permission."
+    ],
+    "interpretation": [
+      "An owner label does not prove access by other principals.",
+      "An observed decision for one operation does not generalize to another."
+    ],
+    "limits": "Documentary review of explicitly recorded local relationships. No effective-access, vulnerability or endpoint-binding inference; no live access checks.",
+    "source": "https://csrc.nist.gov/pubs/sp/800/115/final",
+    "htb": "https://academy.hackthebox.com/path/preview/penetration-tester"
+  },
+  "mitre": [],
+  "relation": {
+    "kind": "belongs_to",
+    "sourceKind": "file",
+    "targetKind": "identity"
+  }
+}

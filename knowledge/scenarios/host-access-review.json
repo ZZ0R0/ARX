@@ -1,0 +1,265 @@
+{
+  "schema_version": 1,
+  "id": "host-access-review",
+  "title": "Host access relationship review",
+  "description": "Synthetic direct membership and ownership records; hypothetical records and closed services must not activate the new rules.",
+  "hosts": [
+    {
+      "key": "observed",
+      "address": "192.0.2.121",
+      "label": "DEMO-OBSERVED",
+      "os": "Linux (synthetic)",
+      "services": [
+        {
+          "port": 22,
+          "transport": "tcp",
+          "name": "ssh",
+          "product": "Example listener",
+          "version": "1.0",
+          "state": "open"
+        }
+      ],
+      "entities": [
+        {
+          "key": "principal",
+          "kind": "identity",
+          "label": "Demo principal",
+          "notes": "Synthetic documentary record.",
+          "provenance": "SIMULATED access review",
+          "confidence": "observed"
+        },
+        {
+          "key": "group",
+          "kind": "group",
+          "label": "Demo group",
+          "notes": "Synthetic documentary record.",
+          "provenance": "SIMULATED access review",
+          "confidence": "observed"
+        },
+        {
+          "key": "file",
+          "kind": "file",
+          "label": "Demo file",
+          "notes": "Synthetic documentary record.",
+          "provenance": "SIMULATED access review",
+          "confidence": "observed"
+        },
+        {
+          "key": "config",
+          "kind": "configuration",
+          "label": "Demo config",
+          "notes": "Synthetic documentary record.",
+          "provenance": "SIMULATED access review",
+          "confidence": "observed"
+        },
+        {
+          "key": "app",
+          "kind": "application",
+          "label": "Demo app",
+          "notes": "Synthetic documentary record.",
+          "provenance": "SIMULATED access review",
+          "confidence": "observed"
+        }
+      ],
+      "observations": [
+        "SIMULATED: no verified access."
+      ]
+    },
+    {
+      "key": "hypothesis",
+      "address": "192.0.2.122",
+      "label": "DEMO-HYPOTHESIS",
+      "os": "Linux (synthetic)",
+      "services": [
+        {
+          "port": 22,
+          "transport": "tcp",
+          "name": "ssh",
+          "product": "Example listener",
+          "version": "1.0",
+          "state": "open"
+        }
+      ],
+      "entities": [
+        {
+          "key": "principal",
+          "kind": "identity",
+          "label": "Demo principal",
+          "notes": "Synthetic documentary record.",
+          "provenance": "SIMULATED access review",
+          "confidence": "hypothesis"
+        },
+        {
+          "key": "group",
+          "kind": "group",
+          "label": "Demo group",
+          "notes": "Synthetic documentary record.",
+          "provenance": "SIMULATED access review",
+          "confidence": "hypothesis"
+        },
+        {
+          "key": "file",
+          "kind": "file",
+          "label": "Demo file",
+          "notes": "Synthetic documentary record.",
+          "provenance": "SIMULATED access review",
+          "confidence": "hypothesis"
+        },
+        {
+          "key": "config",
+          "kind": "configuration",
+          "label": "Demo config",
+          "notes": "Synthetic documentary record.",
+          "provenance": "SIMULATED access review",
+          "confidence": "hypothesis"
+        },
+        {
+          "key": "app",
+          "kind": "application",
+          "label": "Demo app",
+          "notes": "Synthetic documentary record.",
+          "provenance": "SIMULATED access review",
+          "confidence": "hypothesis"
+        }
+      ],
+      "observations": [
+        "SIMULATED: no verified access."
+      ]
+    },
+    {
+      "key": "closed",
+      "address": "192.0.2.123",
+      "label": "DEMO-CLOSED",
+      "os": "Linux (synthetic)",
+      "services": [
+        {
+          "port": 22,
+          "transport": "tcp",
+          "name": "ssh",
+          "product": "Example listener",
+          "version": "1.0",
+          "state": "closed"
+        }
+      ],
+      "entities": [
+        {
+          "key": "principal",
+          "kind": "identity",
+          "label": "Demo principal",
+          "notes": "Synthetic documentary record.",
+          "provenance": "SIMULATED access review",
+          "confidence": "observed"
+        },
+        {
+          "key": "group",
+          "kind": "group",
+          "label": "Demo group",
+          "notes": "Synthetic documentary record.",
+          "provenance": "SIMULATED access review",
+          "confidence": "observed"
+        },
+        {
+          "key": "file",
+          "kind": "file",
+          "label": "Demo file",
+          "notes": "Synthetic documentary record.",
+          "provenance": "SIMULATED access review",
+          "confidence": "observed"
+        },
+        {
+          "key": "config",
+          "kind": "configuration",
+          "label": "Demo config",
+          "notes": "Synthetic documentary record.",
+          "provenance": "SIMULATED access review",
+          "confidence": "observed"
+        },
+        {
+          "key": "app",
+          "kind": "application",
+          "label": "Demo app",
+          "notes": "Synthetic documentary record.",
+          "provenance": "SIMULATED access review",
+          "confidence": "observed"
+        }
+      ],
+      "observations": [
+        "SIMULATED: no verified access."
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "source_host": "observed",
+      "source_entity": "principal",
+      "target_host": "observed",
+      "target_entity": "group",
+      "kind": "member_of",
+      "provenance": "SIMULATED access review"
+    },
+    {
+      "source_host": "observed",
+      "source_entity": "file",
+      "target_host": "observed",
+      "target_entity": "principal",
+      "kind": "belongs_to",
+      "provenance": "SIMULATED access review"
+    },
+    {
+      "source_host": "observed",
+      "source_entity": "config",
+      "target_host": "observed",
+      "target_entity": "app",
+      "kind": "belongs_to",
+      "provenance": "SIMULATED access review"
+    },
+    {
+      "source_host": "hypothesis",
+      "source_entity": "principal",
+      "target_host": "hypothesis",
+      "target_entity": "group",
+      "kind": "member_of",
+      "provenance": "SIMULATED access review"
+    },
+    {
+      "source_host": "hypothesis",
+      "source_entity": "file",
+      "target_host": "hypothesis",
+      "target_entity": "principal",
+      "kind": "belongs_to",
+      "provenance": "SIMULATED access review"
+    },
+    {
+      "source_host": "hypothesis",
+      "source_entity": "config",
+      "target_host": "hypothesis",
+      "target_entity": "app",
+      "kind": "belongs_to",
+      "provenance": "SIMULATED access review"
+    },
+    {
+      "source_host": "closed",
+      "source_entity": "principal",
+      "target_host": "closed",
+      "target_entity": "group",
+      "kind": "member_of",
+      "provenance": "SIMULATED access review"
+    },
+    {
+      "source_host": "closed",
+      "source_entity": "file",
+      "target_host": "closed",
+      "target_entity": "principal",
+      "kind": "belongs_to",
+      "provenance": "SIMULATED access review"
+    },
+    {
+      "source_host": "closed",
+      "source_entity": "config",
+      "target_host": "closed",
+      "target_entity": "app",
+      "kind": "belongs_to",
+      "provenance": "SIMULATED access review"
+    }
+  ]
+}

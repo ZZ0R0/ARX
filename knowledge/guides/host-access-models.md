@@ -25,3 +25,9 @@ Create a distinct identity per verified namespace and record the provenance. Ass
 2. No. Effective access can depend on additional policy and context.
 3. Yes. Identity mappings and resource boundaries may differ.
 
+
+## Documentary access matrix
+
+A policy matrix specifies an intended decision for an exact principal, resource and action in one scope. A second matrix records independently collected decisions. A comparison is meaningful only if both refer to the same namespace, resource identity, policy revision and observation period. Use pseudonymous aliases consistently; do not include credentials or real resource paths.
+
+ARX classifies exact matching decisions as consistent, differing decisions as different, missing or unknown observations and mismatched tuples as unresolved, and observations without a policy control as not covered. No result grants rights, proves a vulnerability or constitutes an effective access check. The saved summary contains control IDs, documentary outcomes and both source digests, not the principal/resource aliases.

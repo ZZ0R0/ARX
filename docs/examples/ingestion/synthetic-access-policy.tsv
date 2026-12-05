@@ -1,0 +1,5 @@
+control_id	principal_alias	resource_alias	action	decision
+C01	reader	report	read	allow
+C02	reader	report	edit	deny
+C03	reviewer	report	read	allow
+C04	owner	archive	read	allow

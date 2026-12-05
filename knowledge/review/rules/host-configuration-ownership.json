@@ -1,0 +1,40 @@
+{
+  "id": "host-configuration-ownership",
+  "revision": "2026-12-05.57",
+  "protocols": [
+    "ssh",
+    "winrm",
+    "rdp"
+  ],
+  "condition": "open",
+  "priority": 71,
+  "title": "Review configuration ownership and policy scope",
+  "reason": "An explicit local configuration-to-application (belongs_to) relation is recorded on a host with a relevant open service. Review its provenance; the relation is not bound to the endpoint.",
+  "expected": [
+    "Configuration layer and ownership evidence",
+    "Approved policy revision",
+    "Observed decision and limitations"
+  ],
+  "course": {
+    "title": "Review configuration ownership and policy scope",
+    "concept": "A recorded configuration-to-application relationship identifies a documentary boundary, not the effective runtime settings. The source layer, deployment revision and approved ownership need independent confirmation.",
+    "method": [
+      "Review the recorded ownership relation and its source.",
+      "Distinguish the approved baseline from the observed configuration and access policy.",
+      "Compare only independently documented decisions from the same scope and capture period."
+    ],
+    "interpretation": [
+      "A saved configuration can differ from an active process configuration.",
+      "An association with an application does not establish authorization to modify it."
+    ],
+    "limits": "Documentary review of explicitly recorded local relationships. No effective-access, vulnerability or endpoint-binding inference; no live access checks.",
+    "source": "https://csrc.nist.gov/pubs/sp/800/115/final",
+    "htb": "https://academy.hackthebox.com/path/preview/penetration-tester"
+  },
+  "mitre": [],
+  "relation": {
+    "kind": "belongs_to",
+    "sourceKind": "configuration",
+    "targetKind": "application"
+  }
+}
