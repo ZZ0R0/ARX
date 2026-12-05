@@ -1,0 +1,40 @@
+{
+  "id": "app-principal-boundary",
+  "revision": "2026-12-05.53",
+  "protocols": [
+    "http",
+    "https"
+  ],
+  "condition": "open",
+  "priority": 73,
+  "title": "Review application principal provenance",
+  "reason": "An explicit local identity-to-application observation is recorded on a host with an HTTP service. Review its provenance and identity boundary.",
+  "expected": [
+    "Principal source and namespace",
+    "Application identity boundary",
+    "Independent authentication and authorization evidence or unknown"
+  ],
+  "mitre": [],
+  "course": {
+    "title": "Review application principal provenance",
+    "concept": "An identity observed in an application is not necessarily authenticated, active, or entitled to a resource. Identity providers, application-local accounts, service identities and display labels are distinct.",
+    "method": [
+      "Read the source of the recorded relationship and confirm the application and namespace.",
+      "Separate the identity label, authentication evidence, session context and access decision.",
+      "Record the application owner and independently documented policy; leave unverified claims unresolved."
+    ],
+    "interpretation": [
+      "A display label does not establish a unique principal.",
+      "A valid session is not proof of permission to every application resource.",
+      "Co-location with an HTTP listener does not identify a route or application binding."
+    ],
+    "limits": "Review of explicitly recorded local relationships only. No access, vulnerability, route ownership or authorization inferred. No commands or automated actions.",
+    "source": "https://csrc.nist.gov/pubs/sp/800/115/final",
+    "htb": "https://academy.hackthebox.com/path/preview/penetration-tester"
+  },
+  "relation": {
+    "kind": "observed_in",
+    "sourceKind": "identity",
+    "targetKind": "application"
+  }
+}

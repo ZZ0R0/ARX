@@ -10,7 +10,7 @@ function coordinate(row:ReportRow):string|null{
  return m[1];
 }
 export function compareInventories(before:OfflineReport,after:OfflineReport):InventoryChange[]{
- if(before.kind==='sarif'||after.kind==='sarif')throw new Error('Choose two component inventories, not SARIF result files.');
+ if(!['cyclonedx','spdx'].includes(before.kind)||!['cyclonedx','spdx'].includes(after.kind))throw new Error('Choose two component inventories, not tool result files.');
  const index=new Map<string,{before:ReportRow[];after:ReportRow[]}>(),out:InventoryChange[]=[];
  for(const [side,report] of [['before',before],['after',after]] as const)for(const row of report.rows){
   const key=coordinate(row);

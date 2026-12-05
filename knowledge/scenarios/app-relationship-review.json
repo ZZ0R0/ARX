@@ -1,0 +1,164 @@
+{
+  "schema_version": 1,
+  "id": "app-relationship-review",
+  "title": "Application relationship evidence",
+  "description": "Three explicit local relations on observed entities; comparable relations on hypothetical entities must not activate the rules.",
+  "hosts": [
+    {
+      "key": "observed",
+      "address": "192.0.2.111",
+      "label": "DEMO-OBSERVED",
+      "os": "Linux (synthetic)",
+      "services": [
+        {
+          "port": 443,
+          "transport": "tcp",
+          "name": "https",
+          "product": "Example frontend",
+          "version": "1.0",
+          "state": "open"
+        }
+      ],
+      "entities": [
+        {
+          "key": "app",
+          "kind": "application",
+          "label": "Demo portal",
+          "notes": "Synthetic training observation.",
+          "provenance": "SIMULATED architecture record",
+          "confidence": "observed"
+        },
+        {
+          "key": "principal",
+          "kind": "identity",
+          "label": "Demo principal",
+          "notes": "Synthetic training observation.",
+          "provenance": "SIMULATED architecture record",
+          "confidence": "observed"
+        },
+        {
+          "key": "resource",
+          "kind": "file",
+          "label": "Demo summary",
+          "notes": "Synthetic training observation.",
+          "provenance": "SIMULATED architecture record",
+          "confidence": "observed"
+        },
+        {
+          "key": "service",
+          "kind": "application",
+          "label": "Demo calculation service",
+          "notes": "Synthetic training observation.",
+          "provenance": "SIMULATED architecture record",
+          "confidence": "observed"
+        }
+      ],
+      "observations": [
+        "SIMULATED: application relationship review; no verified access."
+      ]
+    },
+    {
+      "key": "hypothesis",
+      "address": "192.0.2.112",
+      "label": "DEMO-HYPOTHESIS",
+      "os": "Linux (synthetic)",
+      "services": [
+        {
+          "port": 443,
+          "transport": "tcp",
+          "name": "https",
+          "product": "Example frontend",
+          "version": "1.0",
+          "state": "open"
+        }
+      ],
+      "entities": [
+        {
+          "key": "app",
+          "kind": "application",
+          "label": "Demo portal",
+          "notes": "Synthetic training observation.",
+          "provenance": "SIMULATED architecture record",
+          "confidence": "observed"
+        },
+        {
+          "key": "principal",
+          "kind": "identity",
+          "label": "Demo principal",
+          "notes": "Synthetic training observation.",
+          "provenance": "SIMULATED architecture record",
+          "confidence": "hypothesis"
+        },
+        {
+          "key": "resource",
+          "kind": "file",
+          "label": "Demo summary",
+          "notes": "Synthetic training observation.",
+          "provenance": "SIMULATED architecture record",
+          "confidence": "hypothesis"
+        },
+        {
+          "key": "service",
+          "kind": "application",
+          "label": "Demo calculation service",
+          "notes": "Synthetic training observation.",
+          "provenance": "SIMULATED architecture record",
+          "confidence": "hypothesis"
+        }
+      ],
+      "observations": [
+        "SIMULATED: application relationship review; no verified access."
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "source_host": "observed",
+      "source_entity": "principal",
+      "target_host": "observed",
+      "target_entity": "app",
+      "kind": "observed_in",
+      "provenance": "SIMULATED architecture record"
+    },
+    {
+      "source_host": "observed",
+      "source_entity": "resource",
+      "target_host": "observed",
+      "target_entity": "app",
+      "kind": "belongs_to",
+      "provenance": "SIMULATED architecture record"
+    },
+    {
+      "source_host": "observed",
+      "source_entity": "app",
+      "target_host": "observed",
+      "target_entity": "service",
+      "kind": "depends_on",
+      "provenance": "SIMULATED architecture record"
+    },
+    {
+      "source_host": "hypothesis",
+      "source_entity": "principal",
+      "target_host": "hypothesis",
+      "target_entity": "app",
+      "kind": "observed_in",
+      "provenance": "SIMULATED architecture record"
+    },
+    {
+      "source_host": "hypothesis",
+      "source_entity": "resource",
+      "target_host": "hypothesis",
+      "target_entity": "app",
+      "kind": "belongs_to",
+      "provenance": "SIMULATED architecture record"
+    },
+    {
+      "source_host": "hypothesis",
+      "source_entity": "app",
+      "target_host": "hypothesis",
+      "target_entity": "service",
+      "kind": "depends_on",
+      "provenance": "SIMULATED architecture record"
+    }
+  ]
+}

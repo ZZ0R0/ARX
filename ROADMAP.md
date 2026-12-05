@@ -1,4 +1,4 @@
-# ARX — Roadmap métier révisée (WORKBENCH-52)
+# ARX — Roadmap métier révisée (WORKBENCH-53)
 
 Objectif: alpha exploitable sur un laboratoire autorisé, puis V1 réceptionnée. Priorité P0: coeur métier. Aucun engagement de date de livraison sans compilation et réception réelles. Le 4 décembre est la cible souhaitée pour une première utilisation, pas une certification de disponibilité. Les lots WB-34 à WB-37 sont des regroupements de travail, non des délais garantis.
 
@@ -228,3 +228,11 @@ Stop adding lots when the agreed safe scope is implemented and received; do not 
 - Four existing configuration recommendations expose the evaluator. Attach a minimized summary with both source digests via the existing checked investigation workflow. No automatic outcome update.
 - Four contextual courses and quick references expanded; examples and structural schema included. This is an analysis tool, not a seventh command template or new native rule.
 - Remaining realizable P0 gaps: richer contextual recommendations, more approved diagnostic templates and collectors, broader course coverage, documentary tool-result review (including Metasploit), defensive reference review and functional reception. Wordlist inventory is available; targeted attack selection and automatic exploitation remain excluded. Latest confirmed complete build in the conversation remains WB-40. No peripheral work or automatic launch.
+
+
+## WB-53 — Application relationship and tool transcript review
+
+- Three application-security rules reuse the native explicit-local-relation predicate: observed identity in application, file belonging to application, application dependency. An open HTTP(S) service is required; the rule does not establish an application-to-endpoint association. Each rule has an original course, quick reference, and documentary worked example. Synthetic scenario distinguishes observed relations from relations involving hypotheses.
+- Redacted Metasploit plain-text transcript import from Library > Imported reports or the existing investigation attachment flow. Explicit format selection, 2 MiB / 10,000 line bound, literal status-marker preview, selection, SHA-256 of supplied redacted excerpt. Persist selected line references, literal marker categories and reviewer context; omit message bodies. No module execution, automatic finding or interpretation of target/credential data. Unmarked lines excluded; not a complete log parser. New methodology guide.
+- Source catalog: 66 rules, 132 course/cheatsheet documents, 14 independent guides, 17 scenarios, 6 diagnostic capabilities. Tool-result documentary integration is partial, not module integration.
+- Remaining realizable P0 gaps: broader diagnostics and collectors, depth and coverage of contextual recommendations and education, defensive reference review, actual functional acceptance. Automatic exploitation and targeted attack-dictionary selection remain excluded and undelivered. No peripheral work or automatic launch; do not close remaining realizable business gaps. Latest confirmed complete build in the conversation remains WB-40; native execution and full frontend build of WB-53 are unverified here.

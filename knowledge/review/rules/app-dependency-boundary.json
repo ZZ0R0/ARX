@@ -1,0 +1,40 @@
+{
+  "id": "app-dependency-boundary",
+  "revision": "2026-12-05.53",
+  "protocols": [
+    "http",
+    "https"
+  ],
+  "condition": "open",
+  "priority": 71,
+  "title": "Review local application dependency evidence",
+  "reason": "An explicit local application-to-application dependency is recorded on a host with HTTP. Review the documented interface and ownership.",
+  "expected": [
+    "Dependency direction and source",
+    "Interface owner and documented purpose",
+    "Trust assumptions and unresolved boundaries"
+  ],
+  "mitre": [],
+  "course": {
+    "title": "Review local application dependency evidence",
+    "concept": "A dependency record describes an architectural relationship, not a confirmed communication path, transitive trust, permission or shared security boundary.",
+    "method": [
+      "Read the dependency source and verify the direction and intended meaning.",
+      "Document interface ownership, version and data classification from approved architecture records.",
+      "Keep independently verified communication and authorization claims separate; record uncertainties."
+    ],
+    "interpretation": [
+      "Dependency does not prove a live connection.",
+      "Transitive dependency does not establish transitive authorization.",
+      "A recorded dependency does not justify access to another application."
+    ],
+    "limits": "Review of explicitly recorded local relationships only. No access, vulnerability, route ownership or authorization inferred. No commands or automated actions.",
+    "source": "https://csrc.nist.gov/pubs/sp/800/115/final",
+    "htb": "https://academy.hackthebox.com/path/preview/penetration-tester"
+  },
+  "relation": {
+    "kind": "depends_on",
+    "sourceKind": "application",
+    "targetKind": "application"
+  }
+}

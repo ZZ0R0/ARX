@@ -1,7 +1,7 @@
 /** Offline review of explicitly supplied report summaries, not a vulnerability scanner. */
 export const MAX_REPORT_BYTES=8*1024*1024;
 const MAX_ROWS=10000;
-export type ReportKind='sarif'|'cyclonedx'|'spdx';
+export type ReportKind='sarif'|'cyclonedx'|'spdx'|'metasploit-transcript';
 export type ReportRow={id:string;name:string;category:string;detail:string;source:string};
 export type OfflineReport={kind:ReportKind;version:string;rows:ReportRow[]};
 const object=(v:unknown):Record<string,unknown>=>{if(!v||typeof v!=='object'||Array.isArray(v))throw new Error('Expected report object');return v as Record<string,unknown>;};
@@ -63,6 +63,21 @@ export function readOfflineReport(raw:string):OfflineReport{
  }
  throw new Error('Expected SARIF 2.1.0, CycloneDX JSON 1.4–1.7 or SPDX JSON 2.2/2.3');
 }
+/** Explicitly selected, pre-redacted plain-text transcript. Marker classification only. */
+export function readRedactedTranscript(raw:string):OfflineReport{
+ if(new TextEncoder().encode(raw).length>2*1024*1024)throw new Error('Transcript exceeds 2 MiB');
+ if(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]|\r(?!\n)/.test(raw))throw new Error('Choose a redacted plain-text transcript without terminal control characters');
+ const lines=raw.split(/\r?\n/);if(lines.length>10000)throw new Error('Transcript exceeds 10,000 lines');
+ const markers:Record<string,string>={'*':'information-marker','+':'positive-marker','-':'negative-marker','!':'warning-marker'};
+ const rows:ReportRow[]=[];
+ for(const [i,line] of lines.entries()){
+  const match=/^\s*\[([*+!\-])\]\s*(.*)$/.exec(line);if(!match)continue;
+  if(match[2].length>4096)throw new Error(`Oversized marked line ${i+1}; prepare a shorter redacted extract`);
+  rows.push({id:`line${i+1}`,name:`Line ${i+1}`,category:markers[match[1]],detail:match[2],source:'User-supplied redacted transcript'});
+ }
+ if(!rows.length)throw new Error('No supported status markers in this redacted transcript');
+ return {kind:'metasploit-transcript',version:'redacted-markers-v1',rows};
+}
 export function filterReport(rows:readonly ReportRow[],query:string,category:string):ReportRow[]{
  const words=query.trim().toLowerCase().split(/\s+/).filter(Boolean);
  return rows.filter(r=>(!category||r.category===category)&&words.every(w=>`${r.name} ${r.detail} ${r.source}`.toLowerCase().includes(w)));
@@ -71,6 +86,8 @@ export function reportSummary(report:OfflineReport,ids:ReadonlySet<string>,diges
  if(!/^[a-f0-9]{64}$/.test(digest)||!context.trim()||context.length>1024||/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(context))throw new Error('Source digest and review context required');
  if(!ids.size||ids.size>100)throw new Error('Select between 1 and 100 rows');
  const rows=report.rows.filter(r=>ids.has(r.id));if(rows.length!==ids.size)throw new Error('Unknown report row');
- const body={schema_version:1,kind:report.kind,format_version:report.version,source_sha256:digest,review_context:context.trim(),source_row_count:report.rows.length,selected_rows:rows,limitation:'Partial source summary. Unverified tool statements or component declarations; not a confirmed finding or a complete inventory. Original report not stored.'};
+ const transcript=report.kind==='metasploit-transcript';
+ const retained=transcript?rows.map(({id,name,category,source})=>({id,name,category,source,detail:'Marker recorded; message omitted. Consult the supplied redacted source independently.'})):rows;
+ const body={schema_version:1,kind:report.kind,format_version:report.version,source_sha256:digest,review_context:context.trim(),source_row_count:report.rows.length,selected_rows:retained,limitation:transcript?'Selected literal marker categories only, not success, access or vulnerability evidence. Digest refers to the supplied redacted file. Unmarked lines and message bodies are not retained.':'Partial source summary. Unverified tool statements or component declarations; not a confirmed finding or a complete inventory. Original report not stored.'};
  const result=JSON.stringify(body,null,2);if(new TextEncoder().encode(result).length>4*1024*1024)throw new Error('Summary exceeds evidence size limit');return result;
 }

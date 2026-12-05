@@ -1,0 +1,5 @@
+[*] Synthetic review started
+[+] Synthetic status message, not a verified outcome
+Unmarked example line
+[!] Synthetic provenance unresolved
+[-] Synthetic observation incomplete

@@ -1,0 +1,40 @@
+{
+  "id": "app-resource-ownership",
+  "revision": "2026-12-05.53",
+  "protocols": [
+    "http",
+    "https"
+  ],
+  "condition": "open",
+  "priority": 72,
+  "title": "Review application resource ownership",
+  "reason": "A recorded local file-to-application ownership relationship exists on a host with HTTP. Verify its documentary scope.",
+  "expected": [
+    "Resource owner and classification",
+    "Documented storage and application boundary",
+    "Independent access evidence or unknown"
+  ],
+  "mitre": [],
+  "course": {
+    "title": "Review application resource ownership",
+    "concept": "A file location, application ownership, storage-layer permissions and exposure through an application are distinct claims. Document each from its own source.",
+    "method": [
+      "Check the provenance and exact meaning of the ownership relationship.",
+      "Identify the documented owner, classification and storage layer without copying file contents.",
+      "Record separately any approved evidence of access; otherwise retain unknown."
+    ],
+    "interpretation": [
+      "A file that belongs to an application is not necessarily served by it.",
+      "A storage location does not establish who can read or modify the resource.",
+      "A relation on one machine does not establish behavior on another machine."
+    ],
+    "limits": "Review of explicitly recorded local relationships only. No access, vulnerability, route ownership or authorization inferred. No commands or automated actions.",
+    "source": "https://csrc.nist.gov/pubs/sp/800/115/final",
+    "htb": "https://academy.hackthebox.com/path/preview/penetration-tester"
+  },
+  "relation": {
+    "kind": "belongs_to",
+    "sourceKind": "file",
+    "targetKind": "application"
+  }
+}

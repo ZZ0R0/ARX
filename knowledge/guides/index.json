@@ -78,6 +78,12 @@
       "title": "Software component inventory and version evidence",
       "category": "Vulnerability management",
       "summary": "Review CycloneDX component identities and the limits of software inventory evidence."
+    },
+    {
+      "id": "tool-transcript-review",
+      "title": "Tool transcript provenance and status markers",
+      "category": "Assessment foundations",
+      "summary": "Review a redacted transcript without equating a tool status marker to verified access or a confirmed finding."
     }
   ]
 }

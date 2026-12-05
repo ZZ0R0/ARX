@@ -150,9 +150,13 @@
     {
       "id": "appsec",
       "title": "Application security concepts",
-      "rule_ids": [],
+      "rule_ids": [
+        "app-principal-boundary",
+        "app-resource-ownership",
+        "app-dependency-boundary"
+      ],
       "scope": "Input validation, authentication and authorization concepts",
-      "gap": "Dedicated rule-backed course series missing"
+      "gap": "Three explicit relationship review topics; authentication, input validation and application security coverage remain partial."
     },
     {
       "id": "report",
@@ -211,7 +215,7 @@
       "name": "msfconsole",
       "purpose": "Metasploit framework documentation",
       "reference": "https://docs.rapid7.com/metasploit/",
-      "integration": "External reference only; no module execution"
+      "integration": "Explicit redacted transcript import and documentary marker review; no module execution or automatic findings."
     },
     {
       "name": "tshark",
