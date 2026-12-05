@@ -279,3 +279,8 @@ Stop adding lots when the agreed safe scope is implemented and received; do not 
 
 - Offline structural PCAP/PCAPNG inspection (16 MiB, 250,000 records/blocks, 256 interfaces). Count supported records, declared bytes, truncation and timestamp regressions scoped to an interface and section. Unknown block types and options are not interpreted. No packet decoding, host inference, capture execution or automatic findings. Explicit file authorization, source digest and minimized review attachment through the existing investigation path. Available in imported reports and four existing recommendations. New independent guide and four contextual document pairs revised.
 - P0 gaps remain: native recommendation depth, diagnostic and template breadth, educational coverage, defensive reference review and functional reception. The excluded offensive automation remains undelivered. No peripheral work or automatic launch. Latest confirmed complete build remains WB-40; full WB-60 build and UI reception unverified.
+
+## WB-61 — Learning reference retrieval
+
+- Local course and guide retrieval ranks title matches above labels and document-body matches, with accent-insensitive matching, stable tie breaking and course excerpts. Tool documentation can be filtered by name, purpose and actual integration status. No mission inference or tool execution.
+- Remaining P0 gaps unchanged: depth of native recommendations, breadth of diagnostics and templates, substantive educational coverage, defensive reference review and actual functional reception. The excluded offensive automation remains undelivered. No peripheral work or automatic launch. Latest confirmed complete build remains WB-40; WB-61 full build and UI unverified.
