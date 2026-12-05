@@ -74,7 +74,8 @@
         "nfs-observed-share",
         "nfs-share-metadata-gap",
         "rsync-transfer-boundary",
-        "endpoint-share-boundary"
+        "endpoint-share-boundary",
+        "endpoint-share-config-gap"
       ],
       "scope": "Resource ownership and recorded permissions",
       "gap": "Limited structured acquisition"
@@ -160,7 +161,8 @@
         "app-principal-boundary",
         "app-resource-ownership",
         "app-dependency-boundary",
-        "endpoint-application-boundary"
+        "endpoint-application-boundary",
+        "endpoint-app-config-gap"
       ],
       "scope": "Input validation, authentication and authorization concepts",
       "gap": "Three explicit relationship review topics; authentication, input validation and application security coverage remain partial."

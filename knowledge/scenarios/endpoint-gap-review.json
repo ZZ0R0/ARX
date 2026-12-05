@@ -1,0 +1,222 @@
+{
+  "schema_version": 1,
+  "id": "endpoint-gap-review",
+  "title": "Explicit endpoint documentary gaps",
+  "description": "Synthetic gap transitions, competing endpoint observations and host-wide evidence.",
+  "hosts": [
+    {
+      "key": "web",
+      "address": "192.0.2.161",
+      "label": "DEMO-GAP-WEB",
+      "os": "Synthetic",
+      "services": [
+        {
+          "port": 443,
+          "transport": "tcp",
+          "name": "https",
+          "product": "Example service",
+          "version": "1.0",
+          "state": "open"
+        },
+        {
+          "port": 1443,
+          "transport": "tcp",
+          "name": "https",
+          "product": "Example service",
+          "version": "1.0",
+          "state": "open"
+        },
+        {
+          "port": 2443,
+          "transport": "tcp",
+          "name": "https",
+          "product": "Example service",
+          "version": "1.0",
+          "state": "closed"
+        },
+        {
+          "port": 3443,
+          "transport": "tcp",
+          "name": "https",
+          "product": "Example service",
+          "version": "1.0",
+          "state": "open"
+        }
+      ],
+      "entities": [
+        {
+          "key": "resource-gap",
+          "kind": "application",
+          "label": "Synthetic resource-gap",
+          "confidence": "observed",
+          "notes": "Synthetic documentary source; no access inference.",
+          "provenance": "SIMULATED: endpoint gap fixture",
+          "endpoint": "tcp:443"
+        },
+        {
+          "key": "config-hypothesis",
+          "kind": "configuration",
+          "label": "Synthetic config-hypothesis",
+          "confidence": "hypothesis",
+          "notes": "Synthetic documentary source; no access inference.",
+          "provenance": "SIMULATED: endpoint gap fixture",
+          "endpoint": "tcp:443"
+        },
+        {
+          "key": "resource-complete",
+          "kind": "application",
+          "label": "Synthetic resource-complete",
+          "confidence": "observed",
+          "notes": "Synthetic documentary source; no access inference.",
+          "provenance": "SIMULATED: endpoint gap fixture",
+          "endpoint": "tcp:1443"
+        },
+        {
+          "key": "config-complete",
+          "kind": "configuration",
+          "label": "Synthetic config-complete",
+          "confidence": "confirmed",
+          "notes": "Synthetic documentary source; no access inference.",
+          "provenance": "SIMULATED: endpoint gap fixture",
+          "endpoint": "tcp:1443"
+        },
+        {
+          "key": "resource-closed",
+          "kind": "application",
+          "label": "Synthetic resource-closed",
+          "confidence": "observed",
+          "notes": "Synthetic documentary source; no access inference.",
+          "provenance": "SIMULATED: endpoint gap fixture",
+          "endpoint": "tcp:2443"
+        },
+        {
+          "key": "resource-hypothesis",
+          "kind": "application",
+          "label": "Synthetic resource-hypothesis",
+          "confidence": "hypothesis",
+          "notes": "Synthetic documentary source; no access inference.",
+          "provenance": "SIMULATED: endpoint gap fixture",
+          "endpoint": "tcp:3443"
+        },
+        {
+          "key": "config-host",
+          "kind": "configuration",
+          "label": "Synthetic config-host",
+          "confidence": "observed",
+          "notes": "Synthetic documentary source; no access inference.",
+          "provenance": "SIMULATED: endpoint gap fixture"
+        }
+      ],
+      "observations": [
+        "SIMULATED: documentation gaps, not security findings."
+      ]
+    },
+    {
+      "key": "files",
+      "address": "192.0.2.162",
+      "label": "DEMO-GAP-FILES",
+      "os": "Synthetic",
+      "services": [
+        {
+          "port": 445,
+          "transport": "tcp",
+          "name": "smb",
+          "product": "Example service",
+          "version": "1.0",
+          "state": "open"
+        },
+        {
+          "port": 1445,
+          "transport": "tcp",
+          "name": "smb",
+          "product": "Example service",
+          "version": "1.0",
+          "state": "open"
+        },
+        {
+          "port": 2445,
+          "transport": "tcp",
+          "name": "smb",
+          "product": "Example service",
+          "version": "1.0",
+          "state": "closed"
+        },
+        {
+          "port": 3445,
+          "transport": "tcp",
+          "name": "smb",
+          "product": "Example service",
+          "version": "1.0",
+          "state": "open"
+        }
+      ],
+      "entities": [
+        {
+          "key": "resource-gap",
+          "kind": "share",
+          "label": "Synthetic resource-gap",
+          "confidence": "observed",
+          "notes": "Synthetic documentary source; no access inference.",
+          "provenance": "SIMULATED: endpoint gap fixture",
+          "endpoint": "tcp:445"
+        },
+        {
+          "key": "config-hypothesis",
+          "kind": "configuration",
+          "label": "Synthetic config-hypothesis",
+          "confidence": "hypothesis",
+          "notes": "Synthetic documentary source; no access inference.",
+          "provenance": "SIMULATED: endpoint gap fixture",
+          "endpoint": "tcp:445"
+        },
+        {
+          "key": "resource-complete",
+          "kind": "share",
+          "label": "Synthetic resource-complete",
+          "confidence": "observed",
+          "notes": "Synthetic documentary source; no access inference.",
+          "provenance": "SIMULATED: endpoint gap fixture",
+          "endpoint": "tcp:1445"
+        },
+        {
+          "key": "config-complete",
+          "kind": "configuration",
+          "label": "Synthetic config-complete",
+          "confidence": "confirmed",
+          "notes": "Synthetic documentary source; no access inference.",
+          "provenance": "SIMULATED: endpoint gap fixture",
+          "endpoint": "tcp:1445"
+        },
+        {
+          "key": "resource-closed",
+          "kind": "share",
+          "label": "Synthetic resource-closed",
+          "confidence": "observed",
+          "notes": "Synthetic documentary source; no access inference.",
+          "provenance": "SIMULATED: endpoint gap fixture",
+          "endpoint": "tcp:2445"
+        },
+        {
+          "key": "resource-hypothesis",
+          "kind": "share",
+          "label": "Synthetic resource-hypothesis",
+          "confidence": "hypothesis",
+          "notes": "Synthetic documentary source; no access inference.",
+          "provenance": "SIMULATED: endpoint gap fixture",
+          "endpoint": "tcp:3445"
+        },
+        {
+          "key": "config-host",
+          "kind": "configuration",
+          "label": "Synthetic config-host",
+          "confidence": "observed",
+          "notes": "Synthetic documentary source; no access inference.",
+          "provenance": "SIMULATED: endpoint gap fixture"
+        }
+      ],
+      "observations": [
+        "SIMULATED: documentation gaps, not security findings."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "endpoint-app-config-gap",
+  "revision": "2026-12-05.64",
+  "protocols": [
+    "http",
+    "https"
+  ],
+  "condition": "open",
+  "priority": 64,
+  "title": "Review application configuration evidence gap",
+  "reason": "An application is documented on the exact endpoint, but no configuration record is explicitly linked there.",
+  "expected": [
+    "Explicit instance-specific configuration source or documented unknown",
+    "Exact endpoint association and source revision",
+    "Limitations of the recorded scope"
+  ],
+  "course": {
+    "title": "Review application configuration evidence gap",
+    "concept": "An application inventory describes a declared association, whereas configuration evidence must identify the instance and layer it describes. Shared reverse proxies and host-wide settings can belong to a different application.",
+    "method": [
+      "Document the application instance and exact service from the source; do not infer scope from an open port.",
+      "Review approved instance-specific configuration records, preserving capture time and distinguishing file, effective settings and policy.",
+      "Record a configuration fact on this endpoint only when the source explicitly supports that association; otherwise record the limitation."
+    ],
+    "interpretation": [
+      "An unbound or other-endpoint configuration does not satisfy this review. A missing record says nothing about whether the application is configured securely."
+    ],
+    "limits": "Documentary review only; no permission, vulnerability or access inference. No command.",
+    "source": "https://csrc.nist.gov/pubs/sp/800/115/final",
+    "htb": "https://academy.hackthebox.com/"
+  },
+  "mitre": [],
+  "endpointEntityKinds": [
+    "application"
+  ],
+  "endpointMissingEntityKinds": [
+    "configuration"
+  ]
+}

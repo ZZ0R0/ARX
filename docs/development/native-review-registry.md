@@ -64,3 +64,7 @@ The embedded `knowledge/review/diagnostics.json` describes six fixed diagnostic 
 ## Endpoint-aware evidence (WB-62)
 
 See `workbench-62.md`. Entity predicates now evaluate host-wide and exact-endpoint facts; cross-endpoint local relations are not single-endpoint evidence. Bundled `endpointEntityKinds` requires all listed observed/confirmed kinds to be explicitly linked to the endpoint. Local packs cannot declare it.
+
+## WB-64 — Documentary gap predicates
+
+The new `endpointMissingEntityKinds` predicate is an exact-endpoint documentary gap, activated only in combination with disjoint positive `endpointEntityKinds`. See `workbench-64.md`. Local packs now support both predicates for application, configuration and share facts, plus the existing metadata completeness predicate, subject to explicit protocols, open condition and no command. This supersedes the earlier bundled-only restrictions for these particular fields. Existing limits, exclusions and human confirmation remain unchanged. The native preview lists all three predicates.

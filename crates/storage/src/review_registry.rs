@@ -63,6 +63,8 @@ struct Rule {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     endpoint_entity_kinds: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    endpoint_missing_entity_kinds: Option<Vec<String>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     multiple_domain_labels: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     relation: Option<RelationPredicate>,
@@ -236,11 +238,37 @@ fn validate(e: &Entry, local: bool) -> Result<(), AppError> {
     {
         return Err(invalid("Invalid declarative review predicate"));
     }
+    let local_endpoint_kinds = ["application", "configuration", "share"];
     if !kind_list(&r.endpoint_entity_kinds)
         || (!r.endpoint_entity_kinds.is_empty()
-            && (local || r.condition != "open" || r.command.is_some()))
+            && (r.condition != "open"
+                || r.command.is_some()
+                || (local
+                    && (r.protocols.is_empty()
+                        || !r
+                            .endpoint_entity_kinds
+                            .iter()
+                            .all(|k| local_endpoint_kinds.contains(&k.as_str()))))))
     {
-        return Err(invalid("Invalid bundled endpoint entity predicate"));
+        return Err(invalid("Invalid endpoint entity predicate"));
+    }
+    if let Some(missing) = &r.endpoint_missing_entity_kinds {
+        if missing.is_empty()
+            || !kind_list(missing)
+            || r.endpoint_entity_kinds.is_empty()
+            || r.protocols.is_empty()
+            || r.condition != "open"
+            || r.command.is_some()
+            || missing.iter().any(|k| r.endpoint_entity_kinds.contains(k))
+            || (local
+                && !missing
+                    .iter()
+                    .all(|k| local_endpoint_kinds.contains(&k.as_str())))
+        {
+            return Err(invalid(
+                "Endpoint documentary gaps require disjoint present and missing kinds, explicit protocols and no command",
+            ));
+        }
     }
     if r.command
         .as_ref()
@@ -262,14 +290,14 @@ fn validate(e: &Entry, local: bool) -> Result<(), AppError> {
         ));
     }
     if let Some(kind) = r.metadata_incomplete.as_deref() {
-        if local
+        if (local && r.protocols.is_empty())
             || metadata_fields(kind).is_empty()
             || r.metadata_evidence.is_some()
             || r.metadata_missing.is_some()
             || r.command.is_some()
             || r.condition != "open"
         {
-            return Err(invalid("Invalid bundled metadata completeness predicate"));
+            return Err(invalid("Invalid metadata completeness predicate"));
         }
     }
     if local
@@ -282,7 +310,7 @@ fn validate(e: &Entry, local: bool) -> Result<(), AppError> {
             || !matches!(r.condition.as_str(), "open" | "missing-fingerprint"))
     {
         return Err(invalid(
-            "Local packs support documentation and service metadata reviews only",
+            "Local packs support bounded documentary endpoint and service metadata reviews only",
         ));
     }
     if local
@@ -465,7 +493,7 @@ pub fn preview_review_pack(dir: &Path, raw: &str) -> Result<serde_json::Value, A
             "Pack ID or rule already registered, or registry capacity exceeded",
         ));
     }
-    let entries:Vec<_>=pack.entries.iter().map(|e|serde_json::json!({"id":e.rule.id,"title":e.rule.title,"protocols":e.rule.protocols,"condition":e.rule.condition,"priority":e.rule.priority,"reason":e.rule.reason,"expected":e.rule.expected,"all_present":e.rule.all_present,"any_missing":e.rule.any_missing,"metadata_evidence":e.rule.metadata_evidence,"metadata_missing":e.rule.metadata_missing,"command":e.rule.command,"mitre":e.rule.mitre,"course_title":e.rule.course.title,"course_markdown":e.course_markdown,"cheatsheet_markdown":e.cheatsheet_markdown})).collect();
+    let entries:Vec<_>=pack.entries.iter().map(|e|serde_json::json!({"id":e.rule.id,"title":e.rule.title,"protocols":e.rule.protocols,"condition":e.rule.condition,"priority":e.rule.priority,"reason":e.rule.reason,"expected":e.rule.expected,"all_present":e.rule.all_present,"any_missing":e.rule.any_missing,"metadata_evidence":e.rule.metadata_evidence,"metadata_missing":e.rule.metadata_missing,"metadata_incomplete":e.rule.metadata_incomplete,"endpoint_entity_kinds":e.rule.endpoint_entity_kinds,"endpoint_missing_entity_kinds":e.rule.endpoint_missing_entity_kinds,"command":e.rule.command,"mitre":e.rule.mitre,"course_title":e.rule.course.title,"course_markdown":e.course_markdown,"cheatsheet_markdown":e.cheatsheet_markdown})).collect();
     Ok(
         serde_json::json!({"id":pack.id,"revision":pack.revision,"digest":format!("{:x}",Sha256::digest(raw.as_bytes())),"entries":entries,"warnings":warnings}),
     )
@@ -1134,6 +1162,27 @@ fn match_rule(
             r.endpoint_entity_kinds.join(", ")
         ));
     }
+    if let Some(kinds) = &r.endpoint_missing_entity_kinds {
+        let missing: Vec<_> = kinds
+            .iter()
+            .filter(|k| !f.endpoint.kinds.contains(k.as_str()))
+            .map(String::as_str)
+            .collect();
+        if missing.is_empty() {
+            return None;
+        }
+        reasons.push(format!(
+            "Not documented on this exact endpoint {}:{}: {} (absence of evidence only)",
+            s.transport,
+            s.port,
+            missing.join(", ")
+        ));
+        for e in &f.endpoint.entities {
+            if kinds.contains(&e.data.kind) {
+                selected.insert(e.id.as_str());
+            }
+        }
+    }
     if r.multiple_domain_labels == Some(true) {
         if !f.multiple_domains() {
             return None;
@@ -1378,6 +1427,7 @@ pub fn evaluate_review(
                     || !rule.any_missing_entity_kinds.is_empty()
                     || rule.metadata_missing.is_some()
                     || rule.metadata_incomplete.is_some()
+                    || rule.endpoint_missing_entity_kinds.is_some()
                     || unresolved;
                 matches.push(Match {
                     host_id: h.clone(),

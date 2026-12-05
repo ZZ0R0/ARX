@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "id": "endpoint-review-example",
+  "revision": "2026-12-05.64",
+  "entries": [
+    {
+      "rule": {
+        "id": "local-example-certificate-record-incomplete",
+        "revision": "2026-12-05.64",
+        "protocols": [
+          "https",
+          "https-alt",
+          "smtps",
+          "ldaps",
+          "imaps",
+          "pop3s",
+          "ftps"
+        ],
+        "condition": "open",
+        "priority": 45,
+        "title": "Example pack: Certificate evidence completeness",
+        "reason": "A typed metadata summary has missing, ambiguous or invalid documentary values; review the original source before interpreting it.",
+        "expected": [
+          "Complete summary from the same source, or explicit limitations",
+          "Reviewed provenance and interpretation"
+        ],
+        "course": {
+          "title": "Example pack: Certificate evidence completeness",
+          "concept": "Both validity bounds and a SHA-256 fingerprint are needed for the documentary comparison of a single certificate. A date alone cannot identify the certificate or establish its validity interval.",
+          "method": [
+            "Check whether the source describes one certificate or a chain.",
+            "Record both UTC bounds and the fingerprint from the same public certificate.",
+            "Compare the interval with an explicit review time and record the source and uncertainty."
+          ],
+          "interpretation": [
+            "The bounds are inclusive.",
+            "A fingerprint identifies certificate bytes rather than a key or service identity.",
+            "A valid interval does not establish trust, identity or revocation status."
+          ],
+          "limits": "Documentary completeness only. No verification of source authenticity, vulnerability or access.",
+          "source": "https://www.rfc-editor.org/rfc/rfc5280",
+          "htb": "https://academy.hackthebox.com/"
+        },
+        "mitre": [],
+        "metadataIncomplete": "certificate"
+      },
+      "course_markdown": "# Certificate evidence completeness\n\nBoth validity bounds and a SHA-256 fingerprint are needed for the documentary comparison of a single certificate. A date alone cannot identify the certificate or establish its validity interval.\n\n## Certificate identity and time\nX.509 validity is an interval from notBefore through notAfter, inclusive. Comparing a single end date with the clock does not show whether the interval has begun. In a review of a historical capture, use an explicit UTC instant rather than the current clock. An inverted interval is invalid input.\n\nA SHA-256 fingerprint is the digest of one certificate’s encoded bytes. Two certificates may contain the same public key while having different subjects, serial numbers, validity bounds or signatures. A chain contains multiple certificates; never assemble a validity interval from one and a fingerprint from another.\n\n## Example\nFor a fictional certificate with bounds 2026-01-01T00:00:00Z to 2027-01-01T00:00:00Z, a review on the latter instant is inside the reported interval; one second later is after it. This says nothing about whether an application accepts the certificate. If the source contains only notAfter, the lower bound is unknown. Use a single public certificate file or a complete metadata excerpt to revise the record.\n\n## Trust is separate\nHostname matching, purpose constraints, chain construction, trust anchors, revocation and endpoint association are independent of this calculation. Document the source and the expected service before comparing successive observations. Never import private keys.\n\n## Reference\nhttps://www.rfc-editor.org/rfc/rfc5280\n\n## Documentary value validation\nA repeated clause, an unsupported value or an invalid numeric/date format is unresolved, even if its label is present. Compare with the original capture. A structurally valid summary is not evidence that the underlying measurement was accurate.\n\nThis example duplicates a bundled review intentionally to demonstrate local pack authoring. Disable the pack after verifying the behavior.\n",
+      "cheatsheet_markdown": "# Certificate evidence completeness — quick reference\n\n- Check whether the source describes one certificate or a chain.\n- Record both UTC bounds and the fingerprint from the same public certificate.\n- Compare the interval with an explicit review time and record the source and uncertainty.\n- The bounds are inclusive.\n- A fingerprint identifies certificate bytes rather than a key or service identity.\n- A valid interval does not establish trust, identity or revocation status.\n\nCompleteness is not correctness or a finding.\n\n## Documentary value validation\nA repeated clause, an unsupported value or an invalid numeric/date format is unresolved, even if its label is present. Compare with the original capture. A structurally valid summary is not evidence that the underlying measurement was accurate.\n\nThis example duplicates a bundled review intentionally to demonstrate local pack authoring. Disable the pack after verifying the behavior.\n"
+    },
+    {
+      "rule": {
+        "id": "local-example-endpoint-app-config-gap",
+        "revision": "2026-12-05.64",
+        "protocols": [
+          "http",
+          "https"
+        ],
+        "condition": "open",
+        "priority": 45,
+        "title": "Example pack: Review application configuration evidence gap",
+        "reason": "An application is documented on the exact endpoint, but no configuration record is explicitly linked there.",
+        "expected": [
+          "Explicit instance-specific configuration source or documented unknown",
+          "Exact endpoint association and source revision",
+          "Limitations of the recorded scope"
+        ],
+        "course": {
+          "title": "Example pack: Review application configuration evidence gap",
+          "concept": "An application inventory describes a declared association, whereas configuration evidence must identify the instance and layer it describes. Shared reverse proxies and host-wide settings can belong to a different application.",
+          "method": [
+            "Document the application instance and exact service from the source; do not infer scope from an open port.",
+            "Review approved instance-specific configuration records, preserving capture time and distinguishing file, effective settings and policy.",
+            "Record a configuration fact on this endpoint only when the source explicitly supports that association; otherwise record the limitation."
+          ],
+          "interpretation": [
+            "An unbound or other-endpoint configuration does not satisfy this review. A missing record says nothing about whether the application is configured securely."
+          ],
+          "limits": "Documentary review only; no permission, vulnerability or access inference. No command.",
+          "source": "https://csrc.nist.gov/pubs/sp/800/115/final",
+          "htb": "https://academy.hackthebox.com/"
+        },
+        "mitre": [],
+        "endpointEntityKinds": [
+          "application"
+        ],
+        "endpointMissingEntityKinds": [
+          "configuration"
+        ]
+      },
+      "course_markdown": "# Review application configuration evidence gap\n\n## Concept\n\nAn application inventory describes a declared association, whereas configuration evidence must identify the instance and layer it describes. Shared reverse proxies and host-wide settings can belong to a different application.\n\n## Evidence review\n\n- Document the application instance and exact service from the source; do not infer scope from an open port.\n- Review approved instance-specific configuration records, preserving capture time and distinguishing file, effective settings and policy.\n- Record a configuration fact on this endpoint only when the source explicitly supports that association; otherwise record the limitation.\n\n## Worked example\n\nA fictional service has a reviewed application record on tcp:443 (web) or tcp:445 (file service), but the only configuration record is host-wide. The evidence gap remains. A hypothesis on the exact service also leaves the gap unresolved. Adding an observed configuration record on that same service removes the gap from the current queue. Historical conclusions are retained. The fact may still be incomplete or incorrect: the follow-up configuration review checks the source and limitations.\n\n## Interpretation\n\nAn unbound or other-endpoint configuration does not satisfy this review. A missing record says nothing about whether the application is configured securely.\n\n## Record\n\n- Explicit instance-specific configuration source or documented unknown\n- Exact endpoint association and source revision\n- Limitations of the recorded scope\n\n## Limits\n\nDocumentary review only; no permission, vulnerability or access inference. No command.\n\nThis example duplicates a bundled review intentionally to demonstrate local pack authoring. Disable the pack after verifying the behavior.\n",
+      "cheatsheet_markdown": "# Review application configuration evidence gap\n\n- Document the application instance and exact service from the source; do not infer scope from an open port.\n- Review approved instance-specific configuration records, preserving capture time and distinguishing file, effective settings and policy.\n- Record a configuration fact on this endpoint only when the source explicitly supports that association; otherwise record the limitation.\n\nAn unbound or other-endpoint configuration does not satisfy this review. A missing record says nothing about whether the application is configured securely.\n\nRequired outcome: Explicit instance-specific configuration source or documented unknown.\n\nThis example duplicates a bundled review intentionally to demonstrate local pack authoring. Disable the pack after verifying the behavior.\n"
+    }
+  ]
+}

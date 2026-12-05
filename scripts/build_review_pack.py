@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Assemble metadata-only ARX review packs from JSON rules and Markdown.
+"""Assemble documentary ARX review packs from JSON rules and Markdown.
 Native ARX preview is authoritative; this script never installs a pack.
 """
 import argparse
@@ -10,6 +10,7 @@ import sys
 
 MAX_PACK = 1024 * 1024
 FIELDS = {'protocol', 'product', 'version', 'source'}
+ENDPOINT_KINDS = {'application', 'configuration', 'share'}
 DIAGNOSTICS = {'http-head': ({'http','https'}, 'http'), 'dns-soa': ({'dns'}, 'dns-soa')}
 ALIASES = {'http-alt':'http','http-proxy':'http','https-alt':'https','ssl/http':'https','domain':'dns'}
 def canonical(label):
@@ -57,7 +58,7 @@ def valid_id(value, local=False):
 
 
 def validate_rule(rule, path):
-    require(REQUIRED <= rule.keys() <= REQUIRED | {'allPresent','anyMissing','metadataEvidence','metadataMissing','command'}, f'{path}: unknown or missing rule field')
+    require(REQUIRED <= rule.keys() <= REQUIRED | {'allPresent','anyMissing','metadataEvidence','metadataMissing','metadataIncomplete','endpointEntityKinds','endpointMissingEntityKinds','command'}, f'{path}: unknown or missing rule field')
     require(valid_id(rule['id'], local=True) and path.stem == rule['id'], f'{path}: expected local- ID matching filename')
     require(text(rule['revision'],128) and text(rule['title'],200) and text(rule['reason'],4096), f'{path}: invalid metadata')
     require(type(rule['priority']) is int and 0 <= rule['priority'] <= 100 and rule['condition'] in ('open','missing-fingerprint'), f'{path}: unsupported priority or condition')
@@ -67,6 +68,14 @@ def validate_rule(rule, path):
         value = rule.get(key, [])
         require(strings(value,32,count=4) and set(value) <= FIELDS, f'{path}: invalid {key}')
     require(not ('metadataEvidence' in rule and 'metadataMissing' in rule) and all(rule.get(k) in ('http','certificate','dns-soa','ssh-fingerprint') for k in ('metadataEvidence','metadataMissing') if k in rule), f'{path}: invalid metadata evidence predicates')
+    for field in ('endpointEntityKinds','endpointMissingEntityKinds'):
+        if field in rule:
+            value=rule[field]
+            require(strings(value,32,True,16) and len(set(value))==len(value) and set(value)<=ENDPOINT_KINDS and rule['condition']=='open' and bool(rule['protocols']) and 'command' not in rule, f'{path}: invalid {field}')
+    if 'endpointMissingEntityKinds' in rule:
+        require(bool(rule.get('endpointEntityKinds')) and not (set(rule['endpointEntityKinds']) & set(rule['endpointMissingEntityKinds'])), f'{path}: present and missing kinds must be disjoint')
+    if 'metadataIncomplete' in rule:
+        require(rule['metadataIncomplete'] in ('http','certificate','dns-soa','ssh-fingerprint') and rule['condition']=='open' and bool(rule['protocols']) and not any(k in rule for k in ('metadataEvidence','metadataMissing','command')), f'{path}: invalid metadata completeness predicate')
     if 'command' in rule:
         require(isinstance(rule['command'],str) and rule['command'] in DIAGNOSTICS, f'{path}: unapproved diagnostic')
         protocols, adapter = DIAGNOSTICS[rule['command']]

@@ -214,6 +214,40 @@
                   "http-head",
                   "dns-soa"
                 ]
+              },
+              "endpointEntityKinds": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 16,
+                "uniqueItems": true,
+                "items": {
+                  "enum": [
+                    "application",
+                    "configuration",
+                    "share"
+                  ]
+                }
+              },
+              "endpointMissingEntityKinds": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 16,
+                "uniqueItems": true,
+                "items": {
+                  "enum": [
+                    "application",
+                    "configuration",
+                    "share"
+                  ]
+                }
+              },
+              "metadataIncomplete": {
+                "enum": [
+                  "http",
+                  "certificate",
+                  "dns-soa",
+                  "ssh-fingerprint"
+                ]
               }
             },
             "not": {
@@ -269,6 +303,149 @@
                     },
                     "protocols": {
                       "minItems": 1
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "required": [
+                    "endpointEntityKinds"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "condition": {
+                      "const": "open"
+                    },
+                    "protocols": {
+                      "minItems": 1
+                    }
+                  },
+                  "not": {
+                    "required": [
+                      "command"
+                    ]
+                  }
+                }
+              },
+              {
+                "if": {
+                  "required": [
+                    "endpointMissingEntityKinds"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "condition": {
+                      "const": "open"
+                    },
+                    "protocols": {
+                      "minItems": 1
+                    }
+                  },
+                  "not": {
+                    "required": [
+                      "command"
+                    ]
+                  },
+                  "required": [
+                    "endpointEntityKinds"
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "required": [
+                    "metadataIncomplete"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "condition": {
+                      "const": "open"
+                    },
+                    "protocols": {
+                      "minItems": 1
+                    }
+                  },
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "command"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "metadataEvidence"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "metadataMissing"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "not": {
+                  "required": [
+                    "endpointEntityKinds",
+                    "endpointMissingEntityKinds"
+                  ],
+                  "properties": {
+                    "endpointEntityKinds": {
+                      "contains": {
+                        "const": "application"
+                      }
+                    },
+                    "endpointMissingEntityKinds": {
+                      "contains": {
+                        "const": "application"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "not": {
+                  "required": [
+                    "endpointEntityKinds",
+                    "endpointMissingEntityKinds"
+                  ],
+                  "properties": {
+                    "endpointEntityKinds": {
+                      "contains": {
+                        "const": "configuration"
+                      }
+                    },
+                    "endpointMissingEntityKinds": {
+                      "contains": {
+                        "const": "configuration"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "not": {
+                  "required": [
+                    "endpointEntityKinds",
+                    "endpointMissingEntityKinds"
+                  ],
+                  "properties": {
+                    "endpointEntityKinds": {
+                      "contains": {
+                        "const": "share"
+                      }
+                    },
+                    "endpointMissingEntityKinds": {
+                      "contains": {
+                        "const": "share"
+                      }
                     }
                   }
                 }
