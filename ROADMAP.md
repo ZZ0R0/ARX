@@ -1,4 +1,4 @@
-# ARX — Roadmap métier révisée (WORKBENCH-53)
+# ARX — Roadmap métier révisée (WORKBENCH-55)
 
 Objectif: alpha exploitable sur un laboratoire autorisé, puis V1 réceptionnée. Priorité P0: coeur métier. Aucun engagement de date de livraison sans compilation et réception réelles. Le 4 décembre est la cible souhaitée pour une première utilisation, pas une certification de disponibilité. Les lots WB-34 à WB-37 sont des regroupements de travail, non des délais garantis.
 
@@ -236,3 +236,19 @@ Stop adding lots when the agreed safe scope is implemented and received; do not 
 - Redacted Metasploit plain-text transcript import from Library > Imported reports or the existing investigation attachment flow. Explicit format selection, 2 MiB / 10,000 line bound, literal status-marker preview, selection, SHA-256 of supplied redacted excerpt. Persist selected line references, literal marker categories and reviewer context; omit message bodies. No module execution, automatic finding or interpretation of target/credential data. Unmarked lines excluded; not a complete log parser. New methodology guide.
 - Source catalog: 66 rules, 132 course/cheatsheet documents, 14 independent guides, 17 scenarios, 6 diagnostic capabilities. Tool-result documentary integration is partial, not module integration.
 - Remaining realizable P0 gaps: broader diagnostics and collectors, depth and coverage of contextual recommendations and education, defensive reference review, actual functional acceptance. Automatic exploitation and targeted attack-dictionary selection remain excluded and undelivered. No peripheral work or automatic launch; do not close remaining realizable business gaps. Latest confirmed complete build in the conversation remains WB-40; native execution and full frontend build of WB-53 are unverified here.
+
+
+## WB-54 — Offline certificate trust diagnostic
+
+- Integrated OpenSSL 3 verification of an explicitly supplied public server certificate, approved trust-anchor bundle, optional intermediates, DNS name or IP and UTC reference instant. Linux only; no default trust store, network, revocation checking or live endpoint authentication. Fixed arguments, private temporary directory, bounded inputs/output and timeout. Authentication security level 2, server purpose and maximum chain depth 12.
+- Available in certificate-related Next Steps. Attach a minimized review summary containing result, policy, identity, instant and SHA-256 source digests. No automatic finding or rule outcome. The certificate metadata rules still evaluate documentary facts; they do not infer trust.
+- Existing certificate review course and quick reference expanded. Six registered network templates remain unchanged; this is a separate offline diagnostic.
+- Remaining realizable P0 gaps: broader diagnostics and collectors, depth and coverage of contextual recommendations and education, defensive reference review, actual functional acceptance. Automatic exploitation and targeted attack-dictionary selection remain excluded and undelivered. No peripheral work or automatic launch. Latest confirmed complete build in the conversation remains WB-40; native WB-54 compilation and full frontend build are unverified here.
+
+
+## WB-55 — Local Debian source package maintenance review
+
+- The fixed local dpkg collector adds source package name and source version; four-column historical baselines remain accepted. Distinct source versions are kept separately, even when binary packages share a source name.
+- Home > Local Debian package inventory > Debian security maintenance review. Load a local official tracker snapshot, choose an installed source declaration and exact suite codename, confirm archive origin and snapshot date independently. Compare source version to published fixed version using Debian ordering. Distinguish the zero marker, open/undetermined records, missing suite, version below a documented fix and at/after a fix. No absence-as-security inference; no use of repository version as a fixed boundary.
+- Results are local and transient with both SHA-256 digests; the snapshot is not bundled or fetched automatically. No mission/HTB linkage, target CVE/CPE matching, exploit lookup or package modification. No new rule, template, migration or dependency.
+- Remaining realizable P0 gaps: broader diagnostics and collectors, depth and coverage of contextual recommendations and education, defensive reference review beyond the local Debian package scope, actual functional acceptance. Automatic exploitation and targeted attack-dictionary selection remain excluded and undelivered. No peripheral work or automatic launch. Latest confirmed complete build in the conversation remains WB-40; native WB-55 compilation and full frontend build are unverified here.

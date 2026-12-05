@@ -1,6 +1,6 @@
 {
   "id": "certificate-record-review",
-  "revision": "2026-12-04.1",
+  "revision": "2026-12-05.1",
   "protocols": [],
   "condition": "open",
   "metadataEvidence": "certificate",
@@ -24,7 +24,7 @@
       "A reported date is not a verified current validity state.",
       "A changed fingerprint can reflect legitimate rotation."
     ],
-    "limits": "No trust, chain, name or live endpoint validation is performed. This review is documentary only.",
+    "limits": "Metadata review is documentary. Optional offline validation covers explicitly supplied public files only, not the live endpoint, browser policy or revocation.",
     "source": "https://www.rfc-editor.org/rfc/rfc5280",
     "htb": "https://academy.hackthebox.com/"
   },

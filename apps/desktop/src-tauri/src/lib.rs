@@ -21,6 +21,7 @@ mod diagnostic_http;
 mod environment;
 mod local_packages;
 mod offline_certificate;
+mod offline_trust;
 
 #[tauri::command]
 async fn local_package_inventory(approved: bool) -> Result<String, AppError> {
@@ -63,6 +64,34 @@ async fn collect_http_headers(
         AppError::new(
             arx_contracts::ErrorCode::Internal,
             "HTTP diagnostic worker failed",
+        )
+    })?
+}
+
+#[tauri::command]
+async fn verify_public_trust(
+    leaf: String,
+    roots: String,
+    intermediates: String,
+    identity: String,
+    epoch_seconds: i64,
+    approved: bool,
+) -> Result<serde_json::Value, AppError> {
+    tauri::async_runtime::spawn_blocking(move || {
+        offline_trust::verify(
+            leaf,
+            roots,
+            intermediates,
+            identity,
+            epoch_seconds,
+            approved,
+        )
+    })
+    .await
+    .map_err(|_| {
+        AppError::new(
+            arx_contracts::ErrorCode::Internal,
+            "Trust review worker failed",
         )
     })?
 }
@@ -1006,6 +1035,7 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            verify_public_trust,
             local_package_inventory,
             collect_http_headers,
             inspect_public_certificate,

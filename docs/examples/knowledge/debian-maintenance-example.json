@@ -1,0 +1,10 @@
+{
+  "demo-source": {
+    "CVE-2099-900001": {"releases":{"demo":{"status":"resolved","fixed_version":"2.0-2","repositories":{"demo":"2.0-3"}}}},
+    "CVE-2099-900002": {"releases":{"demo":{"status":"resolved","fixed_version":"2.0-1"}}},
+    "CVE-2099-900003": {"releases":{"demo":{"status":"resolved","fixed_version":"0"}}},
+    "CVE-2099-900004": {"releases":{"demo":{"status":"open"}}},
+    "CVE-2099-900005": {"releases":{"demo":{"status":"undetermined","fixed_version":"1.0"}}},
+    "CVE-2099-900006": {"releases":{"other":{"status":"resolved","fixed_version":"1.0"}}}
+  }
+}

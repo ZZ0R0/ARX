@@ -1,3 +1,4 @@
+import {CertificateTrustReview} from "./CertificateTrustReview";
 import {PolicyControlsReview} from "./PolicyControlsReview";
 import type {ReviewedReportAttachment} from "./OfflineReports";
 import {VersionReview} from "./VersionReview";
@@ -16,6 +17,7 @@ export function AdviceInspector({advice:a,workspaceId,demo=false,readOnly=false,
  <h3>Command template</h3>{a.template?<><p>{a.template.title}</p><code className="advice-command">{a.template.syntax}</code>{demo?<><p className="subtle">Synthetic example — preview only, no connection is intended.</p>{a.template.command&&<code className="advice-command">{a.template.command}</code>}{a.template.missing.length>0&&<p className="pipe-warning">Unresolved: {a.template.missing.join("; ")}</p>}</>:a.template.missing.length?<div className="pipe-warning">Unresolved: {a.template.missing.join("; ")}. No command generated.</div>:<><label className="advice-confirm"><input type="checkbox" checked={authorized&&!readOnly} disabled={readOnly} onChange={e=>{setAuthorized(e.target.checked);setCopyStatus("");}}/> I have confirmed that this endpoint and check are in the authorized scope.</label>{authorized&&!readOnly&&<><textarea aria-label="Resolved command" className="advice-command" readOnly value={a.template.command??""} rows={3}/><button type="button" onClick={()=>void copy()}>Copy command</button>{copyStatus&&<small role="status">{copyStatus}</small>}</>}</>}<p className="subtle">{a.template.note}</p></>:<p className="subtle">This review uses recorded evidence and documentation; no command is needed.</p>}
  {["ssh-configuration-review","web-app-configuration","database-config-review","container-config-review"].includes(a.ruleId)&&<><BaselineReview key={`${a.hostId}:${a.id}`}/><PolicyControlsReview disabled={readOnly} onAttach={demo?undefined:onAttach}/></>}
  {a.ruleId==="version-source-gap"&&<VersionReview key={`${a.hostId}:${a.id}`}/>}
+ {!demo&&a.metadataKind==="certificate"&&<CertificateTrustReview key={`${a.hostId}:${a.id}`} disabled={readOnly} onAttach={onAttach}/>}
  {a.metadataKind&&<EvidenceCalculator key={a.metadataKind} kind={a.metadataKind} records={a.metadataRecords??[]}/>}
  {!demo&&a.metadataRecords&&<MetadataRevisionComparison workspaceId={workspaceId} records={a.metadataRecords}/>}
  <details className="advice-course"><summary>Expected observations</summary><ul>{a.expected.map(x=><li key={x}>{x}</li>)}</ul></details>

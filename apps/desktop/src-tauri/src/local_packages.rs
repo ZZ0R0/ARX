@@ -27,19 +27,10 @@ pub fn collect(approved: bool) -> Result<String, AppError> {
         return Err(invalid("Debian-family Linux is required"));
     }
     let mut child = Command::new("/usr/bin/dpkg-query")
-        .args([
-            "--admindir=/var/lib/dpkg",
-            "--show",
-            "--showformat=${db:Status-Status}\\t${Package}\\t${Architecture}\\t${Version}\\n",
-        ])
-        .env_clear()
-        .env("LC_ALL", "C")
-        .current_dir("/")
-        .stdin(Stdio::null())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::null())
-        .spawn()
-        .map_err(|_| internal("Cannot start /usr/bin/dpkg-query"))?;
+        .args(["--admindir=/var/lib/dpkg", "--show", "--showformat=${db:Status-Status}\\t${Package}\\t${Architecture}\\t${Version}\\t${source:Package}\\t${source:Version}\\n"])
+        .env_clear().env("LC_ALL", "C").current_dir("/")
+        .stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::null())
+        .spawn().map_err(|_| internal("Cannot start /usr/bin/dpkg-query"))?;
     let Some(stdout) = child.stdout.take() else {
         let _ = child.kill();
         let _ = child.wait();
